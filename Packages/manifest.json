@@ -8,6 +8,9 @@
     "com.unity.collab-proxy": "2.13.6",
     "com.unity.modules.vectorgraphics": "1.0.0",
     "com.unity.cinemachine": "6.6.0",
-    "com.unity.pipeline": "1.0.1"
+    "com.unity.pipeline": "1.0.1",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.modules.terrainphysics": "1.0.0"
   }
 }

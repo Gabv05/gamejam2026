@@ -1,0 +1,23 @@
+{
+  "asset_id": "ENV-TEMPLE-001",
+  "unity": "6000.6.12f1",
+  "prefab": "Assets/_Game/Prefabs/Environment/PF_JungleTemple.prefab",
+  "model": "Assets/_Game/Art/Models/JungleTemple/SM_JungleTemple.fbx",
+  "bounds_size_m": [16.460, 10.780, 16.460],
+  "bounds_min_y": 0.000,
+  "bounds_center_xz": [0.000, 0.000],
+  "root_rotation": "(0.00, 0.00, 0.00)",
+  "root_scale": "(1.00, 1.00, 1.00)",
+  "triangles": 2384,
+  "vertices": 3612,
+  "submeshes": 1,
+  "has_uv2_lightmap": true,
+  "materials": ["M_JungleTemple|Universal Render Pipeline/Lit|supported=True"],
+  "basecolor_srgb": true,
+  "normal_is_normalmap": true,
+  "mask_linear": true,
+  "keywords": "_METALLICSPECGLOSSMAP _NORMALMAP _OCCLUSIONMAP",
+  "walkthrough_capsule_r0.4_h1.8": { "passage_z_clear": true, "passage_x_clear": true, "control_wall_blocks": true },
+  "collider_raycast_hit": true, "collider_hit_y": 3.357,
+  "captures": ["SourceArt/References/ENV-TEMPLE-001/unity_front.png", "SourceArt/References/ENV-TEMPLE-001/unity_right.png", "SourceArt/References/ENV-TEMPLE-001/unity_threequarter.png", "SourceArt/References/ENV-TEMPLE-001/unity_gameplay_25m.png", "SourceArt/References/ENV-TEMPLE-001/unity_passage_eye.png"]
+}
