@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f56d467226a8d4233bd19fa561bda908, type: 3}
+  m_Name: KnifeConfig
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.KnifeConfig
+  groundSteps:
+  - duration: 0.4666667
+    hitStart: 0.16666667
+    hitEnd: 0.26666668
+    comboOpen: 0.26666668
+    comboClose: 0.4
+  - duration: 0.4666667
+    hitStart: 0.20000002
+    hitEnd: 0.3
+    comboOpen: 0.3
+    comboClose: 0.4
+  - duration: 0.6666667
+    hitStart: 0.3
+    hitEnd: 0.40000004
+    comboOpen: 0
+    comboClose: 0
+  airSteps:
+  - duration: 0.4666667
+    hitStart: 0.16666667
+    hitEnd: 0.26666668
+    comboOpen: 0.26666668
+    comboClose: 0.4
+  - duration: 0.4666667
+    hitStart: 0.20000002
+    hitEnd: 0.3
+    comboOpen: 0.3
+    comboClose: 0.4
+  - duration: 0.6
+    hitStart: 0.23333335
+    hitEnd: 0.33333334
+    comboOpen: 0
+    comboClose: 0
+  inputBuffer: 0.25
+  groundMoveMultiplier: 0.85
+  airVariantDelay: 0.08
+  snapMode: 3
+  snapMaxAngle: 180
+  snapDuration: 0.08
+  snapMinMoveSpeed: 0.5
