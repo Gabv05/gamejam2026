@@ -1,0 +1,35 @@
+# Unity generated and per-user files
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.vs/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.blend[0-9]*
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.mcp.local.json
+*.keystore
+*.p12
+
+# Per-person services and machine-specific connector configuration
+/.mcp.json
+/.claude/skills/creative-studio/
+/.agents/skills/creative-studio/
+/Setup/local/
+**/__pycache__/
+/.mcp.json.tmp

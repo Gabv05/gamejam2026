@@ -1,0 +1,103 @@
+{
+  "skills": {
+    "blender-to-unity": {
+      "commit": "19b66ecef4ac3a9be22a7a62ea21accb975c39e7",
+      "computedHash": "3754d5caf22fec20f11e6134389f3969735c3b22f58cb5b284c714251a291e45",
+      "skillPath": ".claude/skills/blender-to-unity/SKILL.md",
+      "source": "CoplayDev/unity-mcp",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-animation": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "8e4963c3cc67ab37c7c27458743e59e158dde0f9ed73b6a19e68c853ea01bea2",
+      "skillPath": "skills/game-engines/unity/scenario-unity-animation/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-architecture": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "1becf292cec83896e83fcf1cb039abc87700a8607343945dd5a787c1d627fe0c",
+      "skillPath": "skills/game-engines/unity/scenario-unity-architecture/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-expert": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "ffd8a8ecbc17082f5de9d014be26d725423bf2a0381fac5ea4cb0567a576f76c",
+      "skillPath": "skills/game-engines/unity/scenario-unity-expert/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-gameplay": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "8f91c114a39dabda674793d0c0da32d5ba5fffdffb757bbc45c7847f6d470e50",
+      "skillPath": "skills/game-engines/unity/scenario-unity-gameplay/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-performance": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "604862bbff7550df1ade441fdc16de222679ec9c12d3716a1644a00ebc63c48a",
+      "skillPath": "skills/game-engines/unity/scenario-unity-performance/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-pipeline-automation": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "335aa38961e360b36ff1267c8a101e57e8c7832623aaa5950b6ed8e1a72fd283",
+      "skillPath": "skills/game-engines/unity/scenario-unity-pipeline-automation/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-rendering-lighting": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "183594b25cba2aecceaa4dfabde6dd4079d8b84af008826c216613e12c21ca28",
+      "skillPath": "skills/game-engines/unity/scenario-unity-rendering-lighting/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-shaders": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "0a3a8f801fe31f6f618c59c3468c5a8d69cb236b2ddbd46ec69ba5d8694d03d3",
+      "skillPath": "skills/game-engines/unity/scenario-unity-shaders/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-ui": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "4211fc2eaaa4cd0273c452e6bb97f893de679d8b658bfc1c2b9bfca0ee1c8fd7",
+      "skillPath": "skills/game-engines/unity/scenario-unity-ui/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-vfx": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "bb186e7426765086eb1b3452ed0336a75732d8be65f46e68cd40207f64dbf41f",
+      "skillPath": "skills/game-engines/unity/scenario-unity-vfx/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "scenario-unity-world-building": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "ed7701d3b403208fb88056afb19acba41afb2db94a6f7587b7dc3588e4f848ff",
+      "skillPath": "skills/game-engines/unity/scenario-unity-world-building/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
+    "unity-mcp-orchestrator": {
+      "commit": "19b66ecef4ac3a9be22a7a62ea21accb975c39e7",
+      "computedHash": "e0d5cd2b47b2ec7e2d15347852a13a487e79ad0aab24f536bfbe6a9806c737cb",
+      "skillPath": "unity-mcp-skill/SKILL.md",
+      "source": "CoplayDev/unity-mcp",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
