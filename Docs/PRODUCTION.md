@@ -38,7 +38,7 @@ On the setup machine, Claude Code has the official Unity plugin installed and a 
 
 ## Automatic skill selection
 
-Before implementation, inventory .claude/skills/*/SKILL.md, shared .agents/skills if present, skills-lock.json and available plugin skill descriptions. Resolve symlinks and deduplicate by name. Match the task to a primary skill and only the supporting skills it needs. Read each selected SKILL.md in full, including prerequisites, and load its referenced resources when needed. Carry selected skill paths into each agent handoff.
+Before implementation, inventory .claude/skills/*/SKILL.md, shared .agents/skills if present, skills-lock.json and available plugin skill descriptions. Resolve symlinks and deduplicate by name. Match the task to a primary skill and only the supporting skills it needs. Read each selected SKILL.md in full, including prerequisites, and load its referenced resources when needed. Carry selected skill paths into each agent handoff. A project hook (.claude/settings.json → .claude/hooks/skill-check.sh) adds the installed skill list and this check to every prompt and subagent start; it is a reminder, not enforcement, so handoffs still record the skill selection and any discovery query.
 
 | Task or trigger | Skill | Owner |
 |---|---|---|
