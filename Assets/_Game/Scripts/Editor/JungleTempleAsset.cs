@@ -1,4 +1,4 @@
-// ENV-TEMPLE-001/002/003 Jungle Temples PROP-KNIFE-001 Jungle Knife and CHR-GOLEM-001 Rock Golem, CHR-MONKEY-001 Monkey Enemy: import settings, URP Lit material, prefab and verification captures.
+// ENV-TEMPLE-001/002/003 Jungle Temples PROP-KNIFE-001 Jungle Knife and CHR-GOLEM-001 Rock Golem (animated), CHR-MONKEY-001 Monkey Enemy: import settings, URP Lit material, prefab and verification captures.
 // Owner: modeller (editor-only). Touches only the paths below; never edits open scenes.
 // Runs automatically once after the FBX changes (on the next editor refresh), or via
 // Tools/Jungle Temple/Build Prefab and Verify. Batch: -executeMethod GameJam.Editor.JungleTempleAsset.BuildAndVerify
@@ -23,6 +23,8 @@ namespace GameJam.Editor
             public bool Character;                       // rigid-segment creature: axis-baked hierarchy, root capsule, not static
             public float CapsuleRadius = 0.5f, CapsuleHeight = 2f;
             public bool Skinned;                         // armature + skinned mesh: Generic rig, no lightmap UV
+            public Clip[] Clips;                         // animated: Generic rig, one FBX take split into these clips + Animator Controller
+            public string ControllerPath => $"Assets/_Game/Art/Animations/{Folder}/AC_{Name}.controller";
             public string ModelPath => $"Assets/_Game/Art/Models/{Folder}/SM_{Name}.fbx";
             public string TexDir => $"Assets/_Game/Art/Textures/{Folder}";
             public string BaseColorPath => $"{TexDir}/T_{Name}_BaseColor.png";
@@ -31,13 +33,22 @@ namespace GameJam.Editor
             public string MaterialPath => $"Assets/_Game/Art/Materials/M_{Name}.mat";
             public string PrefabPath => $"Assets/_Game/Prefabs/{PrefabFolder}/PF_{Name}.prefab";
         }
+        sealed class Clip { public string Name; public int First, Last; public bool Loop; }
+        // CHR-GOLEM-001 take frames (30 fps) from SourceArt/Blender/scripts/rg_animate.py; Attack impact at frame 344 (t = 1.13 s).
+        static readonly Clip[] GolemClips =
+        {
+            new Clip { Name = "Startup", First = 1, Last = 130 },
+            new Clip { Name = "Idle", First = 140, Last = 230, Loop = true },
+            new Clip { Name = "Walk", First = 240, Last = 300, Loop = true },
+            new Clip { Name = "Attack", First = 310, Last = 380 },
+        };
         static readonly Cfg[] Assets =
         {
             new Cfg { Id = "ENV-TEMPLE-001", Name = "JungleTemple", Folder = "JungleTemple", Verify = true },
             new Cfg { Id = "ENV-TEMPLE-002", Name = "JungleTemple2", Folder = "JungleTemple2", Verify = false },
             new Cfg { Id = "ENV-TEMPLE-003", Name = "JungleTemple3", Folder = "JungleTemple3", Verify = false },
             new Cfg { Id = "PROP-KNIFE-001", Name = "JungleKnife", Folder = "JungleKnife", Verify = false, PrefabFolder = "Props", BoxCollider = true },
-            new Cfg { Id = "CHR-GOLEM-001", Name = "RockGolem", Folder = "RockGolem", Verify = false, PrefabFolder = "Characters", Character = true, CapsuleRadius = 2.2f, CapsuleHeight = 10.7f },
+            new Cfg { Id = "CHR-GOLEM-001", Name = "RockGolem", Folder = "RockGolem", Verify = false, PrefabFolder = "Characters", Character = true, CapsuleRadius = 2.2f, CapsuleHeight = 10.7f, Clips = GolemClips },
             new Cfg { Id = "CHR-MONKEY-001", Name = "MonkeyEnemy", Folder = "MonkeyEnemy", Verify = false, PrefabFolder = "Characters", Character = true, Skinned = true, CapsuleRadius = 0.3f, CapsuleHeight = 1.24f },
         };
         const string PrefabDir = "Assets/_Game/Prefabs/Environment";
@@ -104,8 +115,35 @@ namespace GameJam.Editor
                 Set(mi.generateSecondaryUV, !c.Skinned, v => mi.generateSecondaryUV = v);   // lightmap UV2 (static meshes only)
                 Set(mi.isReadable, false, v => mi.isReadable = v);
                 Set(mi.addCollider, false, v => mi.addCollider = v);                  // the prefab owns the MeshCollider
-                Set(mi.importAnimation, false, v => mi.importAnimation = v);
-                Set(mi.animationType, c.Skinned ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None, v => mi.animationType = v);
+                bool anim = c.Clips != null;
+                Set(mi.importAnimation, anim, v => mi.importAnimation = v);
+                Set(mi.animationType, (c.Skinned || anim) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None, v => mi.animationType = v);
+                if (anim)
+                {
+                    Set(mi.avatarSetup, ModelImporterAvatarSetup.CreateFromThisModel, v => mi.avatarSetup = v);
+                    Set(mi.motionNodeName, "", v => mi.motionNodeName = v);                       // in place: no root motion
+                    Set(mi.animationCompression, ModelImporterAnimationCompression.KeyframeReduction, v => mi.animationCompression = v);
+                    Set(mi.resampleCurves, true, v => mi.resampleCurves = v);                       // per-frame keys -> quaternion, no Euler flips
+                    var cur = mi.clipAnimations;
+                    bool same = cur != null && cur.Length == c.Clips.Length;
+                    for (int i = 0; same && i < cur.Length; i++)
+                        same = cur[i].name == c.Clips[i].Name && Mathf.Approximately(cur[i].firstFrame, c.Clips[i].First) &&
+                               Mathf.Approximately(cur[i].lastFrame, c.Clips[i].Last) && cur[i].loopTime == c.Clips[i].Loop;
+                    if (!same)
+                    {
+                        var take = mi.defaultClipAnimations.Length > 0 ? mi.defaultClipAnimations[0].takeName : "Scene";
+                        var list = new ModelImporterClipAnimation[c.Clips.Length];
+                        for (int i = 0; i < list.Length; i++)
+                            list[i] = new ModelImporterClipAnimation
+                            {
+                                name = c.Clips[i].Name, takeName = take, firstFrame = c.Clips[i].First, lastFrame = c.Clips[i].Last,
+                                loopTime = c.Clips[i].Loop, loopPose = false, lockRootRotation = true, lockRootHeightY = true, lockRootPositionXZ = true,
+                                keepOriginalOrientation = true, keepOriginalPositionY = true, keepOriginalPositionXZ = true,
+                                wrapMode = c.Clips[i].Loop ? WrapMode.Loop : WrapMode.Once,
+                            };
+                        mi.clipAnimations = list; d = true;
+                    }
+                }
                 Set(mi.importCameras, false, v => mi.importCameras = v);
                 Set(mi.importLights, false, v => mi.importLights = v);
                 if (d) changed.Add(mi);
@@ -191,6 +229,14 @@ namespace GameJam.Editor
                     if (mc == null) mc = r.gameObject.AddComponent<MeshCollider>();
                     mc.sharedMesh = mf.sharedMesh; mc.convex = false;
                 }
+                if (c.Clips != null)
+                {
+                    var anim = inst.GetComponent<Animator>();
+                    if (anim == null) anim = inst.AddComponent<Animator>();
+                    anim.runtimeAnimatorController = BuildController(c);
+                    anim.applyRootMotion = false;
+                    anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                }
                 if (c.Character)
                 {
                     var cap = root.AddComponent<CapsuleCollider>();
@@ -202,6 +248,51 @@ namespace GameJam.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, c.PrefabPath);
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        // ---------- Animator Controller (created once; hand edits are kept on later runs) ----------
+        // States: Startup (default, rock pile assembles) -> Idle <-> Walk (bool Walking); Attack (trigger) from Idle/Walk -> Idle.
+        // Dormant holds the pile pose (Startup clip at speed 0) until trigger Awaken: animator.Play("Dormant") at spawn for an ambush.
+        static UnityEditor.Animations.AnimatorController BuildController(Cfg c)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(c.ControllerPath);
+            if (existing != null) return existing;
+            var dir = Path.GetDirectoryName(c.ControllerPath).Replace('\\', '/');
+            if (!AssetDatabase.IsValidFolder(dir)) { Directory.CreateDirectory(dir); AssetDatabase.Refresh(); }
+            var clips = new Dictionary<string, AnimationClip>();
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.ModelPath))
+                if (o is AnimationClip ac && !ac.name.StartsWith("__preview__")) clips[ac.name] = ac;
+            var ctl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(c.ControllerPath);
+            ctl.AddParameter("Walking", AnimatorControllerParameterType.Bool);
+            ctl.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
+            ctl.AddParameter("Awaken", AnimatorControllerParameterType.Trigger);
+            var sm = ctl.layers[0].stateMachine;
+            UnityEditor.Animations.AnimatorState S(string n, Vector3 pos)
+            {
+                var st = sm.AddState(n, pos); clips.TryGetValue(n, out var clip); st.motion = clip; return st;
+            }
+            var startup = S("Startup", new Vector3(300, 0, 0));
+            var idle = S("Idle", new Vector3(300, 120, 0));
+            var walk = S("Walk", new Vector3(560, 120, 0));
+            var attack = S("Attack", new Vector3(300, 240, 0));
+            var dormant = sm.AddState("Dormant", new Vector3(40, 0, 0));
+            clips.TryGetValue("Startup", out var su); dormant.motion = su; dormant.speed = 0f;
+            sm.defaultState = startup;
+            UnityEditor.Animations.AnimatorStateTransition T(UnityEditor.Animations.AnimatorState a, UnityEditor.Animations.AnimatorState b, float dur, bool exit)
+            {
+                var t = a.AddTransition(b); t.hasExitTime = exit; t.exitTime = exit ? 1f : 0f; t.duration = dur; t.hasFixedDuration = true; return t;
+            }
+            T(dormant, startup, 0f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Awaken");
+            T(startup, idle, 0.15f, true);
+            T(idle, walk, 0.25f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Walking");
+            T(walk, idle, 0.25f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "Walking");
+            T(idle, attack, 0.12f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Attack");
+            T(walk, attack, 0.12f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Attack");
+            var back = attack.AddTransition(idle); back.hasExitTime = true; back.exitTime = 0.95f; back.duration = 0.15f; back.hasFixedDuration = true;
+            EditorUtility.SetDirty(ctl);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"TEMPLE_RESULT {c.Id} controller {c.ControllerPath} clips {clips.Count}");
+            return ctl;
         }
 
         // ---------- verification: measurements, walk-through test, captures ----------

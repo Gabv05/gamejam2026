@@ -144,6 +144,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c1f23e742747e4b208b1f42bdb2ad5fc, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 84a999d470c4d439780368bc3ab73930, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: a0cd63c315cb345c69ccea35ecc1e171, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 84a999d470c4d439780368bc3ab73930, type: 3}
+      propertyPath: m_CullingMode
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6630156114093737624, guid: 84a999d470c4d439780368bc3ab73930, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
