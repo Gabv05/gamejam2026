@@ -144,6 +144,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2987b9de3aed423887f961698e9b694, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerController
+  turnInPlaceEnabled: 1
+  turnToCameraWhenIdle: 0
+  turnMinAngle: 20
+  inputTurnMinAngle: 60
+  cameraTurnAngle: 60
+  turn45Max: 67.5
+  turn90Max: 135
+  turnInterruptAngle: 45
+  turnMaxStartSpeed: 0.6
+  turnYawScaleLimits: {x: 0.7, y: 1.4}
   config: {fileID: 11400000, guid: 46c98dc52edaa4ce7a4350dc40511c51, type: 2}
   moveAction: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   jumpAction: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}
@@ -581,6 +591,10 @@ MonoBehaviour:
   upperBodyFadeIn: 0.05
   upperBodyFadeOut: 0.12
   gripFade: 0.1
+  turningParameter: Turning
+  turnClipParameter: TurnClip
+  turnStateTag: Turn
+  turnReadyTag: TurnReady
   climbClipName: ClimbUp
   rollClipName: Roll
   vaultClipName: Vault

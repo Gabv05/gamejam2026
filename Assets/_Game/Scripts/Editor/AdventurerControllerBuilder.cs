@@ -44,8 +44,12 @@ namespace GameJam.Editor
             ("WallRunLeft", "WallRunLeft"), ("WallRunRight", "WallRunRight"), ("WallJumpLeft", "WallJumpLeft"), ("WallJumpRight", "WallJumpRight"),
             // JAM-033 knife melee (in place, played on the UpperBody / Grip layers; absent FBX: the slash states borrow LedgeGrab until the modeller delivers)
             ("KnifeGrip", "KnifeGrip"), ("KnifeSlash1", "KnifeSlash1"), ("KnifeSlash2", "KnifeSlash2"), ("KnifeSlash3", "KnifeSlash3"),
-            ("KnifeAirSlash1", "KnifeAirSlash1"), ("KnifeAirSlash2", "KnifeAirSlash2"), ("KnifeAirSlash3", "KnifeAirSlash3")
+            ("KnifeAirSlash1", "KnifeAirSlash1"), ("KnifeAirSlash2", "KnifeAirSlash2"), ("KnifeAirSlash3", "KnifeAirSlash3"),
+            // JAM-048 turn in place (imported with root yaw kept, see CanopyScoutClipImporter.Kind.TurnInPlace)
+            ("TurnL45", "TurnL45"), ("TurnR45", "TurnR45"), ("TurnL90", "TurnL90"), ("TurnR90", "TurnR90"), ("TurnL180", "TurnL180"), ("TurnR180", "TurnR180")
         };
+        // JAM-048 tuning (seconds); change and rebuild the controller. Exit times live in PlayerController.TurnExitTimes.
+        public const float TurnEnterBlend = 0.12f, TurnExitBlend = 0.15f, TurnInterruptBlend = 0.10f;
 
         public static string Build() => Build(ControllerPath, LocoTimeScale);
 
@@ -132,6 +136,8 @@ namespace GameJam.Editor
             controller.AddParameter("AttackAir", AnimatorControllerParameterType.Bool);      // the swing in progress uses the air variant
             controller.AddParameter("Attacking", AnimatorControllerParameterType.Bool);      // authority for leaving the slash states
             controller.AddParameter("KnifeEquipped", AnimatorControllerParameterType.Bool);  // the knife is in the hand (Grip layer on)
+            controller.AddParameter("Turning", AnimatorControllerParameterType.Bool);        // JAM-048: a turn-in-place clip is wanted (authority for leaving the Turn states)
+            controller.AddParameter("TurnClip", AnimatorControllerParameterType.Int);        // 1 L45, 2 R45, 3 L90, 4 R90, 5 L180, 6 R180
 
             { // RollSpeed must default to 1 so the Roll state never plays at speed 0 before the driver writes it
                 var ps = controller.parameters;
@@ -206,12 +212,20 @@ namespace GameJam.Editor
 
             // Ground states. Take-off: a jump picks JumpStart (standing) or JumpLeap (Leap bool, latched from take-off speed);
             // leaving the ground without a jump picks Fall or FallLeap by the same Leap bool. Jump transitions come first so a take-off beats a walk-off.
+            idle.tag = "TurnReady"; loco.tag = "TurnReady"; // PlayerAnimatorDriver: a turn may only start from these states
+            var turnStates = BuildTurnStates(sm, kept, idle, loco, jumpStart, jumpLeap, fall, fallLeap, vault);
             foreach (var ground in new[] { idle, loco })
             {
                 Transition(ground, jumpStart, false, 0f, 0.05f, jump, noLeap);
                 Transition(ground, jumpLeap, false, 0f, 0.05f, jump, leap);
                 Transition(ground, fall, false, 0f, 0.1f, notGrounded, noLeap);
                 Transition(ground, fallLeap, false, 0f, 0.1f, notGrounded, leap);
+                // Turn in place: before Idle<->Locomotion so a standing turn wins. Destination interruption lets the Turn state's own exits (running out of it) cut in during the blend-in.
+                for (int i = 0; i < turnStates.Length; i++)
+                {
+                    var t = Transition(ground, turnStates[i], false, 0f, TurnEnterBlend, ("Turning", AnimatorConditionMode.If, 0f), ("TurnClip", AnimatorConditionMode.Equals, i + 1));
+                    t.interruptionSource = TransitionInterruptionSource.Destination;
+                }
             }
             Transition(idle, loco, false, 0f, 0.15f, ("Speed", AnimatorConditionMode.Greater, 0.1f));
             Transition(loco, idle, false, 0f, 0.15f, ("Speed", AnimatorConditionMode.Less, 0.05f));
@@ -321,6 +335,39 @@ namespace GameJam.Editor
             return $"Built {controllerPath}: params={controller.parameters.Length} states={sm.states.Length} kept motions={kept.Count} clips bound={bound} layers={controller.layers.Length} knife slash slots on placeholder={knifePlaceholders}/6";
         }
 
+
+        // ---- Turn in place states (JAM-048) ----------------------------------------------------
+        static readonly string[] TurnRoles = { "TurnL45", "TurnR45", "TurnL90", "TurnR90", "TurnL180", "TurnR180" };
+        static AnimatorState[] BuildTurnStates(AnimatorStateMachine sm, System.Collections.Generic.Dictionary<string, Motion> kept,
+            AnimatorState idle, AnimatorState loco, AnimatorState jumpStart, AnimatorState jumpLeap, AnimatorState fall, AnimatorState fallLeap, AnimatorState vault)
+        {
+            var list = new System.Collections.Generic.List<AnimatorState>();
+            for (int i = 0; i < TurnRoles.Length; i++)
+            {
+                if (!kept.TryGetValue(TurnRoles[i], out var clip) || clip == null) return new AnimatorState[0]; // all six or none: a partial set would stall the driver
+            }
+            for (int i = 0; i < TurnRoles.Length; i++)
+            {
+                var st = sm.AddState(TurnRoles[i], new Vector3(-260, -240 + 80 * i));
+                st.motion = kept[TurnRoles[i]];
+                st.writeDefaultValues = true;
+                st.tag = "Turn";
+                list.Add(st);
+                var notTurning = ("Turning", AnimatorConditionMode.IfNot, 0f);
+                Transition(st, jumpStart, false, 0f, 0.05f, ("Jump", AnimatorConditionMode.If, 0f), ("Leap", AnimatorConditionMode.IfNot, 0f));
+                Transition(st, jumpLeap, false, 0f, 0.05f, ("Jump", AnimatorConditionMode.If, 0f), ("Leap", AnimatorConditionMode.If, 0f));
+                Transition(st, fall, false, 0f, 0.1f, ("Grounded", AnimatorConditionMode.IfNot, 0f), ("Leap", AnimatorConditionMode.IfNot, 0f));
+                Transition(st, fallLeap, false, 0f, 0.1f, ("Grounded", AnimatorConditionMode.IfNot, 0f), ("Leap", AnimatorConditionMode.If, 0f));
+                Transition(st, vault, false, 0f, 0.05f, ("Vault", AnimatorConditionMode.If, 0f));
+                // Movement input interrupts into locomotion at any time (the controller drops Turning when a held key is within the interrupt angle).
+                Transition(st, loco, false, 0f, TurnInterruptBlend, notTurning, ("Speed", AnimatorConditionMode.Greater, 0.1f));
+                Transition(st, idle, false, 0f, TurnExitBlend, notTurning, ("Speed", AnimatorConditionMode.Less, 0.1f));
+                // Natural end: hand back after the last foot plant (exit times 45 -> 0.86, 90 -> 0.89, 180 -> 0.94).
+                Transition(st, idle, true, PlayerController.TurnExitTimes[i + 1], TurnExitBlend, ("Speed", AnimatorConditionMode.Less, 0.1f));
+                Transition(st, loco, true, PlayerController.TurnExitTimes[i + 1], TurnExitBlend, ("Speed", AnimatorConditionMode.Greater, 0.1f));
+            }
+            return list.ToArray();
+        }
 
         // ---- Rope swing states (JAM-021) ------------------------------------------------------
         // Motion slots (swap the clip in the Animator window or with SetRopeClip): states RopeGrab, RopeHang, RopeRelease (backflip), RopeReachAir (airborne reach loop), RopeCatch, and the

@@ -255,7 +255,7 @@ namespace GameJam
             // Grounded locomotion only: not idle, in the air, climbing/hanging, rolling, vaulting, wall running, or just after a landing.
             bool active = controller.Mode == PlayerControlMode.Normal && controller.IsGrounded
                           && !controller.IsRolling && !controller.IsVaulting && !controller.IsWallRunning
-                          && controller.HorizontalVelocity.magnitude >= minStepSpeed
+                          && (controller.HorizontalVelocity.magnitude >= minStepSpeed || controller.IsTurningInPlace) // JAM-048: turn steps are plants too
                           && Time.time - lastLandTime >= stepAfterLandQuiet;
             plants.Tick(transform.position, controller.CharacterScale, dt, Time.time, active);
         }
@@ -263,7 +263,7 @@ namespace GameJam
         void OnFootPlanted(Vector3 footPos, int foot)
         {
             SurfaceType s = SampleSurface(footPos, out Vector3 groundPos);
-            float speed01 = controller.NormalizedSpeed;
+            float speed01 = controller.IsTurningInPlace ? Mathf.Max(controller.NormalizedSpeed, 0.2f) : controller.NormalizedSpeed; // turn steps: quiet walk-level step and dust
             SoundCue cue = IsSoft(s) ? Cue(c => c.stepDirt) : Cue(c => c.stepStone);
             if (cue != null)
             {

@@ -71,6 +71,14 @@ namespace GameJam
         [Tooltip("Seconds for the right-hand Grip layer weight to fade in or out with the knife.")]
         [SerializeField, Min(0.01f)] float gripFade = 0.1f;
 
+        [Header("Turn in place (JAM-048; skipped when the controller lacks the parameters or Turn-tagged states)")]
+        [SerializeField] string turningParameter = "Turning";
+        [SerializeField] string turnClipParameter = "TurnClip";
+        [Tooltip("Animator state tag on the six Turn states.")]
+        [SerializeField] string turnStateTag = "Turn";
+        [Tooltip("Animator state tag on Idle and Locomotion: a turn may only start from these.")]
+        [SerializeField] string turnReadyTag = "TurnReady";
+
         [Header("Clip names whose root motion drives the player")]
         [SerializeField] string climbClipName = "ClimbUp";
         [SerializeField] string rollClipName = "Roll";
@@ -94,6 +102,7 @@ namespace GameJam
         int wallRunningHash, wallSideHash, wallRunStartHash, wallJumpHash;
         PlayerWallRun wallRun;
         int catchTurnHash;
+        int turningHash, turnClipHash, turnStateTagHash, turnReadyTagHash;
         PlayerLedgeClimb edgeCatch;
         int attackHash, comboStepHash, attackAirHash, attackingHash, knifeEquippedHash;
         int upperLayer = -1, gripLayer = -1;
@@ -149,6 +158,10 @@ namespace GameJam
             attackAirHash = Animator.StringToHash(attackAirParameter);
             attackingHash = Animator.StringToHash(attackingParameter);
             knifeEquippedHash = Animator.StringToHash(knifeEquippedParameter);
+            turningHash = Animator.StringToHash(turningParameter);
+            turnClipHash = Animator.StringToHash(turnClipParameter);
+            turnStateTagHash = Animator.StringToHash(turnStateTag);
+            turnReadyTagHash = Animator.StringToHash(turnReadyTag);
         }
 
         void OnEnable()
@@ -167,6 +180,7 @@ namespace GameJam
             if (animator.runtimeAnimatorController == null) { Fail("Animator has no controller assigned"); return; }
 
             CacheParameterAvailability();
+            controller.TurnClipsAvailable = Has(turningHash) && Has(turnClipHash);
             upperLayer = animator.GetLayerIndex(upperBodyLayerName);
             gripLayer = animator.GetLayerIndex(gripLayerName);
             if (upperLayer >= 0) animator.SetLayerWeight(upperLayer, 0f);
@@ -248,6 +262,8 @@ namespace GameJam
                     melee.SwingStarted -= OnSwingStarted;
                     melee.SwingEnded -= OnSwingEnded;
                 }
+                controller.TurnClipsAvailable = false;
+                controller.TurnAnimReady = controller.TurnAnimPlaying = false;
                 controller.VaultClipLength = 0f;
                 controller.ClimbClipLength = 0f;
                 controller.RollClipLength = 0f;
@@ -388,11 +404,24 @@ namespace GameJam
             FadeLayer(upperLayer, swinging ? 1f : 0f, swinging ? upperBodyFadeIn : upperBodyFadeOut);
             FadeLayer(gripLayer, gripping ? 1f : 0f, gripFade);
 
+            if (controller.TurnClipsAvailable)
+            {
+                if (Has(turningHash)) animator.SetBool(turningHash, controller.IsTurningInPlace);
+                if (Has(turnClipHash)) animator.SetInteger(turnClipHash, controller.TurnClipIndex);
+                var cur = animator.GetCurrentAnimatorStateInfo(0);
+                bool trans = animator.IsInTransition(0);
+                var next = trans ? animator.GetNextAnimatorStateInfo(0) : cur;
+                bool curTurn = cur.tagHash == turnStateTagHash, nextTurn = trans && next.tagHash == turnStateTagHash;
+                controller.TurnAnimPlaying = curTurn || nextTurn;
+                controller.TurnAnimTime = nextTurn && !curTurn ? next.normalizedTime : cur.normalizedTime;
+                controller.TurnAnimReady = cur.tagHash == turnReadyTagHash && (!trans || next.tagHash == turnReadyTagHash);
+            }
+
             wasRolling = controller.IsRolling;
             bool rootDriven = (controller.IsClimbing && controller.ClimbClipLength > 0.05f) ||
                               (controller.IsRolling && controller.RollClipLength > 0.05f) ||
                               (controller.IsVaulting && controller.VaultClipLength > 0.05f);
-            animator.applyRootMotion = rootDriven;
+            animator.applyRootMotion = rootDriven || controller.IsTurningInPlace; // turns: only the yaw is used (OnAnimatorMove)
 
             for (int i = triggerIds.Count - 1; i >= 0; i--)
             {
@@ -411,6 +440,7 @@ namespace GameJam
         void OnAnimatorMove()
         {
             if (failed || animator == null || controller == null) return;
+            if (controller.IsTurningInPlace) { controller.ApplyTurnRotation(animator.deltaRotation); return; } // no double rotation: the script does not rotate during a turn
             if (animator.applyRootMotion) controller.ApplyRootMotion(animator.deltaPosition);
         }
 
@@ -549,6 +579,7 @@ namespace GameJam
             if (Has(swingLeanHash)) animator.SetFloat(swingLeanHash, 0f);
             if (Has(swingSpeedHash)) animator.SetFloat(swingSpeedHash, 0f);
             if (Has(speedHash)) animator.SetFloat(speedHash, 0f);
+            if (Has(turningHash)) animator.SetBool(turningHash, false);
         }
     }
 }

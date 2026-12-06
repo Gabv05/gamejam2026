@@ -15,7 +15,9 @@ namespace GameJam.Editor
         public const string Folder = "Assets/_Game/Art/Animations/CanopyScout/";
         public const string RetargetAvatarPath = "Assets/_Game/Art/Animations/Avatars/CanopyScoutV2Retarget.asset";
 
-        public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull }
+        /// <summary>TurnInPlace (JAM-047/048): one-shot whose root YAW is kept (lockRootRotation false, Body Orientation) so PlayerAnimatorDriver can read Animator.deltaRotation;
+        /// Y (Original) and XZ (Centre of Mass) are baked, net translation is 0.</summary>
+        public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull, TurnInPlace }
 
         // clip role (also the FBX suffix and the imported clip name), kind. Batch 1 only; later batches append here.
         public static readonly (string name, Kind kind)[] Clips =
@@ -38,7 +40,9 @@ namespace GameJam.Editor
             // JAM-033 knife melee (in place; played through the UpperBody mask, so root/legs never matter). KnifeGrip loops on the Grip layer (right-hand fingers).
             ("KnifeGrip", Kind.Loop),
             ("KnifeSlash1", Kind.OneShotInPlace), ("KnifeSlash2", Kind.OneShotInPlace), ("KnifeSlash3", Kind.OneShotInPlace),
-            ("KnifeAirSlash1", Kind.OneShotInPlace), ("KnifeAirSlash2", Kind.OneShotInPlace), ("KnifeAirSlash3", Kind.OneShotInPlace)
+            ("KnifeAirSlash1", Kind.OneShotInPlace), ("KnifeAirSlash2", Kind.OneShotInPlace), ("KnifeAirSlash3", Kind.OneShotInPlace),
+            // JAM-047/048 turn in place (0.7 / 0.9 / 1.1 s one-shots; the yaw is root rotation, applied by PlayerAnimatorDriver.OnAnimatorMove)
+            ("TurnL45", Kind.TurnInPlace), ("TurnR45", Kind.TurnInPlace), ("TurnL90", Kind.TurnInPlace), ("TurnR90", Kind.TurnInPlace), ("TurnL180", Kind.TurnInPlace), ("TurnR180", Kind.TurnInPlace)
         };
 
         // Clips whose authored yaw and XZ are kept (Based Upon: Original): Body Orientation would end the baked turn facing away from the wall.
@@ -55,7 +59,10 @@ namespace GameJam.Editor
         /// The clips are then in the same muscle space as the Animator's CanopyScoutV2Retarget avatar, so the authored pose round-trips.
         /// With false the file's default limits are kept (a pose only round-trips on the model's own avatar).
         /// </summary>
-        public static string Apply(bool retargetLimits)
+        [MenuItem("GameJam/Player/Import CanopyScout Turn-In-Place Clips only")]
+        public static void ApplyTurnMenu() => Debug.Log(Apply(true, Kind.TurnInPlace));
+
+        public static string Apply(bool retargetLimits, Kind? only = null)
         {
             bool copyRetargetAvatar = false;
             var modelDesc = ((ModelImporter)AssetImporter.GetAtPath("Assets/_Game/Art/Models/CanopyScoutV2/CanopyScoutV2.fbx")).humanDescription;
@@ -64,6 +71,7 @@ namespace GameJam.Editor
             var report = new System.Text.StringBuilder();
             foreach (var (role, kind) in Clips)
             {
+                if (only.HasValue && kind != only.Value) continue;
                 var path = FbxPath(role);
                 var imp = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (imp == null) { report.AppendLine($"{role}: no importer at {path}"); continue; }
@@ -112,7 +120,7 @@ namespace GameJam.Editor
                 clip.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
                 // Root transform. Loops bake rotation, Y and XZ into the pose (in place, like the Adventurer loops).
                 // The roll bakes rotation and Y only: XZ stays as root motion, which PlayerAnimatorDriver forwards to the controller.
-                clip.lockRootRotation = true;
+                clip.lockRootRotation = kind != Kind.TurnInPlace; // turns keep the yaw as root rotation (read through Animator.deltaRotation)
                 clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0;
                 clip.lockRootHeightY = kind != Kind.RootMotionFull;
                 clip.keepOriginalPositionY = true;

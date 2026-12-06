@@ -15,7 +15,7 @@ namespace GameJam
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PlayerController : MonoBehaviour
+    public sealed partial class PlayerController : MonoBehaviour
     {
         [Header("Config (required)")]
         [SerializeField] PlayerMovementConfig config;
@@ -217,6 +217,7 @@ namespace GameJam
         void OnDisable()
         {
             ApplyVisualOffset(false);
+            EndTurn(true);
             if (moveAction != null && moveAction.action != null) moveAction.action.Disable();
             if (jumpAction != null && jumpAction.action != null) jumpAction.action.Disable();
             if (sprintAction != null && sprintAction.action != null) sprintAction.action.Disable();
@@ -256,6 +257,7 @@ namespace GameJam
 
         void ResetRuntimeState()
         {
+            turnPhase = 0; turnClip = 0; pendingTimer = 0f; turnApplied = 0f;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
             groundNormal = Vector3.up;
@@ -428,7 +430,7 @@ namespace GameJam
         {
             if (!ready || !controller.enabled) return;
             if (jumpCooldownTimer > 0f) jumpCooldownTimer -= Mathf.Min(Time.deltaTime, config.maxDeltaTime); // ticks during roll and hang too
-            if (Mode != PlayerControlMode.Normal) return; // hang, climb and roll are driven by their modules
+            if (Mode != PlayerControlMode.Normal) { if (turnPhase != 0) EndTurn(true); return; } // hang, climb and roll are driven by their modules
             float dt = Mathf.Min(Time.deltaTime, config.maxDeltaTime);
             if (dt <= 0f) return;
 
@@ -440,8 +442,10 @@ namespace GameJam
             Vector3 desiredDir = ComputeDesiredDirection(input, out float strength);
             bool hasInput = strength > 0f;
 
-            UpdateHorizontal(dt, desiredDir, strength, hasInput);
-            Rotate(dt, desiredDir, hasInput);
+            // JAM-048: while a turn clip runs the body is held and only the clip's root yaw rotates it (PlayerAnimatorDriver.OnAnimatorMove).
+            bool turnHold = UpdateTurnInPlace(dt, desiredDir, hasInput);
+            UpdateHorizontal(dt, turnHold ? Vector3.zero : desiredDir, turnHold ? 0f : strength, hasInput && !turnHold);
+            if (!turnHold) Rotate(dt, desiredDir, hasInput);
             ApplyVerticalAndMove(dt);
         }
 
@@ -714,7 +718,8 @@ namespace GameJam
 
         void Rotate(float dt, Vector3 desiredDir, bool hasInput)
         {
-            if (!hasInput) return;
+            if (!hasInput) { SyncPendingFacing(dt); return; }
+            pendingTimer = 0f;
             float rate = config.turnSpeed * (IsGrounded ? 1f : config.airTurnMultiplier);
             Quaternion goal = Quaternion.LookRotation(desiredDir, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, rate * dt);
