@@ -254,7 +254,7 @@ namespace GameJam
             }
             // Grounded locomotion only: not idle, in the air, climbing/hanging, rolling, vaulting, wall running, or just after a landing.
             bool active = controller.Mode == PlayerControlMode.Normal && controller.IsGrounded
-                          && !controller.IsRolling && !controller.IsVaulting && !controller.IsWallRunning
+                          && !controller.IsRolling && !controller.IsVaulting && !controller.IsWallRunning && !controller.InHitStun // JAM-051: hit poses move the feet, no steps or dust
                           && (controller.HorizontalVelocity.magnitude >= minStepSpeed || controller.IsTurningInPlace) // JAM-048: turn steps are plants too
                           && Time.time - lastLandTime >= stepAfterLandQuiet;
             plants.Tick(transform.position, controller.CharacterScale, dt, Time.time, active);

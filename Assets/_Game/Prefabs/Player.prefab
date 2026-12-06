@@ -83,6 +83,7 @@ GameObject:
   - component: {fileID: 5443219038005070650}
   - component: {fileID: 6265436980690572593}
   - component: {fileID: 8619699245874114232}
+  - component: {fileID: 2166993383852326822}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -437,6 +438,36 @@ MonoBehaviour:
   ledge: {fileID: 0}
   wallRun: {fileID: 0}
   playerAudio: {fileID: 0}
+--- !u!114 &2166993383852326822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6544236811260757756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bac5201862034d3180337c1edb86381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerHealth
+  maxHealth: 100
+  invulnerableAfterHit: 0.4
+  heavyThreshold: 30
+  lightStunSeconds: 0.27
+  heavyLockSeconds: 0.9
+  standingSpeedMax: 0.5
+  lightHitCancelsMelee: 1
+  faceAttackerOnHeavy: 1
+  respawnDelay: 2.5
+  respawnInvulnerable: 1.5
+  respawnPoint: {fileID: 0}
+  barkChance: 0.2
+  barkDelay: 0.9
+  killBelowYEnabled: 0
+  killBelowY: -60
+  debugKeys: 0
+  debugDamage: 20
+  logReactions: 1
 --- !u!1001 &8570989797494994830
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -595,6 +626,13 @@ MonoBehaviour:
   turnClipParameter: TurnClip
   turnStateTag: Turn
   turnReadyTag: TurnReady
+  hitTrigger: Hit
+  hitUpperTrigger: HitUpper
+  hitHeavyTrigger: HitHeavy
+  hitDirParameter: HitDir
+  deadParameter: Dead
+  deathBackwardParameter: DeathBackward
+  upperHitHold: 0.65
   climbClipName: ClimbUp
   rollClipName: Roll
   vaultClipName: Vault

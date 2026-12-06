@@ -42,8 +42,14 @@ namespace GameJam.Editor
             ("KnifeSlash1", Kind.OneShotInPlace), ("KnifeSlash2", Kind.OneShotInPlace), ("KnifeSlash3", Kind.OneShotInPlace),
             ("KnifeAirSlash1", Kind.OneShotInPlace), ("KnifeAirSlash2", Kind.OneShotInPlace), ("KnifeAirSlash3", Kind.OneShotInPlace),
             // JAM-047/048 turn in place (0.7 / 0.9 / 1.1 s one-shots; the yaw is root rotation, applied by PlayerAnimatorDriver.OnAnimatorMove)
-            ("TurnL45", Kind.TurnInPlace), ("TurnR45", Kind.TurnInPlace), ("TurnL90", Kind.TurnInPlace), ("TurnR90", Kind.TurnInPlace), ("TurnL180", Kind.TurnInPlace), ("TurnR180", Kind.TurnInPlace)
+            ("TurnL45", Kind.TurnInPlace), ("TurnR45", Kind.TurnInPlace), ("TurnL90", Kind.TurnInPlace), ("TurnR90", Kind.TurnInPlace), ("TurnL180", Kind.TurnInPlace), ("TurnR180", Kind.TurnInPlace),
+            // JAM-049/051 hit reactions (in place; Y baked, impact at f2) and the knockback / deaths (rotation and Y baked, XZ kept as root motion for PlayerHealth's Staggered / Dead modes)
+            ("HitFront", Kind.OneShotInPlace), ("HitBack", Kind.OneShotInPlace), ("HitLeft", Kind.OneShotInPlace), ("HitRight", Kind.OneShotInPlace),
+            ("HitHeavy", Kind.OneShotRootMotion), ("DeathForward", Kind.OneShotRootMotion), ("DeathBackward", Kind.OneShotRootMotion)
         };
+
+        /// <summary>The seven JAM-049 roles. Their import settings were applied by the modeller; <see cref="ApplyHitDeathMenu"/> re-applies them (a no-op when nothing changed).</summary>
+        public static readonly string[] HitDeathRoles = { "HitFront", "HitBack", "HitLeft", "HitRight", "HitHeavy", "DeathForward", "DeathBackward" };
 
         // Clips whose authored yaw and XZ are kept (Based Upon: Original): Body Orientation would end the baked turn facing away from the wall.
         public static readonly string[] OriginalOrientation = { "LedgeCatchTurn" };
@@ -62,7 +68,10 @@ namespace GameJam.Editor
         [MenuItem("GameJam/Player/Import CanopyScout Turn-In-Place Clips only")]
         public static void ApplyTurnMenu() => Debug.Log(Apply(true, Kind.TurnInPlace));
 
-        public static string Apply(bool retargetLimits, Kind? only = null)
+        [MenuItem("GameJam/Player/Import CanopyScout Hit + Death Clips only")]
+        public static void ApplyHitDeathMenu() => Debug.Log(Apply(true, null, HitDeathRoles));
+
+        public static string Apply(bool retargetLimits, Kind? only = null, string[] onlyRoles = null)
         {
             bool copyRetargetAvatar = false;
             var modelDesc = ((ModelImporter)AssetImporter.GetAtPath("Assets/_Game/Art/Models/CanopyScoutV2/CanopyScoutV2.fbx")).humanDescription;
@@ -72,6 +81,7 @@ namespace GameJam.Editor
             foreach (var (role, kind) in Clips)
             {
                 if (only.HasValue && kind != only.Value) continue;
+                if (onlyRoles != null && System.Array.IndexOf(onlyRoles, role) < 0) continue;
                 var path = FbxPath(role);
                 var imp = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (imp == null) { report.AppendLine($"{role}: no importer at {path}"); continue; }

@@ -87,7 +87,7 @@ namespace GameJam
                 return false;
             }
             if (!meleeResolved) { meleeRef = GetComponent<PlayerMelee>(); meleeResolved = true; }
-            bool abort = !IsGrounded || graceActive || onSteepSlope || (meleeRef != null && meleeRef.IsSwinging);
+            bool abort = !IsGrounded || graceActive || onSteepSlope || hitStunTimer > 0f || (meleeRef != null && meleeRef.IsSwinging);
 
             if (turnPhase != 0)
             {

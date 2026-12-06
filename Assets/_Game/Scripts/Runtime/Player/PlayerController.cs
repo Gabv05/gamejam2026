@@ -11,7 +11,7 @@ namespace GameJam
     /// The Visual child stays empty: a skinned model parented there follows the root with no code change.
     /// </summary>
     /// <summary>Who drives the CharacterController this frame.</summary>
-    public enum PlayerControlMode { Normal, Hanging, Climbing, Rolling, Vaulting, RopeSwinging, WallRunning }
+    public enum PlayerControlMode { Normal, Hanging, Climbing, Rolling, Vaulting, RopeSwinging, WallRunning, Staggered, Dead }
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController))]
@@ -257,6 +257,7 @@ namespace GameJam
 
         void ResetRuntimeState()
         {
+            hitStunTimer = 0f; hitStunHoldsMovement = false;
             turnPhase = 0; turnClip = 0; pendingTimer = 0f; turnApplied = 0f;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
@@ -303,7 +304,7 @@ namespace GameJam
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
             IsSprinting = false;
-            IsGrounded = mode == PlayerControlMode.Rolling || mode == PlayerControlMode.Vaulting;
+            IsGrounded = mode == PlayerControlMode.Rolling || mode == PlayerControlMode.Vaulting || mode == PlayerControlMode.Staggered || mode == PlayerControlMode.Dead;
             wasGrounded = IsGrounded;
             jumpBufferTimer = 0f;
             coyoteTimer = 0f;
@@ -390,7 +391,8 @@ namespace GameJam
         /// <summary>Called from PlayerAnimatorDriver.OnAnimatorMove with Animator.deltaPosition. One Move per frame, no deltaTime scaling.</summary>
         public void ApplyRootMotion(Vector3 deltaPosition)
         {
-            if (Mode != PlayerControlMode.Climbing && Mode != PlayerControlMode.Rolling && Mode != PlayerControlMode.Vaulting) return;
+            if (Mode != PlayerControlMode.Climbing && Mode != PlayerControlMode.Rolling && Mode != PlayerControlMode.Vaulting
+                && Mode != PlayerControlMode.Staggered && Mode != PlayerControlMode.Dead) return;
             RootMotionReceived = true;
             Vector3 before = transform.position;
             Vector3 delta = Vector3.Scale(deltaPosition, RootMotionScale);
@@ -429,6 +431,7 @@ namespace GameJam
         void Update()
         {
             if (!ready || !controller.enabled) return;
+            TickHitStun();
             if (jumpCooldownTimer > 0f) jumpCooldownTimer -= Mathf.Min(Time.deltaTime, config.maxDeltaTime); // ticks during roll and hang too
             if (Mode != PlayerControlMode.Normal) { if (turnPhase != 0) EndTurn(true); return; } // hang, climb and roll are driven by their modules
             float dt = Mathf.Min(Time.deltaTime, config.maxDeltaTime);
@@ -441,6 +444,7 @@ namespace GameJam
             Vector2 input = moveAction.action.ReadValue<Vector2>();
             Vector3 desiredDir = ComputeDesiredDirection(input, out float strength);
             bool hasInput = strength > 0f;
+            if (MovementHeld) { desiredDir = Vector3.zero; strength = 0f; hasInput = false; } // JAM-051: a standing hit holds the legs
 
             // JAM-048: while a turn clip runs the body is held and only the clip's root yaw rotates it (PlayerAnimatorDriver.OnAnimatorMove).
             bool turnHold = UpdateTurnInPlace(dt, desiredDir, hasInput);
@@ -611,6 +615,7 @@ namespace GameJam
 
         void HandleJump(float dt)
         {
+            if (hitStunTimer > 0f) { jumpBufferTimer = 0f; return; } // JAM-051: no jump while a hit reaction plays
             // Only a fresh press (the frame the button goes down) counts. A held button never re-fires, and a press during
             // the post-landing cooldown is dropped, not buffered.
             if (jumpAction.action.WasPressedThisFrame())

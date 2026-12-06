@@ -1,0 +1,22 @@
+rows x cols (top-left first):
+front f0
+front f2
+front f4
+front f6
+front f8
+front f11
+front f15
+side f0
+side f2
+side f4
+side f6
+side f8
+side f11
+side f15
+threeq f0
+threeq f2
+threeq f4
+threeq f6
+threeq f8
+threeq f11
+threeq f15

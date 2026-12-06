@@ -10,6 +10,7 @@ namespace GameJam
     /// Jump, Land, LedgeGrab, ClimbUp, Roll (triggers). Leap is latched at take-off: speed at or above config.leapMinSpeed selects JumpLeap/FallLeap,
     /// otherwise the stationary JumpStart/Fall. Parameters absent from the controller are skipped (logged once).
     /// Root motion: Animator.applyRootMotion is on only while climbing or rolling with a clip; OnAnimatorMove forwards deltaPosition to the controller (one Move per frame).
+    /// JAM-051: with a PlayerHealth on the player it also raises Hit / HitUpper / HitHeavy (+ HitDir) and holds Dead / DeathBackward; HitHeavy and Death root motion go through OnAnimatorMove.
     /// Missing Animator, controller or PlayerController is logged once and disables the component.
     /// </summary>
     [DisallowMultipleComponent]
@@ -79,6 +80,20 @@ namespace GameJam
         [Tooltip("Animator state tag on Idle and Locomotion: a turn may only start from these.")]
         [SerializeField] string turnReadyTag = "TurnReady";
 
+        [Header("Health reactions (JAM-051; skipped when PlayerHealth or the controller parameters are absent)")]
+        [Tooltip("Trigger: whole-body light hit on the base layer (standing). HitDir picks the clip.")]
+        [SerializeField] string hitTrigger = "Hit";
+        [Tooltip("Trigger: light hit on the UpperBody mask layer (moving or airborne).")]
+        [SerializeField] string hitUpperTrigger = "HitUpper";
+        [SerializeField] string hitHeavyTrigger = "HitHeavy";
+        [Tooltip("0 Front, 1 Back, 2 Left, 3 Right (HitDirection).")]
+        [SerializeField] string hitDirParameter = "HitDir";
+        [Tooltip("True from the fatal hit until the respawn (authority for leaving the Death states).")]
+        [SerializeField] string deadParameter = "Dead";
+        [SerializeField] string deathBackwardParameter = "DeathBackward";
+        [Tooltip("Seconds the UpperBody layer stays at weight 1 after an upper-body hit (hit clip about 0.5 s plus its blend out).")]
+        [SerializeField, Min(0.1f)] float upperHitHold = 0.65f;
+
         [Header("Clip names whose root motion drives the player")]
         [SerializeField] string climbClipName = "ClimbUp";
         [SerializeField] string rollClipName = "Roll";
@@ -104,6 +119,9 @@ namespace GameJam
         int catchTurnHash;
         int turningHash, turnClipHash, turnStateTagHash, turnReadyTagHash;
         PlayerLedgeClimb edgeCatch;
+        int hitHash, hitUpperHash, hitHeavyHash, hitDirHash, deadHash, deathBackHash;
+        PlayerHealth health;
+        float upperHitTimer;
         int attackHash, comboStepHash, attackAirHash, attackingHash, knifeEquippedHash;
         int upperLayer = -1, gripLayer = -1;
         PlayerMelee melee;
@@ -162,6 +180,12 @@ namespace GameJam
             turnClipHash = Animator.StringToHash(turnClipParameter);
             turnStateTagHash = Animator.StringToHash(turnStateTag);
             turnReadyTagHash = Animator.StringToHash(turnReadyTag);
+            hitHash = Animator.StringToHash(hitTrigger);
+            hitUpperHash = Animator.StringToHash(hitUpperTrigger);
+            hitHeavyHash = Animator.StringToHash(hitHeavyTrigger);
+            hitDirHash = Animator.StringToHash(hitDirParameter);
+            deadHash = Animator.StringToHash(deadParameter);
+            deathBackHash = Animator.StringToHash(deathBackwardParameter);
         }
 
         void OnEnable()
@@ -174,6 +198,7 @@ namespace GameJam
             edgeCatch = controller != null ? controller.GetComponent<PlayerLedgeClimb>() : null;
             melee = controller != null ? controller.GetComponent<PlayerMelee>() : null;
             knifeHolder = controller != null ? controller.GetComponent<KnifeHolder>() : null;
+            health = controller != null ? controller.GetComponent<PlayerHealth>() : null;
 
             if (animator == null) { Fail("no Animator on this object"); return; }
             if (controller == null) { Fail("no PlayerController found in parents"); return; }
@@ -223,6 +248,13 @@ namespace GameJam
                 melee.SwingStarted += OnSwingStarted;
                 melee.SwingEnded += OnSwingEnded;
             }
+            if (health != null)
+            {
+                health.Damaged += OnDamaged;
+                health.Died += OnDied;
+                health.Respawned += OnRespawned;
+            }
+            upperHitTimer = 0f;
             subscribed = true;
             triggerIds.Clear();
             triggerAges.Clear();
@@ -261,6 +293,12 @@ namespace GameJam
                 {
                     melee.SwingStarted -= OnSwingStarted;
                     melee.SwingEnded -= OnSwingEnded;
+                }
+                if (health != null)
+                {
+                    health.Damaged -= OnDamaged;
+                    health.Died -= OnDied;
+                    health.Respawned -= OnRespawned;
                 }
                 controller.TurnClipsAvailable = false;
                 controller.TurnAnimReady = controller.TurnAnimPlaying = false;
@@ -309,6 +347,11 @@ namespace GameJam
                 Check(attackingHash, attackingParameter); Check(knifeEquippedHash, knifeEquippedParameter);
                 if (animator.GetLayerIndex(upperBodyLayerName) < 0) missing.Add("layer " + upperBodyLayerName);
                 if (animator.GetLayerIndex(gripLayerName) < 0) missing.Add("layer " + gripLayerName);
+            }
+            if (health != null)
+            {
+                Check(hitHash, hitTrigger); Check(hitUpperHash, hitUpperTrigger); Check(hitHeavyHash, hitHeavyTrigger);
+                Check(hitDirHash, hitDirParameter); Check(deadHash, deadParameter); Check(deathBackHash, deathBackwardParameter);
             }
             if (missing.Count > 0)
                 Debug.LogWarning($"{nameof(PlayerAnimatorDriver)} on '{name}': controller '{animator.runtimeAnimatorController.name}' lacks parameter(s): " +
@@ -401,7 +444,13 @@ namespace GameJam
                 if (swinging && Has(attackAirHash)) animator.SetBool(attackAirHash, melee.SwingIsAir);
             }
             if (Has(knifeEquippedHash)) animator.SetBool(knifeEquippedHash, gripping);
-            FadeLayer(upperLayer, swinging ? 1f : 0f, swinging ? upperBodyFadeIn : upperBodyFadeOut);
+            // JAM-051: a staggered or dead body plays on the base layer alone (UpperBody weight 0); an upper-body hit holds the layer for upperHitHold seconds.
+            bool bodyReaction = controller.IsStaggered || controller.IsDead;
+            if (upperHitTimer > 0f) upperHitTimer -= Time.deltaTime;
+            bool upperWanted = (swinging || upperHitTimer > 0f) && !bodyReaction;
+            FadeLayer(upperLayer, upperWanted ? 1f : 0f, upperWanted ? upperBodyFadeIn : upperBodyFadeOut);
+            if (bodyReaction && upperLayer >= 0) animator.SetLayerWeight(upperLayer, 0f);
+            if (health != null && Has(deadHash)) animator.SetBool(deadHash, health.IsDead);
             FadeLayer(gripLayer, gripping ? 1f : 0f, gripFade);
 
             if (controller.TurnClipsAvailable)
@@ -420,7 +469,8 @@ namespace GameJam
             wasRolling = controller.IsRolling;
             bool rootDriven = (controller.IsClimbing && controller.ClimbClipLength > 0.05f) ||
                               (controller.IsRolling && controller.RollClipLength > 0.05f) ||
-                              (controller.IsVaulting && controller.VaultClipLength > 0.05f);
+                              (controller.IsVaulting && controller.VaultClipLength > 0.05f) ||
+                              controller.IsStaggered || controller.IsDead; // JAM-051: HitHeavy / Death root motion
             animator.applyRootMotion = rootDriven || controller.IsTurningInPlace; // turns: only the yaw is used (OnAnimatorMove)
 
             for (int i = triggerIds.Count - 1; i >= 0; i--)
@@ -580,6 +630,59 @@ namespace GameJam
             if (Has(swingSpeedHash)) animator.SetFloat(swingSpeedHash, 0f);
             if (Has(speedHash)) animator.SetFloat(speedHash, 0f);
             if (Has(turningHash)) animator.SetBool(turningHash, false);
+            Clear(hitHash); Clear(hitUpperHash); Clear(hitHeavyHash);
+            upperHitTimer = 0f;
+        }
+
+        // ---- Health reactions (JAM-051) ----------------------------------------------------------
+        // PlayerHealth has already set up the controller side (hit stun, Staggered / Dead mode). Here the matching animator triggers are raised.
+        void OnDamaged(DamageInfo d)
+        {
+            if (animator == null) return;
+            if (Has(hitDirHash)) animator.SetInteger(hitDirHash, (int)d.Direction);
+            switch (d.Reaction)
+            {
+                case HitReaction.LightBase:
+                    Clear(hitUpperHash); Clear(hitHeavyHash);
+                    Fire(hitHash);
+                    break;
+                case HitReaction.LightUpper:
+                    Clear(hitHash); Clear(hitHeavyHash);
+                    Fire(hitUpperHash);
+                    upperHitTimer = upperHitHold;
+                    if (upperLayer >= 0) animator.SetLayerWeight(upperLayer, 1f); // impact is at frame 2: no fade-in
+                    break;
+                case HitReaction.Heavy:
+                    Clear(hitHash); Clear(hitUpperHash);
+                    Fire(hitHeavyHash);
+                    upperHitTimer = 0f;
+                    if (upperLayer >= 0) animator.SetLayerWeight(upperLayer, 0f);
+                    break;
+            }
+        }
+
+        void OnDied(DamageInfo d)
+        {
+            if (animator == null) return;
+            // Whatever was pending (jump, land, ledge, rope, swing, hit) must not fire after the death state is entered.
+            Clear(jumpHash); Clear(landHash); Clear(grabHash); Clear(climbHash); Clear(rollHash); Clear(dropHash); Clear(catchTurnHash); Clear(vaultHash);
+            Clear(ropeGrabHash); Clear(ropeReleaseHash); Clear(ropeCatchHash); Clear(wallRunStartHash); Clear(wallJumpHash); Clear(attackHash);
+            Clear(hitHash); Clear(hitUpperHash); Clear(hitHeavyHash);
+            if (Has(attackingHash)) animator.SetBool(attackingHash, false);
+            if (Has(hitDirHash)) animator.SetInteger(hitDirHash, (int)d.Direction);
+            if (Has(deathBackHash)) animator.SetBool(deathBackHash, health != null && health.DeathBackward);
+            if (Has(deadHash)) animator.SetBool(deadHash, true);
+            upperHitTimer = 0f;
+            if (upperLayer >= 0) animator.SetLayerWeight(upperLayer, 0f);
+        }
+
+        void OnRespawned()
+        {
+            if (animator == null) return;
+            Clear(hitHash); Clear(hitUpperHash); Clear(hitHeavyHash);
+            if (Has(deadHash)) animator.SetBool(deadHash, false);
+            if (Has(deathBackHash)) animator.SetBool(deathBackHash, false);
+            upperHitTimer = 0f;
         }
     }
 }
