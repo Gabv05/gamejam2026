@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GameJam.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -68,7 +69,34 @@ namespace GameJam
         [SerializeField, Min(0.05f)] float wallProbeDistance = 0.65f;
         [Tooltip("Maximum angle between facing and the wall's inward direction, degrees.")]
         [SerializeField, Range(1f, 89f)] float wallAngleTolerance = 35f;
-        [SerializeField, Range(0f, 1f)] float ledgeTopMinNormalY = 0.9f;
+        [Header("Organic rock tolerance (JAM-053: bumpy cliffs, boulders, temple stone)")]
+        [Tooltip("The wall is measured over a fan of rays (this many columns x rows) and the normals are averaged, so a bump does not decide it.")]
+        [SerializeField, Range(1, 5)] int wallFanColumns = 3;
+        [SerializeField, Range(1, 5)] int wallFanRows = 3;
+        [Tooltip("Half width (m) and half height (m) of the wall fan.")]
+        [SerializeField, Min(0.05f)] float wallFanLateral = 0.45f;
+        [SerializeField, Min(0.05f)] float wallFanVertical = 0.3f;
+        [Tooltip("Fraction of the fan rays that must hit the wall (a thin pole or a wall end fails).")]
+        [SerializeField, Range(0.3f, 1f)] float wallMinHitFraction = 0.55f;
+        [Tooltip("Averaged wall normal.y limits: 0 is vertical, positive leans back (a steep slope), negative overhangs and is refused.")]
+        [SerializeField, Range(-1f, 0f)] float wallMinNormalY = -0.25f;
+        [SerializeField, Range(0f, 1f)] float wallMaxNormalY = 0.55f;
+        [Tooltip("Mean agreement of the fan's per-ray normals with the average (1 = flat plane). Lower accepts bumpier rock.")]
+        [SerializeField, Range(0f, 1f)] float wallMinCoherence = 0.6f;
+        [Tooltip("Ledge lip: half width (m) of the hand span that is sampled, and the walkable limit of the top surface (normal.y).")]
+        [SerializeField, Min(0.05f)] float lipSpanHalf = 0.4f;
+        [SerializeField, Range(0.3f, 1f)] float lipMinNormalY = 0.64f;
+        [Tooltip("Lip samples may differ from the median height by this much (m) and still count as roughly level; spikes and dips beyond it are outliers.")]
+        [SerializeField, Min(0.02f)] float lipHeightSpread = 0.3f;
+        [Tooltip("Fraction of the lip samples that must be walkable and level.")]
+        [SerializeField, Range(0.3f, 1f)] float lipMinValidFraction = 0.5f;
+        [Tooltip("Largest inward shift (m) of the lip search for a wall that leans back.")]
+        [SerializeField, Min(0f)] float lipMaxLeanShift = 1.0f;
+        [Tooltip("The hang spot may sit this far further from the wall (m, in steps of hangClearanceStep) when rock bumps block the body.")]
+        [SerializeField, Min(0f)] float hangClearanceMax = 0.3f;
+        [SerializeField, Min(0.02f)] float hangClearanceStep = 0.1f;
+        [Tooltip("The standing-room capsule is lifted this much (m) at the bottom so bumps the character controller steps over do not refuse the landing.")]
+        [SerializeField, Min(0f)] float landingBumpAllowance = 0.2f;
         [Tooltip("Free height required above the landing spot.")]
         [SerializeField, Min(0.5f)] float headroom = 1.9f;
         [SerializeField, Min(0.05f)] float standingRoomRadius = 0.36f;
@@ -127,10 +155,10 @@ namespace GameJam
         [SerializeField, Range(0.05f, 1f)] float shimmyInputThreshold = 0.3f;
         [Tooltip("The ledge must continue this far beyond the hang position in the travel direction (hand spread), or the shimmy stops.")]
         [SerializeField, Min(0f)] float shimmyEndMargin = 0.3f;
-        [Tooltip("The ledge top may differ this much in height from the grabbed ledge before the shimmy stops (a step in the ledge).")]
-        [SerializeField, Min(0f)] float shimmyHeightTolerance = 0.08f;
+        [Tooltip("The ledge top may differ this much in height from the grabbed ledge before the shimmy stops (a step in the ledge; 0.2 tolerates a bumpy rock lip).")]
+        [SerializeField, Min(0f)] float shimmyHeightTolerance = 0.2f;
         [Tooltip("Largest wall-normal change in degrees allowed while shimmying; a corner (inside or outside) stops the shimmy.")]
-        [SerializeField, Range(1f, 60f)] float shimmyMaxNormalAngle = 15f;
+        [SerializeField, Range(1f, 60f)] float shimmyMaxNormalAngle = 25f;
 
         [Header("Corners (shimmy around outside and inside corners)")]
         [SerializeField] bool cornersEnabled = true;
@@ -394,7 +422,7 @@ namespace GameJam
             if (fwd.sqrMagnitude < 1e-4f) { reason = "no facing"; return false; }
             fwd.Normalize();
 
-            // 1. Wall at chest height.
+            // 1. Wall at chest height: a fan of rays, averaged (a single ray on organic rock hits a bump).
             bool falling = controller != null && controller.Mode == PlayerControlMode.Normal && controller.VerticalVelocity < fallingSpeed;
             float probeH = falling ? fallingWallProbeHeight : wallProbeHeight;
             // While hanging or shimmying the ledge was already accepted (possibly a low near-miss grab), so the height floor is relaxed too.
@@ -403,32 +431,22 @@ namespace GameJam
             float minWrist = falling ? fallingMinWristAboveTop : minWristAboveTop;
             float maxWrist = falling ? fallingMaxWristAboveTop : maxWristAboveTop;
             Vector3 origin = new Vector3(feet.x, Mathf.Min(feet.y + probeH, referenceY + probeH + 0.5f), feet.z); // chest, but never above the lowest wall that counts as a ledge
-            if (!ProbeFirst(origin, fwd, capsuleRadius + wallProbeDistance, 0.12f, out RaycastHit wall))
-            { reason = "no wall in front"; return false; }
-            if (Mathf.Abs(wall.normal.y) > 0.3f) { reason = "wall not vertical"; return false; }
-            Vector3 n = new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
+            if (!SampleLedgeWall(origin, fwd, capsuleRadius + wallProbeDistance, out WallFan fan, out reason)) return false;
+            Vector3 n = fan.normal;
             if (Vector3.Angle(fwd, -n) > wallAngleTolerance) { reason = "wall angle"; return false; }
 
-            // 2. Ledge top: ray down from just above the max band, just inside the wall.
+            // 2. Ledge top: a lip search over the hand span, tolerant of bumps; a wall that leans back shifts the search inward.
             float startY = referenceY + maxLedgeHeight + 0.1f;
-            Vector3 probeXZ = wall.point - n * 0.15f;
-            Vector3 start = new Vector3(probeXZ.x, startY, probeXZ.z);
-            if (Physics.CheckSphere(start, 0.02f, probeLayers, QueryTriggerInteraction.Ignore))
-            { reason = "ledge above max height or ceiling in the way"; return false; }
-            if (!RaycastFirst(start, Vector3.down, (startY - (referenceY - 0.5f)), out RaycastHit top))
-            { reason = "no ledge top in band"; return false; }
-            float topY = top.point.y;
+            float lipShift = LeanShift(fan, referenceY + hangHeight - fan.point.y);
+            if (!FindLip(fan.point, n, lipShift, startY, referenceY - 0.5f, out Lip lip, out reason)) return false;
+            float topY = lip.y;
             float h = topY - referenceY;
-            if (top.normal.y < ledgeTopMinNormalY) { reason = $"ledge top not flat (n.y={top.normal.y:F2})"; return false; }
             if (h < minH) { reason = $"too low (h={h:F2})"; return false; }
             if (h > maxLedgeHeight) { reason = $"too high (h={h:F2})"; return false; }
 
-            // 3. Wall face just below the top gives the true edge point and normal.
-            Vector3 faceOrigin = new Vector3(top.point.x, topY - 0.15f, top.point.z) + n * 0.5f;
-            if (!RaycastFirst(faceOrigin, -n, 1.0f, out RaycastHit face) || Mathf.Abs(face.normal.y) > 0.3f)
-            { reason = "no wall face under ledge"; return false; }
-            n = new Vector3(face.normal.x, 0f, face.normal.z).normalized;
-            Vector3 edge = new Vector3(face.point.x, topY, face.point.z);
+            // 3. Wall face just below the top gives the true edge point and normal (median over the hand span).
+            if (!FindFace(lip, n, out Vector3 edge, out Vector3 faceNormal, out Collider faceCollider, out reason)) return false;
+            n = faceNormal;
 
             // 4. Reach: wrists (feet + hangHeight) near the top.
             float wristAbove = feet.y + hangHeight - topY;
@@ -437,25 +455,150 @@ namespace GameJam
 
             // 5. Support and standing room on top.
             Vector3 landing = edge - n * landingInset;
-            if (!RaycastFirst(landing + Vector3.up * 0.3f, Vector3.down, 0.6f, out RaycastHit support) || support.normal.y < ledgeTopMinNormalY)
+            if (!RaycastFirst(new Vector3(landing.x, topY + 0.5f, landing.z), Vector3.down, 1.0f, out RaycastHit support) || support.normal.y < lipMinNormalY || Mathf.Abs(support.point.y - topY) > lipHeightSpread + 0.1f)
             { reason = "no support at landing (ledge too narrow)"; return false; }
             landing.y = support.point.y;
             float r = standingRoomRadius;
-            Vector3 capBottom = landing + Vector3.up * (r + 0.05f);
+            Vector3 capBottom = landing + Vector3.up * (r + 0.05f + landingBumpAllowance);
             Vector3 capTop = landing + Vector3.up * (headroom - r);
             if (OverlapsGeometry(capBottom, capTop, r)) { reason = "no standing room or headroom on top"; return false; }
 
-            // 6. Hang spot.
-            Vector3 hang = edge + n * hangOffsetFromWall;
-            float floorY = float.NegativeInfinity;
-            if (RaycastFirst(new Vector3(hang.x, feet.y + 0.3f, hang.z), Vector3.down, 1.5f, out RaycastHit floor) && floor.normal.y > 0.7f)
-                floorY = floor.point.y;
-            hang.y = Mathf.Max(topY - hangHeight, floorY);
+            // 6. Hang spot: the body hangs hangOffsetFromWall from the wall; rock bumps may push it out a little.
+            Vector3 hang = default;
+            bool hangFree = false;
             float hr = hangCapsuleRadius;
-            if (OverlapsGeometry(hang + Vector3.up * (hr + 0.05f), hang + Vector3.up * (hangHeight - hr), hr * 0.9f))
-            { reason = "hang spot blocked"; return false; }
+            for (float extra = 0f; extra <= hangClearanceMax + 1e-4f && !hangFree; extra += hangClearanceStep)
+            {
+                hang = edge + n * (hangOffsetFromWall + extra);
+                float floorY = float.NegativeInfinity;
+                if (RaycastFirst(new Vector3(hang.x, feet.y + 0.3f, hang.z), Vector3.down, 1.5f, out RaycastHit floor) && floor.normal.y > 0.7f)
+                    floorY = floor.point.y;
+                hang.y = Mathf.Max(topY - hangHeight, floorY);
+                hangFree = !OverlapsGeometry(hang + Vector3.up * (hr + 0.05f), hang + Vector3.up * (hangHeight - hr), hr * 0.9f);
+            }
+            if (!hangFree) { reason = "hang spot blocked"; return false; }
 
-            info = new LedgeInfo { top = edge, wallNormal = n, heightAboveFeet = h, hangRoot = hang, landingRoot = landing, wallCollider = face.collider, topCollider = top.collider };
+            info = new LedgeInfo { top = edge, wallNormal = n, heightAboveFeet = h, hangRoot = hang, landingRoot = landing, wallCollider = faceCollider, topCollider = lip.collider };
+            reason = "ok";
+            return true;
+        }
+
+        // ---- Organic rock probes (JAM-053) --------------------------------------------------------
+
+        struct Lip { public float y; public Vector3 centre; public Collider collider; }
+
+        /// <summary>The wall in front, averaged over a ray fan. Refuses thin things, wall ends, overhangs, and walls that lean back too far or are too bumpy to be one plane.</summary>
+        bool SampleLedgeWall(Vector3 origin, Vector3 dir, float distance, out WallFan fan, out string reason)
+        {
+            bool any = TraversalProbe.SampleWall(origin, dir, distance, wallFanColumns, wallFanLateral, wallFanRows, wallFanVertical, probeLayers, transform, TraversalMoves.Ledge, 0.6f, out fan);
+            if (!any || fan.hits < Mathf.CeilToInt(fan.rays * wallMinHitFraction)) { reason = "no wall in front"; return false; }
+            if (fan.normalY > wallMaxNormalY || fan.normalY < wallMinNormalY) { reason = $"wall not vertical (n.y={fan.normalY:F2})"; return false; }
+            if (fan.coherence < wallMinCoherence) { reason = $"wall too bumpy (coherence {fan.coherence:F2})"; return false; }
+            reason = "ok";
+            return true;
+        }
+
+        /// <summary>Inward distance (m) a leaning-back wall moves over <paramref name="rise"/> metres of height.</summary>
+        float LeanShift(WallFan fan, float rise)
+        {
+            if (fan.normalY <= 0f) return 0f;
+            float lean = fan.normalY / Mathf.Sqrt(Mathf.Max(0.01f, 1f - fan.normalY * fan.normalY));
+            return Mathf.Min(lipMaxLeanShift, lean * Mathf.Max(0.3f, rise));
+        }
+
+        static readonly float[] lipYs = new float[10];
+        static readonly float[] lipSorted = new float[10];
+        static readonly float[] faceSs = new float[6];
+        
+        /// <summary>
+        /// Finds the top surface above a wall point: rays down over two rows (0.15 and 0.4 m inside, plus <paramref name="lean"/>) x five spots across the hand span.
+        /// A sample counts when it is walkable (normal.y >= lipMinNormalY) and within lipHeightSpread of the median; enough of them must, so a spike, a dip or a bump is an outlier, not a refusal.
+        /// </summary>
+        bool FindLip(Vector3 wallPoint, Vector3 n, float lean, float startY, float lowY, out Lip lip, out string reason)
+        {
+            lip = default;
+            Vector3 t = Vector3.Cross(Vector3.up, n);
+            int total = 0, valid = 0;
+            bool centreCeiling = false, centreAny = false;
+            float[] ys = lipYs;
+            Vector3[] pts = lipPts;
+            Collider[] cols = lipCols;
+            for (int row = 0; row < 2; row++)
+            {
+                float inward = 0.15f + lean + row * 0.25f;
+                for (int c = 0; c < 5; c++)
+                {
+                    float lat = (c - 2) * 0.5f * lipSpanHalf; // -span .. +span in 5 steps of span/2
+                    total++;
+                    Vector3 xz = wallPoint - n * inward + t * lat;
+                    Vector3 start = new Vector3(xz.x, startY, xz.z);
+                    if (Physics.CheckSphere(start, 0.02f, probeLayers, QueryTriggerInteraction.Ignore))
+                    { if (c == 2) centreCeiling = true; continue; }
+                    if (!RaycastFirst(start, Vector3.down, startY - lowY, out RaycastHit top)) continue;
+                    if (c == 2) centreAny = true;
+                    if (top.normal.y < lipMinNormalY || !TraversalSurface.Allows(top.collider, TraversalMoves.Ledge)) continue;
+                    ys[valid] = top.point.y;
+                    pts[valid] = top.point;
+                    cols[valid] = top.collider;
+                    valid++;
+                }
+            }
+            if (valid == 0)
+            { reason = centreCeiling ? "ledge above max height or ceiling in the way" : centreAny ? "ledge top not flat" : "no ledge top in band"; return false; }
+            for (int i = 0; i < valid; i++) lipSorted[i] = ys[i];
+            System.Array.Sort(lipSorted, 0, valid);
+            float median = lipSorted[valid / 2];
+            int inliers = 0; float sum = 0f; int best = -1; float bestD = float.MaxValue;
+            for (int i = 0; i < valid; i++)
+            {
+                float d = Mathf.Abs(ys[i] - median);
+                if (d > lipHeightSpread) continue;
+                inliers++; sum += ys[i];
+                float lateral = Mathf.Abs(Vector3.Dot(pts[i] - wallPoint, t));
+                if (lateral < bestD) { bestD = lateral; best = i; }
+            }
+            if (best < 0 || inliers < 3 || inliers < Mathf.CeilToInt(total * lipMinValidFraction))
+            { reason = centreCeiling ? "ledge above max height or ceiling in the way" : $"ledge top not level or walkable ({inliers}/{total} samples)"; return false; }
+            lip = new Lip { y = sum / inliers, centre = new Vector3(pts[best].x, sum / inliers, pts[best].z), collider = cols[best] };
+            reason = "ok";
+            return true;
+        }
+
+        static readonly Vector3[] lipPts = new Vector3[10];
+        static readonly Collider[] lipCols = new Collider[10];
+
+        /// <summary>The wall face just under the lip over the hand span: median edge distance and averaged normal. An overhang under the lip is refused.</summary>
+        bool FindFace(Lip lip, Vector3 n, out Vector3 edge, out Vector3 faceNormal, out Collider faceCollider, out string reason)
+        {
+            edge = default; faceNormal = n; faceCollider = null;
+            Vector3 t = Vector3.Cross(Vector3.up, n);
+            int count = 0; float nearest = float.MaxValue; Vector3 nsum = Vector3.zero; Vector3 lowerSum = Vector3.zero;
+            // Two rows: just under the lip (edge distance) and 0.6 m lower (the wall the body hangs against; the lip itself is usually rounded).
+            for (int row = 0; row < 2; row++)
+            {
+                float dy = row == 0 ? 0.15f : 0.6f;
+                for (int c = 0; c < 3; c++)
+                {
+                    float lat = (c - 1) * lipSpanHalf * 0.5f;
+                    Vector3 o = new Vector3(lip.centre.x, lip.y - dy, lip.centre.z) + t * lat + n * 0.6f;
+                    if (!RaycastFirst(o, -n, 1.2f, out RaycastHit face)) continue;
+                    faceSs[count] = Vector3.Dot(face.point - lip.centre, n);
+                    nsum += face.normal;
+                    if (row == 1) lowerSum += face.normal;
+                    if (face.distance < nearest) { nearest = face.distance; faceCollider = face.collider; }
+                    count++;
+                }
+            }
+            if (count < 3) { reason = "no wall face under ledge"; return false; }
+            System.Array.Sort(faceSs, 0, count);
+            float s = faceSs[count / 2];
+            Vector3 judge = lowerSum.sqrMagnitude > 1e-4f ? lowerSum : nsum;
+            float ny = judge.y / Mathf.Max(1e-4f, judge.magnitude);
+            if (ny < wallMinNormalY || ny > wallMaxNormalY) { reason = $"wall face under ledge not vertical (n.y={ny:F2})"; return false; }
+            Vector3 flat = new Vector3(judge.x, 0f, judge.z);
+            if (flat.sqrMagnitude < 1e-6f) { reason = "no wall face under ledge"; return false; }
+            faceNormal = flat.normalized;
+            edge = new Vector3(lip.centre.x + n.x * s, lip.y, lip.centre.z + n.z * s);
             reason = "ok";
             return true;
         }
@@ -465,12 +608,6 @@ namespace GameJam
         bool RaycastFirst(Vector3 origin, Vector3 dir, float distance, out RaycastHit best)
         {
             int count = Physics.RaycastNonAlloc(origin, dir, hitBuffer, distance, probeLayers, QueryTriggerInteraction.Ignore);
-            return PickNearest(count, out best);
-        }
-
-        bool ProbeFirst(Vector3 origin, Vector3 dir, float distance, float radius, out RaycastHit best)
-        {
-            int count = Physics.SphereCastNonAlloc(origin, radius, dir, hitBuffer, distance, probeLayers, QueryTriggerInteraction.Ignore);
             return PickNearest(count, out best);
         }
 
@@ -516,23 +653,18 @@ namespace GameJam
             Vector3 feet = transform.position;
             Vector3 fwd = FlatForward();
             float r = body.radius;
-            if (!ProbeFirst(feet + Vector3.up * (0.5f * controller.CharacterScale), fwd, r + assistReach, 0.12f, out RaycastHit wall)) return false;
-            if (Mathf.Abs(wall.normal.y) > 0.3f) return false;
-            Vector3 n = new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
+            if (!SampleLedgeWall(feet + Vector3.up * (0.5f * controller.CharacterScale), fwd, r + assistReach, out WallFan fan, out _)) return false;
+            Vector3 n = fan.normal;
             if (Vector3.Angle(fwd, -n) > wallAngleTolerance) return false;
 
             float startY = feet.y + assistMaxRise + 0.1f;
-            Vector3 probeXZ = wall.point - n * 0.15f;
-            Vector3 start = new Vector3(probeXZ.x, startY, probeXZ.z);
-            if (Physics.CheckSphere(start, 0.02f, probeLayers, QueryTriggerInteraction.Ignore)) return false;
-            if (!RaycastFirst(start, Vector3.down, startY - (feet.y - 0.1f), out RaycastHit top)) return false;
-            if (top.normal.y < ledgeTopMinNormalY) return false;
-            float rise = top.point.y - feet.y;
+            if (!FindLip(fan.point, n, LeanShift(fan, assistMaxRise), startY, feet.y - 0.1f, out Lip lip, out _)) return false;
+            float rise = lip.y - feet.y;
             if (rise < assistMinRise || rise > assistMaxRise) return false;
 
-            Vector3 landing = new Vector3(top.point.x, top.point.y, top.point.z) - n * 0.45f;
+            Vector3 landing = lip.centre - n * 0.45f;
             float sr = standingRoomRadius;
-            if (OverlapsGeometry(landing + Vector3.up * (sr + 0.05f), landing + Vector3.up * (headroom - sr), sr)) return false;
+            if (OverlapsGeometry(landing + Vector3.up * (sr + 0.05f + landingBumpAllowance), landing + Vector3.up * (headroom - sr), sr)) return false;
 
             float g = controller.Config.gravity;
             float up = Mathf.Sqrt(2f * g * (rise + assistClearance));
@@ -926,7 +1058,7 @@ namespace GameJam
             // 2. The wall face under the lip, from outside (the normal points out of the wall toward the player).
             Vector3 fo = lip + d * 0.6f; fo.y = lip.y - 0.35f;
             if (!RaycastFirst(fo, -d, 1.4f, out RaycastHit face)) return EdgeReject("no wall face under the lip", true);
-            if (Mathf.Abs(face.normal.y) > 0.3f) return EdgeReject("face not vertical", true);
+            if (face.normal.y > wallMaxNormalY || face.normal.y < wallMinNormalY) return EdgeReject("face not vertical", true);
             Vector3 n = new Vector3(face.normal.x, 0f, face.normal.z).normalized;
             if (Vector3.Angle(n, d) > edgeCatchMaxApproachAngle) return EdgeReject("walk-off too oblique to the edge", true);
 

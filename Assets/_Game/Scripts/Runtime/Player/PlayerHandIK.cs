@@ -268,14 +268,15 @@ namespace GameJam
         bool SurfaceAt(Vector3 xz, float refY, out float y)
         {
             y = 0f;
-            int count = Physics.RaycastNonAlloc(new Vector3(xz.x, refY + 0.3f, xz.z), Vector3.down, hits, 0.6f, ~0, QueryTriggerInteraction.Ignore);
+            // JAM-053: a rock lip is bumpy, so look a little higher and deeper for the surface under each hand and accept any walkable slope (>= 0.6), not just a flat top.
+            int count = Physics.RaycastNonAlloc(new Vector3(xz.x, refY + 0.45f, xz.z), Vector3.down, hits, 0.95f, ~0, QueryTriggerInteraction.Ignore);
             float best = float.MaxValue;
             bool found = false;
             for (int i = 0; i < count; i++)
             {
                 var hit = hits[i];
                 if (hit.collider == null || hit.collider.transform.IsChildOf(ledgeClimb.transform)) continue;
-                if (hit.normal.y < 0.9f || hit.distance >= best) continue;
+                if (hit.normal.y < 0.6f || hit.distance >= best) continue;
                 best = hit.distance; y = hit.point.y; found = true;
             }
             return found;

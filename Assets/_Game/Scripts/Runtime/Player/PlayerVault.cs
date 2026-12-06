@@ -1,3 +1,4 @@
+using GameJam.World;
 using UnityEngine;
 
 namespace GameJam
@@ -34,6 +35,20 @@ namespace GameJam
         [Tooltip("Minimum clear distance between the obstacle's back edge and the landing spot (m).")]
         [SerializeField, Min(0f)] float landingMargin = 0.25f;
         [SerializeField] LayerMask probeLayers = ~0;
+
+        [Header("Organic rock tolerance (JAM-053: boulders, logs, rounded tops)")]
+        [Tooltip("Half width (m) of the ray fan across the body that measures the obstacle face.")]
+        [SerializeField, Min(0.05f)] float faceFanHalfWidth = 0.25f;
+        [Tooltip("Averaged face normal.y limits: 0 is vertical; faces with a larger normal.y are slopes the player simply walks up. Negative overhangs.")]
+        [SerializeField, Range(0f, 1f)] float faceMaxNormalY = 0.45f;
+        [SerializeField, Range(-1f, 0f)] float faceMinNormalY = -0.3f;
+        [Tooltip("The top surface is the part within this many metres of the peak (a rounded boulder has no flat top).")]
+        [SerializeField, Min(0.02f)] float topRoundTolerance = 0.3f;
+        [Tooltip("Mean walkable limit (normal.y) of that top plateau.")]
+        [SerializeField, Range(0.3f, 1f)] float topMinNormalY = 0.7f;
+        [Tooltip("The scan for the top reaches this much further inward than maxDepth for a face that slopes back.")]
+        [SerializeField, Min(0f)] float faceSlopeAllowance = 0.35f;
+        [SerializeField, Min(0.02f)] float vaultScanStep = 0.06f;
 
         [Header("Clip match (Adventurer_Vault)")]
         [Tooltip("Forward root motion of the Vault clip as imported (m).")]
@@ -83,6 +98,8 @@ namespace GameJam
         float prevGroundedFrameSpeed;
 
         static readonly RaycastHit[] hits = new RaycastHit[10];
+        static readonly float[] scanY = new float[48];
+        static readonly float[] scanN = new float[48];
         static readonly Collider[] overlaps = new Collider[12];
 
         void Awake()
@@ -212,62 +229,76 @@ namespace GameJam
             float triggerDistance = handContactRootZ * scale + handReach;
             float probeLength = triggerDistance + triggerTolerance;
 
-            // 1. Obstacle face in front, at knee height.
-            if (!Raycast(new Vector3(pos.x, groundY + 0.3f, pos.z), d, probeLength + 0.5f, out RaycastHit face))
+            // 1. Obstacle face in front, at knee height: a fan of rays across the body width, averaged (organic rock is bumpy and rounded).
+            Vector3 fanOrigin = new Vector3(pos.x, groundY + 0.45f, pos.z);
+            if (!TraversalProbe.SampleWall(fanOrigin, d, probeLength + 0.5f, 3, faceFanHalfWidth, 2, 0.15f, probeLayers, transform, TraversalMoves.Vault, 0.5f, out WallFan fan)
+                || fan.hits < Mathf.CeilToInt(fan.rays * 0.5f))
             { reason = "nothing ahead"; return false; }
-            if (Mathf.Abs(face.normal.y) > 0.3f) { reason = "not a vertical face"; return false; }
-            Vector3 n = new Vector3(face.normal.x, 0f, face.normal.z).normalized;
+            if (fan.normalY > faceMaxNormalY || fan.normalY < faceMinNormalY) { reason = $"not a vertical face (n.y={fan.normalY:F2})"; return false; }
+            Vector3 n = fan.normal;
             if (Vector3.Angle(d, -n) > maxApproachAngle) { reason = "approach angle"; return false; }
-            float dist = face.distance;
-            if (!anyDistance && dist > probeLength) { reason = "too far"; return false; }
+            float dist = Mathf.Max(0f, Vector3.Dot(fan.point - fanOrigin, d));
             if (dist > probeLength) { reason = "too far"; return false; }
+            Collider obstacle = fan.nearestCollider;
 
-            // 2. Flat walkable top within the height band.
-            Vector3 topStart = face.point + d * 0.06f;
-            topStart.y = groundY + maxHeight + 0.4f;
-            if (!Raycast(topStart, Vector3.down, maxHeight + 0.4f + 0.5f, out RaycastHit top))
-            { reason = "no top"; return false; }
-            float h = top.point.y - groundY;
-            if (top.normal.y < 0.9f) { reason = "top not flat"; return false; }
+            // 2. The top: walk the surface inward from the face and take its peak; the top is the plateau within topRoundTolerance of the peak, so a rounded boulder still has one.
+            float scanTop = groundY + maxHeight + 0.4f;
+            int steps = Mathf.CeilToInt((maxDepth + 0.35f + faceSlopeAllowance) / vaultScanStep);
+            float peak = float.NegativeInfinity;
+            for (int i = 0; i < steps && i < scanY.Length; i++)
+            {
+                Vector3 p = fan.point + d * (0.06f + i * vaultScanStep);
+                if (Raycast(new Vector3(p.x, scanTop, p.z), Vector3.down, maxHeight + 0.4f + 0.5f, out RaycastHit sh))
+                { scanY[i] = sh.point.y; scanN[i] = sh.normal.y; if (sh.point.y > peak) peak = sh.point.y; }
+                else { scanY[i] = float.NaN; scanN[i] = 0f; }
+            }
+            if (float.IsNegativeInfinity(peak)) { reason = "no top"; return false; }
+            float h = peak - groundY;
             if (h < minHeight) { reason = $"too low (h={h:F2})"; return false; }
             if (h > maxHeight) { reason = $"too high (h={h:F2})"; return false; }
+
+            // Plateau: the first run of samples within the tolerance of the peak.
+            int first = -1, last = -1;
+            for (int i = 0; i < steps && i < scanY.Length; i++)
+            {
+                bool on = !float.IsNaN(scanY[i]) && scanY[i] >= peak - topRoundTolerance;
+                if (on && first < 0) first = i;
+                if (first >= 0 && !on) break;
+                if (on) last = i;
+            }
+            bool ended = last >= 0 && last < steps - 1 && last + 1 < scanY.Length;
+            float depth = (last - first + 1) * vaultScanStep;
+            float plateauEnd = 0.06f + (last + 1) * vaultScanStep; // from the face point to the back edge
+            float meanN = 0f; for (int i = first; i <= last; i++) meanN += scanN[i]; meanN /= Mathf.Max(1, last - first + 1);
+            if (meanN < topMinNormalY) { reason = $"top not flat (n.y={meanN:F2})"; return false; }
 
             // 3. Clear approach at hip height up to the face, and space above the top for the arc.
             if (Raycast(new Vector3(pos.x, groundY + h + 0.35f, pos.z), d, dist + 0.1f, out _))
             { reason = "approach blocked"; return false; }
 
-            // 4. Depth: walk the top until it ends.
-            float depth = 0f;
-            bool ended = false;
-            for (float s = 0.05f; s <= maxDepth + 0.35f; s += 0.05f)
-            {
-                Vector3 p = face.point + d * (0.06f + s);
-                p.y = top.point.y + 0.3f;
-                if (!Raycast(p, Vector3.down, 0.3f + 0.12f, out RaycastHit hh) || Mathf.Abs(hh.point.y - top.point.y) > 0.1f)
-                { depth = s - 0.0f; ended = true; break; }
-            }
+            // 4. Depth of the top (rounded tops included).
             if (!ended) { reason = $"too deep (> {maxDepth + 0.35f:F2})"; return false; }
             if (depth > maxDepth + 0.04f) { reason = $"too deep (d={depth:F2})"; return false; }
             if (depth < minDepth) { reason = $"too shallow (d={depth:F2})"; return false; }
-            if (Raycast(new Vector3(pos.x, groundY + h + 0.5f, pos.z), d, dist + depth + 0.5f, out _))
+            if (Raycast(new Vector3(pos.x, groundY + h + 0.5f, pos.z), d, dist + plateauEnd + 0.5f, out _))
             { reason = "no clearance above the obstacle"; return false; }
 
             // 5. Landing spot: flat ground, free capsule, beyond the back edge by the margin.
             float travel = clipRootMotionZ * scale;
             Vector3 land = new Vector3(pos.x, groundY, pos.z) + d * travel;
-            if (dist + depth + landingMargin > travel) { reason = "landing too close (obstacle too deep for the run-up)"; return false; }
-            if (!Raycast(land + Vector3.up * 0.8f, Vector3.down, 1.6f, out RaycastHit lg) || lg.normal.y < 0.9f || Mathf.Abs(lg.point.y - groundY) > 0.3f)
+            if (dist + plateauEnd + landingMargin > travel) { reason = "landing too close (obstacle too deep for the run-up)"; return false; }
+            if (!Raycast(land + Vector3.up * 0.8f, Vector3.down, 1.6f, out RaycastHit lg) || lg.normal.y < 0.8f || Mathf.Abs(lg.point.y - groundY) > 0.45f)
             { reason = "no flat landing ground"; return false; }
             land.y = lg.point.y;
             float r = landingRadius;
-            if (Overlaps(land + Vector3.up * (r + 0.05f), land + Vector3.up * (landingHeight - r), r, face.collider))
+            if (Overlaps(land + Vector3.up * (r + 0.05f), land + Vector3.up * (landingHeight - r), r, obstacle))
             { reason = "landing blocked"; return false; }
 
             // Animation speed so the average speed over the clip equals the entry speed. clip average = travel / (clipLength / animSpeed).
             float clipLength = controller.VaultClipLength > 0.05f ? controller.VaultClipLength : 0.833f;
             float anim = Mathf.Clamp(speed * clipLength / travel, 0.5f, maxAnimSpeed);
 
-            plan = new Plan { dir = d, landing = land, height = h, depth = depth, scale = scale, animSpeed = anim, entry = speed, obstacle = face.collider };
+            plan = new Plan { dir = d, landing = land, height = h, depth = depth, scale = scale, animSpeed = anim, entry = speed, obstacle = obstacle };
             reason = "ok";
             return true;
         }

@@ -1,4 +1,5 @@
 using System;
+using GameJam.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -91,6 +92,28 @@ namespace GameJam
         [Tooltip("Layers treated as wall and floor geometry by the probes.")]
         [SerializeField] LayerMask wallLayers = ~0;
 
+        [Header("Organic walls (JAM-053: cliffs, rock faces, temple stone)")]
+        [Tooltip("The wall is measured over a fan of 5 x 3 rays spread this far along the wall (total, m) and the normals are averaged, so bumps do not decide it.")]
+        [SerializeField, Min(0.2f)] float fanSpan = 1.2f;
+        [Tooltip("The fan rays reach this much (m) further than the distance being tested, so a pocket in the rock does not make a ray miss; the entry and run distances are still measured on the wall.")]
+        [SerializeField, Min(0f)] float fanReachExtra = 0.6f;
+        [Tooltip("Fraction of the fan rays that must hit the wall.")]
+        [SerializeField, Range(0.3f, 1f)] float fanMinHitFraction = 0.55f;
+        [Tooltip("While already running, the averaged wall may lean back up to this |normal.y| (entry still needs entryMaxNormalY): once on a cliff, a gentler slope keeps the run.")]
+        [SerializeField, Range(0.05f, 0.9f)] float runMaxNormalY = 0.5f;
+        [Tooltip("Mean agreement of the per-ray normals with the averaged wall normal (1 = flat plane). Lower accepts bumpier rock.")]
+        [SerializeField, Range(0f, 1f)] float minCoherence = 0.75f;
+        [Tooltip("While running, the averaged normal may turn at most this far per frame-to-frame comparison (dot product); a sharper turn is a corner. 0.8 is about 37 degrees.")]
+        [SerializeField, Range(0.5f, 0.99f)] float turnMinDot = 0.8f;
+        [Tooltip("Seconds the wall normal and distance take to follow the measured wall (smooths a bumpy face).")]
+        [SerializeField, Min(0.01f)] float smoothTime = 0.12f;
+        [Tooltip("A run survives the wall probes failing for this long (s), so a gap or a deep pocket in a cliff does not end it.")]
+        [SerializeField, Min(0f)] float lossGrace = 0.12f;
+        [Tooltip("The body stays this much further from the average wall plane than rootOffset, at most (m), when bumps protrude, so the capsule is not pushed into rock.")]
+        [SerializeField, Range(0f, 0.6f)] float maxProtrusionOffset = 0.3f;
+        [Tooltip("An object ahead ends the run only when its normal faces the run head-on: dot(normal, runDir) below this (-1 is exactly head-on). Bumps on rock are glanced off.")]
+        [SerializeField, Range(-1f, -0.1f)] float obstacleFacingDot = -0.75f;
+
         // ---- Read-only state contract (animation, tests) --------------------------------------
         public bool IsRunning { get; private set; }
         /// <summary>-1 wall on the left, +1 wall on the right (relative to the run direction); 0 when not running.</summary>
@@ -127,6 +150,8 @@ namespace GameJam
         Vector3 wallNormal;
         Vector3 runDir;
         float planeDistance;
+        float protrusion;
+        float lossTimer;
         float speedNow;
         float vy;
         float steerTimer;
@@ -154,6 +179,7 @@ namespace GameJam
             public Vector3 normal;
             public float planeDistance; // axis to wall plane, along -normal
             public float planeOffset;   // dot(normal, point on the plane)
+            public float protrusion;    // mean distance minus nearest distance: how far bumps stand out of the average plane
         }
 
         void Awake()
@@ -277,21 +303,77 @@ namespace GameJam
             if (!ForwardInputHeld()) { LastReject = "input"; return; }
             if (!HasGroundClearance()) { LastReject = "ground clearance"; return; }
 
-            float maxSin = Mathf.Sin(Mathf.Deg2Rad * (chainTimer > 0f ? chainEntryMaxAngle : entryMaxAngle));
+            if (FindEntryWall(transform.position, dir, chainTimer > 0f, out WallHit best)) Begin(best, dir, hv);
+        }
+
+        /// <summary>The wall (left or right of the travel direction) a run from <paramref name="position"/> would start on, or false with LastReject set.</summary>
+        bool FindEntryWall(Vector3 position, Vector3 dir, bool chain, out WallHit best)
+        {
+            float maxSin = Mathf.Sin(Mathf.Deg2Rad * (chain ? chainEntryMaxAngle : entryMaxAngle));
             float reach = (body.radius + entryWallDistance) * 1.4f; // oblique approach: the ray is longer than the plane distance
             Vector3 right = Vector3.Cross(Vector3.up, dir);
-            WallHit best = default;
+            best = default;
             float bestDistance = float.MaxValue;
             bool found = false;
             for (int s = -1; s <= 1; s += 2)
             {
-                if (!ProbeWall(transform.position, right * s, reach, 2, out WallHit w)) { LastReject = "no wall"; continue; }
+                if (!ProbeWall(position, right * s, reach, out WallHit w)) { LastReject = "no wall"; continue; }
                 if (w.planeDistance - body.radius > entryWallDistance) { LastReject = "wall too far"; continue; }
                 if (Mathf.Abs(Vector3.Dot(dir, w.normal)) > maxSin) { LastReject = "angle"; continue; }
                 if (IsLocked(w)) { LastReject = "locked"; continue; }
                 if (w.planeDistance < bestDistance) { best = w; bestDistance = w.planeDistance; found = true; }
             }
-            if (found) Begin(best, dir, hv);
+            return found;
+        }
+
+        /// <summary>
+        /// Evidence hook for edit-mode probes and tests: runs the entry rule from <paramref name="position"/> (airborne, travelling along <paramref name="direction"/>) and then the same wall tracking
+        /// as a real run (TrackWall, the along-wall obstacle ray, the steer to rootOffset) for up to maxDuration, with a capsule sweep standing in for CharacterController.Move.
+        /// Returns true when the run would last the full duration; <paramref name="reason"/> says why not otherwise. Leaves no state behind.
+        /// </summary>
+        public bool SimulateRun(Vector3 position, Vector3 direction, out string reason, out float seconds)
+        {
+            seconds = 0f;
+            direction = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+            if (controller == null) controller = GetComponent<PlayerController>();
+            if (body == null) body = GetComponent<CharacterController>();
+            if (!FindEntryWall(position, direction, false, out WallHit w)) { reason = LastReject; return false; }
+            Vector3 sNormal = wallNormal, sRun = runDir; float sPlane = planeDistance, sProt = protrusion, sLoss = lossTimer, sPlaneOffset = wallPlane, sSpeed = speedNow, sVy = vy, sMeasured = MeasuredWallDistance;
+            try
+            {
+                wallNormal = w.normal; planeDistance = w.planeDistance; protrusion = Mathf.Min(w.protrusion, maxProtrusionOffset); lossTimer = 0f; wallPlane = w.planeOffset;
+                runDir = AlongWall(wallNormal, direction); speedNow = runSpeed; vy = Mathf.Clamp(0f, entryUpKick, Mathf.Max(entryUpKick, entryUpKickMax));
+                Vector3 pos = position;
+                const float dt = 0.02f;
+                int blocked = 0;
+                float t = 0f;
+                float scale = controller.CharacterScale;
+                while (true)
+                {
+                    t += dt; seconds = t;
+                    if (!TrackWall(pos, dt)) { reason = "wall lost (bumps, pocket or corner)"; return false; }
+                    runDir = AlongWall(wallNormal, runDir);
+                    Vector3 chest = pos + Vector3.up * (ProbeHeights[MidIndex] * scale);
+                    if (RaycastNearest(chest, runDir, body.radius + 0.3f + speedNow * dt, wallLayers, out RaycastHit block) && Vector3.Dot(block.normal, runDir) < obstacleFacingDot) { reason = "obstacle ahead"; return false; }
+                    if (t >= maxDuration) { reason = "ok"; return true; }
+                    float g = controller.Config.gravity * gravityScale;
+                    float before = vy;
+                    vy = Mathf.Max(vy - g * dt, -controller.Config.maxFallSpeed);
+                    float lateral = Mathf.Clamp(planeDistance - (rootOffset + protrusion), -snapSpeed * dt, snapSpeed * dt);
+                    Vector3 delta = runDir * (speedNow * dt) - wallNormal * lateral + Vector3.up * (0.5f * (before + vy) * dt);
+                    float along = speedNow * dt;
+                    Vector3 p0 = pos + Vector3.up * (body.radius + 0.1f), p1 = pos + Vector3.up * (body.height - body.radius);
+                    // The along-wall progress decides "blocked", as in the real run (the capsule slides sideways and up on its own).
+                    if (Physics.CapsuleCast(p0, p1, body.radius * 0.98f, runDir, out RaycastHit ch, along + 0.02f, wallLayers, QueryTriggerInteraction.Ignore) && ch.distance < along * 0.25f && !ch.collider.transform.IsChildOf(transform))
+                    { if (++blocked >= 3) { reason = "blocked by geometry"; return false; } }
+                    else { blocked = 0; pos += delta; planeDistance -= lateral; }
+                    if (Physics.Raycast(pos + Vector3.up * 0.1f, Vector3.down, 0.05f, wallLayers, QueryTriggerInteraction.Ignore)) { reason = "ground"; return false; }
+                }
+            }
+            finally
+            {
+                wallNormal = sNormal; runDir = sRun; planeDistance = sPlane; protrusion = sProt; lossTimer = sLoss; wallPlane = sPlaneOffset; speedNow = sSpeed; vy = sVy; MeasuredWallDistance = sMeasured;
+            }
         }
 
         bool ForwardInputHeld()
@@ -319,6 +401,8 @@ namespace GameJam
 
             wallNormal = w.normal;
             planeDistance = w.planeDistance;
+            protrusion = Mathf.Min(w.protrusion, maxProtrusionOffset);
+            lossTimer = 0f;
             wallPlane = w.planeOffset;
             runDir = AlongWall(wallNormal, dir);
             Vector3 right = Vector3.Cross(Vector3.up, runDir);
@@ -355,24 +439,15 @@ namespace GameJam
             var cfg = controller.Config;
             RunTime += dt;
 
-            // The wall under the body, probed along the stored normal. A bounded change of normal follows a curved wall; a sharp one is a corner.
+            // The wall under the body, probed along the stored normal over a fan of rays. The measured normal and distance are smoothed, so a bumpy cliff does not flicker the run off,
+            // and a short loss of the wall (a pocket, a gap) is survived for lossGrace. A real corner or wall end persists and ends the run.
+            if (!TrackWall(transform.position, dt)) { End(WallRunEnd.WallEnded); return; }
             Vector3 toWall = -wallNormal;
-            if (!ProbeWall(transform.position, toWall, Mathf.Max(rootOffset + 0.4f, planeDistance + 0.3f), 2, out WallHit w)) { End(WallRunEnd.WallEnded); return; }
-            if (Vector3.Dot(w.normal, wallNormal) < 0.9f) { End(WallRunEnd.WallEnded); return; }
-            wallNormal = w.normal;
-            planeDistance = w.planeDistance;
-            wallPlane = w.planeOffset;
-            MeasuredWallDistance = planeDistance;
-            toWall = -wallNormal;
             runDir = AlongWall(wallNormal, runDir);
-
-            // Wall-end probe ahead: the wall must still be there a little further along.
-            Vector3 ahead = transform.position + runDir * Mathf.Max(wallEndLookAhead, speedNow * dt * 2f);
-            if (!ProbeWall(ahead, toWall, Mathf.Max(rootOffset + 0.5f, planeDistance + 0.3f), 2, out _)) { End(WallRunEnd.WallEnded); return; }
 
             // Something solid in the way along the run.
             Vector3 chest = transform.position + Vector3.up * (ProbeHeights[MidIndex] * controller.CharacterScale);
-            if (RaycastNearest(chest, runDir, body.radius + 0.3f + speedNow * dt, wallLayers, out RaycastHit block) && Vector3.Dot(block.normal, runDir) < -0.5f)
+            if (RaycastNearest(chest, runDir, body.radius + 0.3f + speedNow * dt, wallLayers, out RaycastHit block) && Vector3.Dot(block.normal, runDir) < obstacleFacingDot)
             { End(WallRunEnd.Obstacle); return; }
 
             // A fresh Jump press launches off the wall.
@@ -388,12 +463,13 @@ namespace GameJam
             float before = vy;
             vy = Mathf.Max(vy - g * dt, -cfg.maxFallSpeed);
             float moveY = 0.5f * (before + vy) * dt;           // exact integration, frame-rate independent
-            float error = planeDistance - rootOffset;          // positive: too far from the wall
+            float error = planeDistance - (rootOffset + protrusion); // positive: too far from the wall (protruding bumps push the body out a little)
             float lateral = Mathf.Clamp(error, -snapSpeed * dt, snapSpeed * dt);
             Vector3 delta = runDir * (speedNow * dt) + toWall * lateral + Vector3.up * moveY;
 
             Vector3 posBefore = transform.position;
             CollisionFlags flags = body.Move(delta);
+            planeDistance -= lateral;                          // dead-reckon the smoothed distance with our own sideways move; the next probe only blends in what the wall changed
             if ((flags & CollisionFlags.Above) != 0 && vy > 0f) vy = 0f;
             float along = Vector3.Dot(transform.position - posBefore, runDir);
             float wanted = speedNow * dt;
@@ -463,37 +539,66 @@ namespace GameJam
 
         // ---- Probes ---------------------------------------------------------------------------
 
-        /// <summary>Casts the three body-height rays from <paramref name="root"/> along <paramref name="toWall"/>; a wall needs the chest ray plus at least minHits consistent near-vertical hits.</summary>
-        bool ProbeWall(Vector3 root, Vector3 toWall, float maxDistance, int minHits, out WallHit wall)
+        /// <summary>
+        /// Measures the wall along <paramref name="toWall"/> from <paramref name="root"/> over a 5 x 3 fan of rays (the three body heights, spread along the wall) and averages them:
+        /// the averaged normal must be near vertical (|n.y| &lt; entryMaxNormalY), face the player, and agree with the per-ray normals (minCoherence); enough rays must hit.
+        /// </summary>
+        bool ProbeWall(Vector3 root, Vector3 toWall, float maxDistance, out WallHit wall) => ProbeWall(root, toWall, maxDistance, entryMaxNormalY, out wall);
+
+        string probeFail = "";
+        /// <summary>Why the wall was lost during the last tracked run or simulation (tuning).</summary>
+        public string LastLossReason { get; private set; } = "";
+
+        bool ProbeWall(Vector3 root, Vector3 toWall, float maxDistance, float maxNormalY, out WallHit wall)
         {
             wall = default;
-            Vector3 normalSum = Vector3.zero;
-            int count = 0;
-            bool mid = false;
-            RaycastHit midHit = default;
-            Vector3 midOrigin = default;
-            for (int i = 0; i < ProbeHeights.Length; i++)
-            {
-                Vector3 origin = root + Vector3.up * (ProbeHeights[i] * controller.CharacterScale);
-                if (!RaycastNearest(origin, toWall, maxDistance, wallLayers, out RaycastHit h)) continue;
-                if (Mathf.Abs(h.normal.y) >= entryMaxNormalY) continue;
-                Vector3 nf = new Vector3(h.normal.x, 0f, h.normal.z);
-                if (nf.sqrMagnitude < 1e-4f) continue;
-                nf.Normalize();
-                if (Vector3.Dot(nf, toWall) > -0.2f) continue;                            // faces away from us
-                if (count > 0 && Vector3.Dot(nf, normalSum.normalized) < 0.9f) continue;  // a corner or a prop, not one wall
-                normalSum += nf;
-                count++;
-                if (i == MidIndex) { mid = true; midHit = h; midOrigin = origin; }
-            }
-            if (!mid || count < minHits) return false;
-            Vector3 n = normalSum.normalized;
-            Vector3 toPoint = midHit.point - midOrigin;
-            toPoint.y = 0f;
-            wall.normal = n;
-            wall.planeDistance = Vector3.Dot(toPoint, -n);
-            wall.planeOffset = Vector3.Dot(n, midHit.point); // n is horizontal, so height drops out
+            float scale = controller.CharacterScale;
+            Vector3 origin = root + Vector3.up * (ProbeHeights[MidIndex] * scale);
+            float rowHalf = (ProbeHeights[2] - ProbeHeights[0]) * 0.5f * scale;
+            probeFail = "no hit";
+            if (!TraversalProbe.SampleWall(origin, toWall, maxDistance + fanReachExtra, 5, fanSpan * 0.5f, 3, rowHalf, wallLayers, transform, TraversalMoves.WallRun, 0.7f, out WallFan fan)) return false;
+            if (fan.hits < Mathf.CeilToInt(fan.rays * fanMinHitFraction)) { probeFail = "too few rays hit"; return false; }
+            if (Mathf.Abs(fan.normalY) >= maxNormalY) { probeFail = "not vertical"; return false; }
+            if (Vector3.Dot(fan.normal, toWall.normalized) > -0.2f) { probeFail = "faces away"; return false; }  // faces away from us
+            if (fan.coherence < minCoherence) { probeFail = "too bumpy"; return false; }                          // a corner or a prop, not one wall
+            wall.normal = fan.normal;
+            wall.planeDistance = fan.distance;
+            wall.planeOffset = Vector3.Dot(fan.normal, fan.point);                            // n is horizontal, so height drops out
+            wall.protrusion = Mathf.Max(0f, fan.distance - fan.nearestDistance);
             return wall.planeDistance > 0f;
+        }
+
+        /// <summary>
+        /// One frame of wall tracking during a run: probe under the body and ahead, smooth the normal, distance and bump protrusion toward the measurement, and tolerate a short loss.
+        /// Returns false when the wall has been gone (or turned too sharply) for longer than lossGrace.
+        /// </summary>
+        bool TrackWall(Vector3 position, float dt)
+        {
+            Vector3 toWall = -wallNormal;
+            bool ok = ProbeWall(position, toWall, Mathf.Max(rootOffset + 0.4f, planeDistance + 0.3f), runMaxNormalY, out WallHit w);
+            if (!ok) LastLossReason = "under body: " + probeFail;
+            else if (Vector3.Dot(w.normal, wallNormal) < turnMinDot) { ok = false; LastLossReason = "turned (corner)"; }
+            if (ok)
+            {
+                // Wall-end probe ahead: the wall must still be there a little further along.
+                Vector3 ahead = position + AlongWall(w.normal, runDir) * Mathf.Max(wallEndLookAhead, speedNow * dt * 2f);
+                ok = ProbeWall(ahead, -w.normal, Mathf.Max(rootOffset + 0.5f, w.planeDistance + 0.3f), runMaxNormalY, out _);
+                if (!ok) LastLossReason = "ahead: " + probeFail;
+            }
+            if (!ok)
+            {
+                lossTimer += dt;
+                return lossTimer < lossGrace;
+            }
+            lossTimer = 0f;
+            float k = 1f - Mathf.Exp(-dt / smoothTime);
+            Vector3 blended = Vector3.Lerp(wallNormal, w.normal, k);
+            wallNormal = blended.sqrMagnitude > 1e-6f ? blended.normalized : w.normal;
+            planeDistance = Mathf.Lerp(planeDistance, w.planeDistance, k);
+            protrusion = Mathf.Lerp(protrusion, Mathf.Min(w.protrusion, maxProtrusionOffset), k);
+            wallPlane = w.planeOffset;
+            MeasuredWallDistance = planeDistance - protrusion; // what the body is steered to rootOffset on
+            return true;
         }
 
         bool RaycastNearest(Vector3 origin, Vector3 dir, float distance, LayerMask mask, out RaycastHit best)

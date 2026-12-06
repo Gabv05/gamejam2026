@@ -196,7 +196,6 @@ MonoBehaviour:
   fallingSpeed: -0.5
   wallProbeDistance: 0.845
   wallAngleTolerance: 35
-  ledgeTopMinNormalY: 0.9
   headroom: 2.47
   standingRoomRadius: 0.468
   probeLayers:
@@ -229,8 +228,8 @@ MonoBehaviour:
   shimmySpeed: 0.832
   shimmyInputThreshold: 0.3
   shimmyEndMargin: 0.39
-  shimmyHeightTolerance: 0.104
-  shimmyMaxNormalAngle: 15
+  shimmyHeightTolerance: 0.2
+  shimmyMaxNormalAngle: 25
   cornersEnabled: 1
   cornerDuration: 0.55
   cornerMaxReach: 1.17
