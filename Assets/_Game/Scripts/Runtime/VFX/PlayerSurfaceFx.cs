@@ -232,9 +232,9 @@ namespace GameJam
             for (int i = 0; i < n; i++)
             {
                 Vector2 o = Random.insideUnitCircle * (0.09f * sz);
-                Vector3 vel = back * push * Random.Range(0.5f, 1f) + new Vector3(o.x, 0f, o.y) * 2f + Vector3.up * Random.Range(0.12f, 0.3f);
-                float size = Random.Range(p.dustSize.x, p.dustSize.y) * sz * Mathf.Lerp(0.85f, 1.2f, sprintK);
-                pool.Dust(pos + new Vector3(o.x, 0.07f * sz, o.y), vel, size, Tint(p.dustColor, alpha, 0.08f), Random.Range(0.7f, 1.1f), Random.value * 360f, Random.Range(-25f, 25f));
+                Vector3 vel = back * push * Random.Range(0.5f, 1f) + new Vector3(o.x, 0f, o.y) * 2f + Vector3.up * Random.Range(0.3f, 0.6f);
+                float size = Random.Range(p.dustSize.x, p.dustSize.y) * sz * Mathf.Lerp(0.95f, 1.3f, sprintK);
+                pool.Dust(pos + new Vector3(o.x, 0.16f * sz, o.y), vel, size, Tint(p.dustColor, alpha, 0.08f), Random.Range(0.7f, 1.1f), Random.value * 360f, Random.Range(-25f, 25f));
             }
 
             n = Roll(Mathf.Lerp(p.fleckWalk, p.fleckSprint, sprintK) * config.intensity * scale);
@@ -257,7 +257,7 @@ namespace GameJam
             if (p == null) return;
             float sz = config.sizeScale;
             int n = Mathf.Max(3, Roll(Mathf.Lerp(config.ringCount.x, config.ringCount.y, impact01) * config.intensity));
-            float alpha = p.dustColor.a * config.intensity * Mathf.Lerp(0.9f, 1.4f, impact01);
+            float alpha = Mathf.Min(1f, p.dustColor.a * config.intensity * Mathf.Lerp(1.35f, 1.8f, impact01));
             float a0 = Random.value * Mathf.PI * 2f;
             for (int i = 0; i < n; i++)
             {
@@ -265,7 +265,7 @@ namespace GameJam
                 Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 float spd = Mathf.Lerp(config.ringSpeed.x, config.ringSpeed.y, impact01) * Random.Range(0.75f, 1.1f) * sz;
                 float size = Mathf.Lerp(config.ringSize.x, config.ringSize.y, impact01) * Random.Range(0.8f, 1.15f) * sz;
-                pool.Dust(pos + dir * (0.18f * sz) + Vector3.up * (0.06f * sz), dir * spd + Vector3.up * 0.15f, size, Tint(p.dustColor, alpha, 0.08f), Random.Range(0.8f, 1.2f), Random.value * 360f, Random.Range(-20f, 20f));
+                pool.Dust(pos + dir * (0.18f * sz) + Vector3.up * (0.14f * sz), dir * spd + Vector3.up * 0.35f, size, Tint(p.dustColor, alpha, 0.08f), Random.Range(0.8f, 1.2f), Random.value * 360f, Random.Range(-20f, 20f));
             }
             int f = Roll(p.fleckSprint * 2f * impact01 * config.intensity);
             for (int i = 0; i < f; i++)

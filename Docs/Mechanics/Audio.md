@@ -25,9 +25,9 @@ Ducking: while a voice line plays, PlayerAudio lowers MusicVolume by 6 dB and SF
 | RopeReleased | ROPE_RELEASE; creak stops | VO_ROPEREL |
 | WallRunStarted / Ended | WALLRUN loop on / off | none |
 | WallJumped | WALLJUMP | VO_WALLJUMP |
-| Swing step 1 / 2 / 3 | SWING_01 / SWING_01 (pitch up) / SWING_03 | VO_ATK1 / 2 / 3 |
+| Swing step 1 / 2 / 3 | SWING_01 / SWING_01 (pitch up) / SWING_03 | VO_ATK1 / VO_ATK2 / none (VO_ATK3_01 rejected by Lewis 2026-12-06) |
 | Hit window, knife tip ray hits static geometry (once per swing) | KNIFE_STONE_01 | none |
-| Foot plant (grounded, speed >= 0.6 m/s, stride by distance 0.95 to 1.7 m) | STEP_DIRT_01/02 on Dirt, Path, Grass; STEP_STONE_01 otherwise | none |
+| Foot plant (JAM-046: `FootPlantDetector` watches the humanoid foot bones; fires when a lifted foot comes back to its floor height; grounded Normal mode, speed >= 0.6 m/s, not rolling/vaulting/wall running, quiet 0.14 s after a landing) | STEP_DIRT_01/02 on Dirt, Path, Grass; STEP_STONE_01 otherwise. Clips trimmed to 0.16 to 0.22 s, level 0.42 x speed factor, pitch 0.92 to 1.08 (never within 0.04 of the last step), cue volume 0.8 to 1 | none |
 | Long fall (> 10 m total drop at a landing, ledge grab or rope grab) | none | VO_FALL_01/02 once the player moves or climbs again (0.9 s later, expires after 25 s, 30 s cooldown) |
 
 Cooldowns are per cue (0.12 to 1 s; VO_FALL 30 s, bark 4 s). One voice line plays at a time; a new line interrupts only if its `voicePriority` is equal or higher. Teleport, disable and respawn stop every loop and clip. A missing cue or clip is silent with one warning.

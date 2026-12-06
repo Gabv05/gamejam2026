@@ -16,8 +16,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 58a924d534e52489d9e56b3163dd0da7, type: 3}
   - {fileID: 8300000, guid: ce330e8f4eb3146eca9d9dc5aab2855b, type: 3}
   volume: {x: 0.8, y: 1}
-  pitch: {x: 0.9, y: 1.1}
-  cooldown: 0.2
+  pitch: {x: 0.92, y: 1.08}
+  cooldown: 0.12
   playChance: 1
   group: {fileID: -4915011397109507894, guid: d309e705c0a1843febf1429a69100cfc, type: 2}
   spatialBlend: 0

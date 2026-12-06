@@ -232,7 +232,7 @@ namespace GameJam.Editor
                 Vo("wallJumpVO", "VO_WallJump", 0.5f, 0, V("WALLJUMP_01")),
                 Vo("atk1VO", "VO_Atk1", 0.15f, 0, V("ATK1_01")),
                 Vo("atk2VO", "VO_Atk2", 0.15f, 0, V("ATK2_01")),
-                Vo("atk3VO", "VO_Atk3", 0.15f, 1, V("ATK3_01")),
+                // atk3VO intentionally unset: VO_ATK3_01 rejected by Lewis 2026-12-06 (JAM-046); step 3 plays only the heavy whoosh.
                 Vo("barkVO", "VO_Bark", 4f, 1, V("BARK_01"), V("BARK_02")),
                 Vo("hurtLightVO", "VO_HurtLight", 0.6f, 2, V("HURT_01")),
                 Vo("hurtHeavyVO", "VO_HurtHeavy", 0.6f, 2, V("HURT_02")),
@@ -260,9 +260,9 @@ namespace GameJam.Editor
                 Sfx("deathSfx", "SFX_PlayerDeath", 1f, S("player", "PLAYER_DEATH_01")),
                 Sfx("respawnSfx", "SFX_PlayerRespawn", 1f, S("player", "PLAYER_RESPAWN_01")),
             };
-            var dirt = Sfx("stepDirt", "SFX_StepDirt", 0.2f, S("footstep", "STEP_DIRT_01"), S("footstep", "STEP_DIRT_02"));
-            var stone = Sfx("stepStone", "SFX_StepStone", 0.2f, S("footstep", "STEP_STONE_01"));
-            foreach (var f in new[] { dirt, stone }) { f.group = G.Footsteps; f.vMin = 0.8f; f.vMax = 1f; f.pMin = 0.9f; f.pMax = 1.1f; f.priority = 160; }
+            var dirt = Sfx("stepDirt", "SFX_StepDirt", 0.12f, S("footstep", "STEP_DIRT_01"), S("footstep", "STEP_DIRT_02"));
+            var stone = Sfx("stepStone", "SFX_StepStone", 0.12f, S("footstep", "STEP_STONE_01"));
+            foreach (var f in new[] { dirt, stone }) { f.group = G.Footsteps; f.vMin = 0.8f; f.vMax = 1f; f.pMin = 0.92f; f.pMax = 1.08f; f.priority = 160; }
             d.Add(dirt); d.Add(stone);
             foreach (var l in d) if (l.field == "wallRunLoop" || l.field == "ropeCreakLoop") { l.loop = true; l.vMin = l.vMax = 0.7f; }
             foreach (var l in d) if (l.field == "swingLight") { l.pMin = 0.92f; l.pMax = 1.1f; }

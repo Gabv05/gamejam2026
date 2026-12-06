@@ -21,7 +21,7 @@ MonoBehaviour:
   wallJumpVO: {fileID: 11400000, guid: 3ded611d7be9a4c708fdb853fb2d9a10, type: 2}
   atk1VO: {fileID: 11400000, guid: 3598af79c9fc24bd9a8ed3e3a30269f1, type: 2}
   atk2VO: {fileID: 11400000, guid: 2d082c1f4c59c4d6d8bcc5cc64ac748f, type: 2}
-  atk3VO: {fileID: 11400000, guid: 8e12836fa94cb4a148caaf991dfe0811, type: 2}
+  atk3VO: {fileID: 0}
   barkVO: {fileID: 11400000, guid: 7b113bfcbf1844f4ebc60eb807860879, type: 2}
   hurtLightVO: {fileID: 11400000, guid: 8e080e7e3cba04dd7ac35bdfbf3ac95e, type: 2}
   hurtHeavyVO: {fileID: 11400000, guid: 66eea4184dab141f7bafb161074d3437, type: 2}
