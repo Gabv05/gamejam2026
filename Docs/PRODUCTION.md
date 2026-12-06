@@ -59,6 +59,7 @@ Before implementation, inventory .claude/skills/*/SKILL.md, shared .agents/skill
 | Any Blender work via Python/MCP: execution protocol, review sheets, delivery gate (bx_audit, bx_review) | scenario-blender-expert | Modeller |
 | Retopology of sculpt/generated/high-poly source, game low poly, shrinkwrap/fit, topology gates | scenario-blender-retopology (needs scenario-blender-expert) | Modeller |
 | UV seams, unwrap, texel density, packing, high-to-low normal/AO bakes and bake QA | scenario-blender-uv-baking (needs scenario-blender-expert) | Modeller |
+| Character or object animation in Blender: idle/run/attack cycles, blocking, splining, foot slip, knee pop and flip checks, playblasts | scenario-blender-animation (needs scenario-blender-expert) | Modeller; Unity clip/Animator integration with scenario-unity-animation |
 | ElevenLabs creative_* media workflows | creative-studio | Audio producer |
 
 ### Using and extending the catalogue

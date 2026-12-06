@@ -147,6 +147,9 @@ namespace GameJam.Editor
         }
         // foliage multiplier: full within ~35 m of a route, down to `floor` beyond ~130 m (performance: far areas are rarely seen up close)
         static float FarK(float x, float z, float floor) => Mathf.Lerp(1f, floor, SmoothStep(35f, 130f, Prox(x, z)));
+        // performance thinning (requested 2026-12-06): keep 90% of trees/foliage near the paths, 70% elsewhere (smooth 35-50 m blend, no visible seam)
+        const float KeepNearPath = 0.9f, KeepElsewhere = 0.7f;
+        static float PerfK(float x, float z) => Mathf.Lerp(KeepNearPath, KeepElsewhere, SmoothStep(35f, 50f, Prox(x, z)));
 
         // ---- placeholder temples ----
         const string TempleMatPath = "Assets/_Game/Art/Materials/Greybox_Temple.mat";

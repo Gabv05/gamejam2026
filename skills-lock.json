@@ -14,6 +14,13 @@
       "source": "vercel-labs/skills",
       "sourceType": "github"
     },
+    "scenario-blender-animation": {
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "computedHash": "6376bc63c8a1f456ea9920aea423e7154aa3ad61821db622d2cb6ae173b8f80f",
+      "skillPath": "skills/dcc/blender/scenario-blender-animation/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    },
     "scenario-blender-expert": {
       "commit": "90a863e445c8db41c580fd489842c4e905474efe",
       "computedHash": "64d62af72fcf823a326980fb672b3cc3dc0fde55ef2dcfc96ec5b0c3fcef71c4",

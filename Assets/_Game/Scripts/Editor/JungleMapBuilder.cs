@@ -786,6 +786,10 @@ namespace GameJam.Editor
                 int proto = trng.NextDouble() < 0.45 ? PickWeighted(gKapok, kapW) : trng.NextDouble() < 0.5 ? Pick(gBanana) : Pick(gRattle);
                 TryTree(proto, p.x, p.y, 0.3f);
             }
+            // 6d. performance thinning: drop 10% of trees near the paths and 30% elsewhere (own RNG so the placement above is unchanged)
+            int treesBeforeThin = trees.Count;
+            var thinRng = new Random(Seed + 77);
+            trees = trees.Where(ti => thinRng.NextDouble() < PerfK(ti.position.x * Size, ti.position.z * Size)).ToList();
             td.SetTreeInstances(trees.ToArray(), true);
             Mark("trees_ms");
 
@@ -816,6 +820,7 @@ namespace GameJam.Editor
                     float vergeBand = we == float.MaxValue ? 0f : SmoothStep(0.6f, 1.6f, we) * (1f - SmoothStep(4.5f, 7f, we));
                     float farK = FarK(wx, wz, 0.2f), farG = FarK(wx, wz, 0.45f);
                     float sSdf = StartSdf(wx, wz), pSdf = TempleSdf(wx, wz, out _);
+                    float perfK = PerfK(wx, wz);
                     for (int i = 0; i < dps.Length; i++)
                     {
                         string n = names[i];
@@ -836,6 +841,7 @@ namespace GameJam.Editor
                         if (!grass) w *= SmoothStep(0f, 1.5f, sSdf);                          // start circle: grass only
                         w *= SmoothStep(0f, 1.0f, pSdf);                                       // plaza paving: bare
                         w *= slopeK * bedK;
+                        w *= perfK;                                                           // performance thinning: -10% near paths, -30% elsewhere
                         int v = Mathf.Clamp(Mathf.RoundToInt(w * 255f), 0, 255);
                         layers[i][z, x] = v; sums[i] += v;
                     }
@@ -930,7 +936,7 @@ namespace GameJam.Editor
             sb.Append($"\"clearings\":{s_Clearings.Count},\"tree_clusters\":{clusters},\"trees\":{trees.Count},\"trees_per_1000m2\":{F(trees.Count / (Size * Size / 1000f))},");
             sb.Append("\"tree_protos\":{" + string.Join(",", td.treePrototypes.Select((p, i) => $"\"{p.prefab.name}\":{protoCounts[i]}")) + "},");
 sb.Append($"\"rocks\":{{\"cliffs\":{nCliff},\"boulders\":{nBoulder},\"blocks\":{nBlock},\"mountain_rocks\":{nMtnRock},\"rejected_on_trail\":{rocksRejected}}},\"fx\":{nFx},\"bench_cells\":{benchCells},");
-            sb.Append($"\"layout\":{{\"start\":\"{F(StartC.x)},{F(StartC.y)} r{F(StartR)} h{F(s_StartH)}\",\"range_x\":\"{F(RangeX0)}..{F(RangeX1)}\",\"avenue_trees\":{avenueTrees},\"barrier_trees\":{wallTrees},\"barrier_rocks\":{nWallRock},\"temples\":[" + string.Join(",", s_Temples.Select(tp => $"\"{tp.name} {F(tp.c.x)},{F(tp.c.y)} size{F(tp.size)} h{F(tp.h)} creek{F(CreekDist(tp.c.x, tp.c.y))}\"")) + "]},");
+            sb.Append($"\"layout\":{{\"start\":\"{F(StartC.x)},{F(StartC.y)} r{F(StartR)} h{F(s_StartH)}\",\"range_x\":\"{F(RangeX0)}..{F(RangeX1)}\",\"avenue_trees\":{avenueTrees},\"barrier_trees\":{wallTrees},\"barrier_rocks\":{nWallRock},\"trees_before_thin\":{treesBeforeThin},\"trees_after_thin\":{trees.Count},\"temples\":[" + string.Join(",", s_Temples.Select(tp => $"\"{tp.name} {F(tp.c.x)},{F(tp.c.y)} size{F(tp.size)} h{F(tp.h)} creek{F(CreekDist(tp.c.x, tp.c.y))}\"")) + "]},");
             sb.Append($"\"path_texture_coverage\":{F((float)(covPath / cells))},\"paths\":[" + string.Join(",", s_Paths.Select(pp => $"{{\"name\":\"{pp.name}\",\"len_m\":{pp.pts.Count},\"width_m\":{F(pp.baseW)}}}")) + "],");
             sb.Append("\"mountains\":[" + string.Join(",", s_Mountains.Select(mt => $"{{\"name\":\"{mt.name}\",\"centre_world\":\"{F(mt.c.x - Size / 2)},{F(mt.c.y - Size / 2)}\",\"radius\":{F(mt.R)},\"base_m\":{F(mt.B)},\"summit_m\":{F(mt.B + mt.M(mt.rS))},\"rise_m\":{F(mt.M(mt.rS))},\"trail_len_m\":{mt.path.Count},\"trail_start_m\":{F(mt.path[0].y)}}}")) + "],");
             sb.Append("\"detail_mean_coverage\":{" + string.Join(",", names.Select((n, i) => $"\"{i}_{n}\":{F((float)(sums[i] / (double)(DetailRes * DetailRes)))}")) + "},");

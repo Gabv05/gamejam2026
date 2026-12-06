@@ -16,6 +16,18 @@
         ".claude/skills/find-skills/SKILL.md": "c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f"
       }
     },
+    "scenario-blender-animation": {
+      "source": "scenario-labs/skills",
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "files": {
+        ".claude/skills/scenario-blender-animation/SKILL.md": "ddfd6ab0de644cd6d86919e11752616bddbcb18948410daf71c1e8dc77fec747",
+        ".claude/skills/scenario-blender-animation/references/critique.md": "326b3d5b7a70aa2b30146020f1fad52b20f9897ac05954ec55e4e4d31875c108",
+        ".claude/skills/scenario-blender-animation/references/expert-notes.md": "5c585656542ca88cb2464632a9ebfd30ae758883a6a17a06845f6fb7b2036c46",
+        ".claude/skills/scenario-blender-animation/references/procedures.md": "68933d6ac5a7f4edaf729bd1e390901cc55e63adc6d28d86f7a816e5569798f2",
+        ".claude/skills/scenario-blender-animation/references/sources.md": "5266fdfec83f22dfe2ac8e03f96faf0a2fc1a06b5a61cf118e1eaffe1daf4cd1",
+        ".claude/skills/scenario-blender-animation/scripts/bx_anim.py": "c93d2b494a35ba30f6f516675bcdff895bd989be8ca6f7f9699833f189636fdc"
+      }
+    },
     "scenario-blender-expert": {
       "source": "scenario-labs/skills",
       "commit": "90a863e445c8db41c580fd489842c4e905474efe",

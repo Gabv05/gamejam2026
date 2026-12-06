@@ -112,6 +112,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_MonkeyEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 443576e8bfe264151ad8e2ac52b82521, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: b5b15e263f8aa4514b73c0bc7add106b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -1,4 +1,4 @@
-// ENV-TEMPLE-001/002/003 Jungle Temples PROP-KNIFE-001 Jungle Knife and CHR-GOLEM-001 Rock Golem (animated), CHR-MONKEY-001 Monkey Enemy: import settings, URP Lit material, prefab and verification captures.
+// ENV-TEMPLE-001/002/003 Jungle Temples PROP-KNIFE-001 Jungle Knife and CHR-GOLEM-001 Rock Golem (animated), CHR-MONKEY-001 Monkey Enemy (animated): import settings, URP Lit material, prefab and verification captures.
 // Owner: modeller (editor-only). Touches only the paths below; never edits open scenes.
 // Runs automatically once after the FBX changes (on the next editor refresh), or via
 // Tools/Jungle Temple/Build Prefab and Verify. Batch: -executeMethod GameJam.Editor.JungleTempleAsset.BuildAndVerify
@@ -24,6 +24,7 @@ namespace GameJam.Editor
             public float CapsuleRadius = 0.5f, CapsuleHeight = 2f;
             public bool Skinned;                         // armature + skinned mesh: Generic rig, no lightmap UV
             public Clip[] Clips;                         // animated: Generic rig, one FBX take split into these clips + Animator Controller
+            public string MoveState = "Walk", MoveParam = "Walking";   // locomotion state and its bool in the generated controller
             public string ControllerPath => $"Assets/_Game/Art/Animations/{Folder}/AC_{Name}.controller";
             public string ModelPath => $"Assets/_Game/Art/Models/{Folder}/SM_{Name}.fbx";
             public string TexDir => $"Assets/_Game/Art/Textures/{Folder}";
@@ -42,6 +43,13 @@ namespace GameJam.Editor
             new Clip { Name = "Walk", First = 240, Last = 300, Loop = true },
             new Clip { Name = "Attack", First = 310, Last = 380 },
         };
+        // CHR-MONKEY-001 take frames (30 fps) from SourceArt/Blender/scripts/me_animate.py; Run is in place at 2.0 m/s; Attack impact at frame 119 (t = 0.633 s).
+        static readonly Clip[] MonkeyClips =
+        {
+            new Clip { Name = "Idle", First = 1, Last = 61, Loop = true },
+            new Clip { Name = "Run", First = 70, Last = 88, Loop = true },
+            new Clip { Name = "Attack", First = 100, Last = 130 },
+        };
         static readonly Cfg[] Assets =
         {
             new Cfg { Id = "ENV-TEMPLE-001", Name = "JungleTemple", Folder = "JungleTemple", Verify = true },
@@ -49,7 +57,7 @@ namespace GameJam.Editor
             new Cfg { Id = "ENV-TEMPLE-003", Name = "JungleTemple3", Folder = "JungleTemple3", Verify = false },
             new Cfg { Id = "PROP-KNIFE-001", Name = "JungleKnife", Folder = "JungleKnife", Verify = false, PrefabFolder = "Props", BoxCollider = true },
             new Cfg { Id = "CHR-GOLEM-001", Name = "RockGolem", Folder = "RockGolem", Verify = false, PrefabFolder = "Characters", Character = true, CapsuleRadius = 2.2f, CapsuleHeight = 10.7f, Clips = GolemClips },
-            new Cfg { Id = "CHR-MONKEY-001", Name = "MonkeyEnemy", Folder = "MonkeyEnemy", Verify = false, PrefabFolder = "Characters", Character = true, Skinned = true, CapsuleRadius = 0.3f, CapsuleHeight = 1.24f },
+            new Cfg { Id = "CHR-MONKEY-001", Name = "MonkeyEnemy", Folder = "MonkeyEnemy", Verify = false, PrefabFolder = "Characters", Character = true, Skinned = true, CapsuleRadius = 0.3f, CapsuleHeight = 1.24f, Clips = MonkeyClips, MoveState = "Run", MoveParam = "Running" },
         };
         const string PrefabDir = "Assets/_Game/Prefabs/Environment";
         const string OutDir = "SourceArt/References/ENV-TEMPLE-001";
@@ -251,8 +259,9 @@ namespace GameJam.Editor
         }
 
         // ---------- Animator Controller (created once; hand edits are kept on later runs) ----------
-        // States: Startup (default, rock pile assembles) -> Idle <-> Walk (bool Walking); Attack (trigger) from Idle/Walk -> Idle.
-        // Dormant holds the pile pose (Startup clip at speed 0) until trigger Awaken: animator.Play("Dormant") at spawn for an ambush.
+        // Golem: Startup (default, rock pile assembles) -> Idle <-> Walk (bool Walking); Attack (trigger) from Idle/Walk -> Idle.
+        //        Dormant holds the pile pose (Startup clip at speed 0) until trigger Awaken: animator.Play("Dormant") at spawn for an ambush.
+        // Monkey (no Startup clip): Idle (default) <-> Run (bool Running); Attack (trigger) from Idle/Run -> Idle.
         static UnityEditor.Animations.AnimatorController BuildController(Cfg c)
         {
             var existing = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(c.ControllerPath);
@@ -263,29 +272,34 @@ namespace GameJam.Editor
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(c.ModelPath))
                 if (o is AnimationClip ac && !ac.name.StartsWith("__preview__")) clips[ac.name] = ac;
             var ctl = UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(c.ControllerPath);
-            ctl.AddParameter("Walking", AnimatorControllerParameterType.Bool);
+            bool startup0 = clips.ContainsKey("Startup");
+            ctl.AddParameter(c.MoveParam, AnimatorControllerParameterType.Bool);
             ctl.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
-            ctl.AddParameter("Awaken", AnimatorControllerParameterType.Trigger);
+            if (startup0) ctl.AddParameter("Awaken", AnimatorControllerParameterType.Trigger);
             var sm = ctl.layers[0].stateMachine;
             UnityEditor.Animations.AnimatorState S(string n, Vector3 pos)
             {
                 var st = sm.AddState(n, pos); clips.TryGetValue(n, out var clip); st.motion = clip; return st;
             }
-            var startup = S("Startup", new Vector3(300, 0, 0));
             var idle = S("Idle", new Vector3(300, 120, 0));
-            var walk = S("Walk", new Vector3(560, 120, 0));
+            var walk = S(c.MoveState, new Vector3(560, 120, 0));
             var attack = S("Attack", new Vector3(300, 240, 0));
-            var dormant = sm.AddState("Dormant", new Vector3(40, 0, 0));
-            clips.TryGetValue("Startup", out var su); dormant.motion = su; dormant.speed = 0f;
-            sm.defaultState = startup;
+            sm.defaultState = idle;
             UnityEditor.Animations.AnimatorStateTransition T(UnityEditor.Animations.AnimatorState a, UnityEditor.Animations.AnimatorState b, float dur, bool exit)
             {
                 var t = a.AddTransition(b); t.hasExitTime = exit; t.exitTime = exit ? 1f : 0f; t.duration = dur; t.hasFixedDuration = true; return t;
             }
-            T(dormant, startup, 0f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Awaken");
-            T(startup, idle, 0.15f, true);
-            T(idle, walk, 0.25f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Walking");
-            T(walk, idle, 0.25f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, "Walking");
+            if (startup0)
+            {
+                var startup = S("Startup", new Vector3(300, 0, 0));
+                var dormant = sm.AddState("Dormant", new Vector3(40, 0, 0));
+                clips.TryGetValue("Startup", out var su); dormant.motion = su; dormant.speed = 0f;
+                sm.defaultState = startup;
+                T(dormant, startup, 0f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Awaken");
+                T(startup, idle, 0.15f, true);
+            }
+            T(idle, walk, 0.2f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, c.MoveParam);
+            T(walk, idle, 0.2f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.IfNot, 0, c.MoveParam);
             T(idle, attack, 0.12f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Attack");
             T(walk, attack, 0.12f, false).AddCondition(UnityEditor.Animations.AnimatorConditionMode.If, 0, "Attack");
             var back = attack.AddTransition(idle); back.hasExitTime = true; back.exitTime = 0.95f; back.duration = 0.15f; back.hasFixedDuration = true;
