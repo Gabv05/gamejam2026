@@ -6,7 +6,7 @@ Last updated 2026-12-06 by the coordinator session. Read this first, then Docs/D
 
 Lewis gives a list of changes. For each item the coordinator:
 1. Finds the matching section in DESIGN.md and the owning files below, and checks the Board for related tickets.
-2. Opens a new JAM ticket row (next free id: **JAM-077**; the temple-interiors session also adds ids, so check the board's highest id first).
+2. Opens a new JAM ticket row (next free id: **JAM-080**; the temple-interiors session also adds ids, so check the board's highest id first).
 3. Dispatches one owner per file (see "Who owns what"), with the skill paths, owned files, acceptance check and "no Play mode, no commit".
 4. On the report: updates the Board row, commits locally, and tells Lewis what to test. Push only when Lewis says "push".
 5. Asks instead of guessing when wording could mean two different mechanics (see "Lessons").
@@ -50,8 +50,9 @@ Lewis gives a list of changes. For each item the coordinator:
 
 | Ticket | Owner | State | Next step when it reports |
 |---|---|---|---|
-| JAM-073 tutorial rock kit | Modeller (Opus), Blender headless | Still modelling at 08:29: `SourceArt/Blender/TutorialRocks.blend`, scripts `SourceArt/Blender/scripts/tr_*.py`, contact sheet in `SourceArt/References/TutorialRocks/` (all uncommitted). No FBX or prefabs exported yet. Spec in the Board row. | Resume from the .blend and tr_build.py (don't restart), export, build prefabs in `Assets/_Game/Prefabs/TutorialRocks/`, then hand to the level designer |
-| JAM-074 linear tutorial | Level designer | DONE with stand-in slabs (`H_TempKit` in Course_Tutorial), committed 00fce63. Corner replay passes at shimmyEndMargin 0.5 (JAM-076). | When the kit lands: swap the stand-ins for TR_* prefabs, re-run the J74_Sim / J74_Reach probes in AgentScripts/, captures, commit, then tell the temple session (`gamejam2026-52`) the scene is free |
+| JAM-077 natural tutorial look | Level designer | Pass 3 committed: invisible TR_ gameplay colliders, BK boulder dressing, ~5 m rounded terrain walls, darker moss copies, trees. Walls still read tan; wall rock clusters look planted | Lewis's call on further polish |
+| JAM-078 boulder soft-lock | Scripter | Guards committed, cause unproven | Lewis retests; if stuck, note PlayerController Mode + PlayerLedgeClimb reasons and the spot |
+| JAM-079 rope fallen log | Modeller + level designer | Done, committed | Optional: carve bank notches to show the log ends |
 
 If those agents are gone after a context clear, re-dispatch from the Board rows JAM-073/074. They hold the full spec.
 

@@ -1,0 +1,105 @@
+{
+ "tris_log": 4622,
+ "tris_wrap": 1920,
+ "tris_total": 6542,
+ "log_min": [
+  -20.563,
+  -0.241,
+  -1.715
+ ],
+ "log_max": [
+  14.85,
+  3.12,
+  2.009
+ ],
+ "log_size": [
+  35.413,
+  3.36,
+  3.724
+ ],
+ "wrap_min": [
+  -0.133,
+  0.0,
+  -0.625
+ ],
+ "wrap_max": [
+  0.133,
+  1.37,
+  0.621
+ ],
+ "trunk_underside_at_anchor": 0.169,
+ "diameter_root": 1.6,
+ "diameter_anchor": 1.184,
+ "diameter_end": 0.9,
+ "root_x_world": -403.5,
+ "end_x_world": -370.0,
+ "length": 33.5,
+ "global_min_y": -0.241,
+ "root_stubs": [
+  {
+   "theta": 0.05,
+   "length": 0.92
+  },
+  {
+   "theta": 0.95,
+   "length": 1.17
+  },
+  {
+   "theta": 1.85,
+   "length": 1.36
+  },
+  {
+   "theta": -1.8,
+   "length": 1.02
+  },
+  {
+   "theta": -0.9,
+   "length": 1.08
+  },
+  {
+   "theta": 2.35,
+   "length": 1.03
+  }
+ ],
+ "branch_stubs": [
+  {
+   "x": -14.2,
+   "theta": 0.5,
+   "beyond_surface": 0.5,
+   "tip_dist_from_surface": 0.58,
+   "up": 0.83
+  },
+  {
+   "x": -8.6,
+   "theta": -1.0,
+   "beyond_surface": 0.41,
+   "tip_dist_from_surface": 0.48,
+   "up": 0.51
+  },
+  {
+   "x": -3.4,
+   "theta": 0.25,
+   "beyond_surface": 0.29,
+   "tip_dist_from_surface": 0.35,
+   "up": 0.91
+  },
+  {
+   "x": 5.2,
+   "theta": 1.15,
+   "beyond_surface": 0.46,
+   "tip_dist_from_surface": 0.52,
+   "up": 0.39
+  },
+  {
+   "x": 9.4,
+   "theta": -0.6,
+   "beyond_surface": 0.37,
+   "tip_dist_from_surface": 0.42,
+   "up": 0.78
+  }
+ ],
+ "tile_v": 2.513,
+ "tiles_u": 3,
+ "verts_log": 2349,
+ "verts_wrap": 964
+}

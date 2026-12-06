@@ -1,0 +1,43 @@
+{
+ "gate": {
+  "profile": "game",
+  "eps": 0.003577,
+  "tol": 0.071533,
+  "gap": 0.357666,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+   "TR_FallenLog, between its own parts: 4 back-to-back touching faces",
+   "TR_FallenLog_RopeWrap, between its own parts: 1 back-to-back touching face"
+  ],
+  "per_object": {
+   "TR_FallenLog": {
+    "tris": 4622,
+    "parts": 19,
+    "errors": [],
+    "warnings": [
+     "TR_FallenLog, between its own parts: 4 back-to-back touching faces"
+    ]
+   },
+   "TR_FallenLog_RopeWrap": {
+    "tris": 1920,
+    "parts": 7,
+    "errors": [],
+    "warnings": [
+     "TR_FallenLog_RopeWrap, between its own parts: 1 back-to-back touching face"
+    ]
+   }
+  },
+  "skipped": []
+ },
+ "topology": {
+  "TR_FallenLog": [
+   "1859 vertices with 6+ edges",
+   "1364 self-intersecting face pairs"
+  ],
+  "TR_FallenLog_RopeWrap": [
+   "747 vertices with 6+ edges",
+   "894 self-intersecting face pairs"
+  ]
+ }
+}

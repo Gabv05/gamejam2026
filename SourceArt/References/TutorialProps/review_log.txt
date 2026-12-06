@@ -1,0 +1,152 @@
+Blender 4.4.1 (hash d8845b3bb572 built 2025-04-15 01:30:48)
+Read blend: "/Users/lewis/Documents/GameJam2026/SourceArt/Blender/TutorialProps.blend"
+Fra:1 Mem:148.76M (Peak 197.96M) | Time:00:00.56 | Rendering 1 / 32 samples
+Fra:1 Mem:148.84M (Peak 197.96M) | Time:00:00.62 | Rendering 25 / 32 samples
+Fra:1 Mem:148.84M (Peak 197.96M) | Time:00:00.64 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/_cells/m_log_front.png'
+Time: 00:00.68 (Saving: 00:00.03)
+
+Fra:1 Mem:147.50M (Peak 147.50M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:147.50M (Peak 147.50M) | Time:00:00.11 | Rendering 25 / 32 samples
+Fra:1 Mem:147.56M (Peak 147.56M) | Time:00:00.13 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/_cells/m_ph_front.png'
+Time: 00:00.16 (Saving: 00:00.02)
+
+Fra:1 Mem:145.65M (Peak 146.40M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:145.65M (Peak 146.40M) | Time:00:00.10 | Rendering 25 / 32 samples
+Fra:1 Mem:145.71M (Peak 146.40M) | Time:00:00.12 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/_cells/m_log_side_anchor.png'
+Time: 00:00.14 (Saving: 00:00.02)
+
+Fra:1 Mem:143.99M (Peak 143.99M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:143.99M (Peak 143.99M) | Time:00:00.09 | Rendering 25 / 32 samples
+Fra:1 Mem:144.05M (Peak 144.05M) | Time:00:00.11 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/_cells/m_ph_side_anchor.png'
+Time: 00:00.13 (Saving: 00:00.02)
+
+Fra:1 Mem:147.08M (Peak 147.83M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:147.08M (Peak 147.83M) | Time:00:00.13 | Rendering 25 / 32 samples
+Fra:1 Mem:147.14M (Peak 147.83M) | Time:00:00.15 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_front_full.png'
+Time: 00:00.18 (Saving: 00:00.02)
+
+Fra:1 Mem:155.20M (Peak 155.61M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:155.20M (Peak 155.61M) | Time:00:00.10 | Rendering 25 / 32 samples
+Fra:1 Mem:155.26M (Peak 155.61M) | Time:00:00.12 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_threequarter_full.png'
+Time: 00:00.17 (Saving: 00:00.04)
+
+Fra:1 Mem:144.76M (Peak 145.26M) | Time:00:00.00 | Rendering 1 / 32 samples
+Fra:1 Mem:144.97M (Peak 145.26M) | Time:00:00.01 | Rendering 25 / 32 samples
+Fra:1 Mem:145.11M (Peak 145.26M) | Time:00:00.09 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_top_full.png'
+Time: 00:00.12 (Saving: 00:00.02)
+
+Fra:1 Mem:140.68M (Peak 141.09M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:140.68M (Peak 141.09M) | Time:00:00.09 | Rendering 25 / 32 samples
+Fra:1 Mem:140.74M (Peak 141.09M) | Time:00:00.11 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_root_close.png'
+Time: 00:00.13 (Saving: 00:00.01)
+
+Fra:1 Mem:140.68M (Peak 141.43M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:140.68M (Peak 141.43M) | Time:00:00.10 | Rendering 25 / 32 samples
+Fra:1 Mem:140.74M (Peak 141.43M) | Time:00:00.11 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_anchor_close.png'
+Time: 00:00.13 (Saving: 00:00.01)
+
+Fra:1 Mem:140.68M (Peak 141.09M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:140.68M (Peak 141.09M) | Time:00:00.09 | Rendering 25 / 32 samples
+Fra:1 Mem:140.74M (Peak 141.09M) | Time:00:00.11 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_anchor_below.png'
+Time: 00:00.13 (Saving: 00:00.01)
+
+Fra:1 Mem:140.68M (Peak 141.22M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:140.68M (Peak 141.22M) | Time:00:00.09 | Rendering 25 / 32 samples
+Fra:1 Mem:140.74M (Peak 141.22M) | Time:00:00.11 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_break_close.png'
+Time: 00:00.12 (Saving: 00:00.01)
+
+Fra:1 Mem:147.68M (Peak 155.34M) | Time:00:00.08 | Rendering 1 / 32 samples
+Fra:1 Mem:147.68M (Peak 155.34M) | Time:00:00.12 | Rendering 25 / 32 samples
+Fra:1 Mem:147.75M (Peak 155.34M) | Time:00:00.13 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/uv_anchor.png'
+Time: 00:00.14 (Saving: 00:00.01)
+
+Fra:1 Mem:147.89M (Peak 147.89M) | Time:00:00.02 | Rendering 1 / 32 samples
+Fra:1 Mem:147.89M (Peak 147.89M) | Time:00:00.09 | Rendering 25 / 32 samples
+Fra:1 Mem:147.95M (Peak 147.95M) | Time:00:00.10 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/uv_root.png'
+Time: 00:00.12 (Saving: 00:00.01)
+
+Fra:1 Mem:147.89M (Peak 147.89M) | Time:00:00.03 | Rendering 1 / 32 samples
+Fra:1 Mem:147.89M (Peak 147.89M) | Time:00:00.09 | Rendering 25 / 32 samples
+Fra:1 Mem:147.95M (Peak 147.95M) | Time:00:00.11 | Rendering 32 / 32 samples
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/uv_break.png'
+Time: 00:00.13 (Saving: 00:00.01)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/silhouette_front.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/silhouette_right.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/silhouette_threequarter.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/silhouette_back.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/matcap_front.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/matcap_right.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/matcap_threequarter.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/matcap_back.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/wire_front.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/wire_right.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/wire_threequarter.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_log/wire_back.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/matcap_front.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/matcap_right.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/matcap_threequarter.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/matcap_back.png'
+Time: 00:00.00 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/wire_front.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/wire_right.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/wire_threequarter.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+Saved: '/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/bx_wrap/wire_back.png'
+Time: 00:00.01 (Saving: 00:00.00)
+
+GATE {"passed": true, "errors": [], "warnings": ["TR_FallenLog, between its own parts: 4 back-to-back touching faces", "TR_FallenLog_RopeWrap, between its own parts: 1 back-to-back touching face"]}
+TOPO {"TR_FallenLog": ["1859 vertices with 6+ edges", "1364 self-intersecting face pairs"], "TR_FallenLog_RopeWrap": ["747 vertices with 6+ edges", "894 self-intersecting face pairs"]}
+OVERLAY {"front": ["/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/overlay_front.png", 107562.0, 93300.0, 80069.0], "side_anchor": ["/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/overlay_side_anchor.png", 31315.0, 9974.0, 9563.0]}
+RESULT done {"front_full": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_front_full.png", "threequarter_full": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_threequarter_full.png", "top_full": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_top_full.png", "root_close": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_root_close.png", "anchor_close": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_anchor_close.png", "anchor_below": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_anchor_below.png", "break_close": "/Users/lewis/Documents/GameJam2026/SourceArt/References/TutorialProps/review/mat_break_close.png"}
+
+Blender quit
