@@ -173,7 +173,7 @@ namespace GameJam
             ApplyMultiplier(IsSwinging && controller.IsGrounded ? config.groundMoveMultiplier : 1f);
         }
 
-        bool ModeAllows() => controller != null && controller.Mode == PlayerControlMode.Normal;
+        bool ModeAllows() => controller != null && controller.Mode == PlayerControlMode.Normal && !controller.InHitStun; // JAM-051: no swings during a hit reaction
 
         void OnClick()
         {

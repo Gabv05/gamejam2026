@@ -15,7 +15,11 @@ namespace GameJam.Editor
         public const string Folder = "Assets/_Game/Art/Animations/CanopyScout/";
         public const string RetargetAvatarPath = "Assets/_Game/Art/Animations/Avatars/CanopyScoutV2Retarget.asset";
 
-        public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull }
+        /// <summary>TurnInPlace (JAM-047/048): one-shot whose root YAW is kept (lockRootRotation false, Body Orientation) so PlayerAnimatorDriver can read Animator.deltaRotation;
+        /// Y (Original) and XZ (Centre of Mass) are baked, net translation is 0.</summary>
+        public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull, TurnInPlace,
+            /// <summary>JAM-050/051 combat-stance strafe: loops (Loop Time + Loop Pose), root rotation baked (Original), Y baked (Original), XZ NOT baked (Centre of Mass): the clip's travel is its authored speed.</summary>
+            LoopRootMotion }
 
         // clip role (also the FBX suffix and the imported clip name), kind. Batch 1 only; later batches append here.
         public static readonly (string name, Kind kind)[] Clips =
@@ -38,8 +42,29 @@ namespace GameJam.Editor
             // JAM-033 knife melee (in place; played through the UpperBody mask, so root/legs never matter). KnifeGrip loops on the Grip layer (right-hand fingers).
             ("KnifeGrip", Kind.Loop),
             ("KnifeSlash1", Kind.OneShotInPlace), ("KnifeSlash2", Kind.OneShotInPlace), ("KnifeSlash3", Kind.OneShotInPlace),
-            ("KnifeAirSlash1", Kind.OneShotInPlace), ("KnifeAirSlash2", Kind.OneShotInPlace), ("KnifeAirSlash3", Kind.OneShotInPlace)
+            ("KnifeAirSlash1", Kind.OneShotInPlace), ("KnifeAirSlash2", Kind.OneShotInPlace), ("KnifeAirSlash3", Kind.OneShotInPlace),
+            // JAM-047/048 turn in place (0.7 / 0.9 / 1.1 s one-shots; the yaw is root rotation, applied by PlayerAnimatorDriver.OnAnimatorMove)
+            ("TurnL45", Kind.TurnInPlace), ("TurnR45", Kind.TurnInPlace), ("TurnL90", Kind.TurnInPlace), ("TurnR90", Kind.TurnInPlace), ("TurnL180", Kind.TurnInPlace), ("TurnR180", Kind.TurnInPlace),
+            // JAM-049/051 hit reactions (in place; Y baked, impact at f2) and the knockback / deaths (rotation and Y baked, XZ kept as root motion for PlayerHealth's Staggered / Dead modes)
+            ("HitFront", Kind.OneShotInPlace), ("HitBack", Kind.OneShotInPlace), ("HitLeft", Kind.OneShotInPlace), ("HitRight", Kind.OneShotInPlace),
+            ("HitHeavy", Kind.OneShotRootMotion), ("DeathForward", Kind.OneShotRootMotion), ("DeathBackward", Kind.OneShotRootMotion),
+            // JAM-050/051 combat-stance strafe: idle loops in place; the 16 moving clips loop with XZ root motion (walk 1.5 m/s 0.8 s, run 4.0 m/s 0.667 s; left foot plants at 0.0, right at 0.5)
+            ("StrafeIdle", Kind.Loop),
+            ("StrafeWalkFwd", Kind.LoopRootMotion), ("StrafeWalkFwdL", Kind.LoopRootMotion), ("StrafeWalkLeft", Kind.LoopRootMotion), ("StrafeWalkBackL", Kind.LoopRootMotion),
+            ("StrafeWalkBack", Kind.LoopRootMotion), ("StrafeWalkBackR", Kind.LoopRootMotion), ("StrafeWalkRight", Kind.LoopRootMotion), ("StrafeWalkFwdR", Kind.LoopRootMotion),
+            ("StrafeRunFwd", Kind.LoopRootMotion), ("StrafeRunFwdL", Kind.LoopRootMotion), ("StrafeRunLeft", Kind.LoopRootMotion), ("StrafeRunBackL", Kind.LoopRootMotion),
+            ("StrafeRunBack", Kind.LoopRootMotion), ("StrafeRunBackR", Kind.LoopRootMotion), ("StrafeRunRight", Kind.LoopRootMotion), ("StrafeRunFwdR", Kind.LoopRootMotion)
         };
+
+        public static readonly string[] StrafeRoles =
+        {
+            "StrafeIdle",
+            "StrafeWalkFwd", "StrafeWalkFwdL", "StrafeWalkLeft", "StrafeWalkBackL", "StrafeWalkBack", "StrafeWalkBackR", "StrafeWalkRight", "StrafeWalkFwdR",
+            "StrafeRunFwd", "StrafeRunFwdL", "StrafeRunLeft", "StrafeRunBackL", "StrafeRunBack", "StrafeRunBackR", "StrafeRunRight", "StrafeRunFwdR"
+        };
+
+        /// <summary>The seven JAM-049 roles. Their import settings were applied by the modeller; <see cref="ApplyHitDeathMenu"/> re-applies them (a no-op when nothing changed).</summary>
+        public static readonly string[] HitDeathRoles = { "HitFront", "HitBack", "HitLeft", "HitRight", "HitHeavy", "DeathForward", "DeathBackward" };
 
         // Clips whose authored yaw and XZ are kept (Based Upon: Original): Body Orientation would end the baked turn facing away from the wall.
         public static readonly string[] OriginalOrientation = { "LedgeCatchTurn" };
@@ -55,7 +80,16 @@ namespace GameJam.Editor
         /// The clips are then in the same muscle space as the Animator's CanopyScoutV2Retarget avatar, so the authored pose round-trips.
         /// With false the file's default limits are kept (a pose only round-trips on the model's own avatar).
         /// </summary>
-        public static string Apply(bool retargetLimits)
+        [MenuItem("GameJam/Player/Import CanopyScout Turn-In-Place Clips only")]
+        public static void ApplyTurnMenu() => Debug.Log(Apply(true, Kind.TurnInPlace));
+
+        [MenuItem("GameJam/Player/Import CanopyScout Hit + Death Clips only")]
+        public static void ApplyHitDeathMenu() => Debug.Log(Apply(true, null, HitDeathRoles));
+
+        [MenuItem("GameJam/Player/Import CanopyScout Strafe Clips only")]
+        public static void ApplyStrafeMenu() => Debug.Log(Apply(true, null, StrafeRoles));
+
+        public static string Apply(bool retargetLimits, Kind? only = null, string[] onlyRoles = null)
         {
             bool copyRetargetAvatar = false;
             var modelDesc = ((ModelImporter)AssetImporter.GetAtPath("Assets/_Game/Art/Models/CanopyScoutV2/CanopyScoutV2.fbx")).humanDescription;
@@ -64,6 +98,8 @@ namespace GameJam.Editor
             var report = new System.Text.StringBuilder();
             foreach (var (role, kind) in Clips)
             {
+                if (only.HasValue && kind != only.Value) continue;
+                if (onlyRoles != null && System.Array.IndexOf(onlyRoles, role) < 0) continue;
                 var path = FbxPath(role);
                 var imp = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (imp == null) { report.AppendLine($"{role}: no importer at {path}"); continue; }
@@ -105,18 +141,18 @@ namespace GameJam.Editor
                 if (defaults.Length == 0) { report.AppendLine($"{role}: no clips found after humanoid import"); continue; }
                 var clip = defaults[0];
                 clip.name = role;
-                bool loop = kind == Kind.Loop;
+                bool loop = kind == Kind.Loop || kind == Kind.LoopRootMotion;
                 clip.loopTime = loop;
                 clip.loop = loop;
                 clip.loopPose = loop;        // Loop Pose: closes the seam if the authored first and last frames differ slightly
                 clip.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
                 // Root transform. Loops bake rotation, Y and XZ into the pose (in place, like the Adventurer loops).
                 // The roll bakes rotation and Y only: XZ stays as root motion, which PlayerAnimatorDriver forwards to the controller.
-                clip.lockRootRotation = true;
-                clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0;
+                clip.lockRootRotation = kind != Kind.TurnInPlace; // turns keep the yaw as root rotation (read through Animator.deltaRotation)
+                clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0 || kind == Kind.LoopRootMotion;
                 clip.lockRootHeightY = kind != Kind.RootMotionFull;
                 clip.keepOriginalPositionY = true;
-                clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull;
+                clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull && kind != Kind.LoopRootMotion;
                 clip.keepOriginalPositionXZ = System.Array.IndexOf(OriginalOrientation, role) >= 0; // the catch clip's XZ is authored against the root path (Original)
                 clip.heightFromFeet = false;
                 clip.cycleOffset = 0f;

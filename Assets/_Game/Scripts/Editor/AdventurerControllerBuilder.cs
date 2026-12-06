@@ -44,8 +44,28 @@ namespace GameJam.Editor
             ("WallRunLeft", "WallRunLeft"), ("WallRunRight", "WallRunRight"), ("WallJumpLeft", "WallJumpLeft"), ("WallJumpRight", "WallJumpRight"),
             // JAM-033 knife melee (in place, played on the UpperBody / Grip layers; absent FBX: the slash states borrow LedgeGrab until the modeller delivers)
             ("KnifeGrip", "KnifeGrip"), ("KnifeSlash1", "KnifeSlash1"), ("KnifeSlash2", "KnifeSlash2"), ("KnifeSlash3", "KnifeSlash3"),
-            ("KnifeAirSlash1", "KnifeAirSlash1"), ("KnifeAirSlash2", "KnifeAirSlash2"), ("KnifeAirSlash3", "KnifeAirSlash3")
+            ("KnifeAirSlash1", "KnifeAirSlash1"), ("KnifeAirSlash2", "KnifeAirSlash2"), ("KnifeAirSlash3", "KnifeAirSlash3"),
+            // JAM-048 turn in place (imported with root yaw kept, see CanopyScoutClipImporter.Kind.TurnInPlace)
+            ("TurnL45", "TurnL45"), ("TurnR45", "TurnR45"), ("TurnL90", "TurnL90"), ("TurnR90", "TurnR90"), ("TurnL180", "TurnL180"), ("TurnR180", "TurnR180"),
+            // JAM-049/051 hit reactions and deaths (Hit* in place, HitHeavy and Death* with XZ root motion; see CanopyScoutClipImporter)
+            ("HitFront", "HitFront"), ("HitBack", "HitBack"), ("HitLeft", "HitLeft"), ("HitRight", "HitRight"), ("HitHeavy", "HitHeavy"),
+            ("DeathForward", "DeathForward"), ("DeathBackward", "DeathBackward"),
+            // JAM-050/051 combat-stance strafe (Loop + XZ root motion; the tree is driven by StrafeX / StrafeY in m/s)
+            ("StrafeIdle", "StrafeIdle"),
+            ("StrafeWalkFwd", "StrafeWalkFwd"), ("StrafeWalkFwdL", "StrafeWalkFwdL"), ("StrafeWalkLeft", "StrafeWalkLeft"), ("StrafeWalkBackL", "StrafeWalkBackL"),
+            ("StrafeWalkBack", "StrafeWalkBack"), ("StrafeWalkBackR", "StrafeWalkBackR"), ("StrafeWalkRight", "StrafeWalkRight"), ("StrafeWalkFwdR", "StrafeWalkFwdR"),
+            ("StrafeRunFwd", "StrafeRunFwd"), ("StrafeRunFwdL", "StrafeRunFwdL"), ("StrafeRunLeft", "StrafeRunLeft"), ("StrafeRunBackL", "StrafeRunBackL"),
+            ("StrafeRunBack", "StrafeRunBack"), ("StrafeRunBackR", "StrafeRunBackR"), ("StrafeRunRight", "StrafeRunRight"), ("StrafeRunFwdR", "StrafeRunFwdR")
         };
+        // JAM-048 tuning (seconds); change and rebuild the controller. Exit times live in PlayerController.TurnExitTimes.
+        public const float TurnEnterBlend = 0.12f, TurnExitBlend = 0.15f, TurnInterruptBlend = 0.10f;
+
+        // JAM-051 tuning (seconds); change and rebuild the controller. The controller-side lock times live on PlayerHealth (lightStunSeconds, heavyLockSeconds).
+        public const float HitEnterBlend = 0.05f, HitExitBlend = 0.12f, HitInterruptTime = 0.27f; // light hit: interruptible from frame 8 (0.27 s), blend at least 0.1 s
+        public const float HeavyEnterBlend = 0.05f, HeavyExitBlend = 0.15f, HeavyMoveUnlockTime = 0.90f; // HitHeavy: movement interrupts it only after 0.90 s
+        public const float StrafeEnterBlend = 0.18f, StrafeExitBlend = 0.18f; // JAM-051 part 2: strafe tree in / out (0.15 to 0.2 s)
+        public const float StrafeWalkRadius = 1.5f, StrafeRunRadius = 4f;      // authored clip speeds, m/s
+        public const float DeathEnterBlend = 0.08f, RespawnExitBlend = 0.2f;
 
         public static string Build() => Build(ControllerPath, LocoTimeScale);
 
@@ -65,6 +85,7 @@ namespace GameJam.Editor
             {
                 foreach (var cs in oldMachine.states)
                 {
+                    if (cs.state.name == "Strafe") continue; // JAM-051: the 2D strafe tree is rebuilt from the StrafeXxx clips (a 2D child has no 1D threshold to key on)
                     if (cs.state.motion is BlendTree bt)
                     {
                         string prefix = cs.state.name == RopeSwingState ? "RopeSwing:" : "Loco:";
@@ -132,6 +153,19 @@ namespace GameJam.Editor
             controller.AddParameter("AttackAir", AnimatorControllerParameterType.Bool);      // the swing in progress uses the air variant
             controller.AddParameter("Attacking", AnimatorControllerParameterType.Bool);      // authority for leaving the slash states
             controller.AddParameter("KnifeEquipped", AnimatorControllerParameterType.Bool);  // the knife is in the hand (Grip layer on)
+            controller.AddParameter("Turning", AnimatorControllerParameterType.Bool);        // JAM-048: a turn-in-place clip is wanted (authority for leaving the Turn states)
+            controller.AddParameter("TurnClip", AnimatorControllerParameterType.Int);        // 1 L45, 2 R45, 3 L90, 4 R90, 5 L180, 6 R180
+            // Health reactions (JAM-051): PlayerAnimatorDriver feeds these from PlayerHealth.
+            // Combat stance strafe (JAM-051 part 2): PlayerAnimatorDriver feeds these from PlayerController.
+            controller.AddParameter("Stance", AnimatorControllerParameterType.Bool);         // combat stance on (aim held or 3 s after a swing): enter / leave the Strafe state
+            controller.AddParameter("StrafeX", AnimatorControllerParameterType.Float);       // local velocity, her right, m/s (unscaled)
+            controller.AddParameter("StrafeY", AnimatorControllerParameterType.Float);       // local velocity, her forward, m/s (unscaled)
+            controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);         // light hit, whole body (base layer)
+            controller.AddParameter("HitUpper", AnimatorControllerParameterType.Trigger);    // light hit on the UpperBody layer (moving / airborne)
+            controller.AddParameter("HitHeavy", AnimatorControllerParameterType.Trigger);    // knockback (base layer, root motion)
+            controller.AddParameter("HitDir", AnimatorControllerParameterType.Int);          // 0 Front, 1 Back, 2 Left, 3 Right
+            controller.AddParameter("Dead", AnimatorControllerParameterType.Bool);           // true from the fatal hit to the respawn (authority for leaving Death*)
+            controller.AddParameter("DeathBackward", AnimatorControllerParameterType.Bool);  // true: fell backward (attacker in front)
 
             { // RollSpeed must default to 1 so the Roll state never plays at speed 0 before the driver writes it
                 var ps = controller.parameters;
@@ -167,6 +201,7 @@ namespace GameJam.Editor
             loco.motion = tree;
             loco.writeDefaultValues = true;
             sm.defaultState = idle;
+            var strafe = BuildStrafeState(sm, controller, kept);
 
             var jumpStart = sm.AddState("JumpStart", new Vector3(260, -160));
             jumpStart.motion = Pick(kept, "JumpStart");
@@ -206,15 +241,36 @@ namespace GameJam.Editor
 
             // Ground states. Take-off: a jump picks JumpStart (standing) or JumpLeap (Leap bool, latched from take-off speed);
             // leaving the ground without a jump picks Fall or FallLeap by the same Leap bool. Jump transitions come first so a take-off beats a walk-off.
+            idle.tag = "TurnReady"; loco.tag = "TurnReady"; // PlayerAnimatorDriver: a turn may only start from these states
+            var turnStates = BuildTurnStates(sm, kept, idle, loco, jumpStart, jumpLeap, fall, fallLeap, vault);
             foreach (var ground in new[] { idle, loco })
             {
+                // Combat stance: before the turns and the Idle <-> Locomotion pair, so an active stance always wins and the turn-in-place clips never play in it.
+                if (strafe != null) Transition(ground, strafe, false, 0f, StrafeEnterBlend, ("Stance", AnimatorConditionMode.If, 0f), ("Grounded", AnimatorConditionMode.If, 0f));
                 Transition(ground, jumpStart, false, 0f, 0.05f, jump, noLeap);
                 Transition(ground, jumpLeap, false, 0f, 0.05f, jump, leap);
                 Transition(ground, fall, false, 0f, 0.1f, notGrounded, noLeap);
                 Transition(ground, fallLeap, false, 0f, 0.1f, notGrounded, leap);
+                // Turn in place: before Idle<->Locomotion so a standing turn wins. Destination interruption lets the Turn state's own exits (running out of it) cut in during the blend-in.
+                for (int i = 0; i < turnStates.Length; i++)
+                {
+                    var t = Transition(ground, turnStates[i], false, 0f, TurnEnterBlend, ("Turning", AnimatorConditionMode.If, 0f), ("TurnClip", AnimatorConditionMode.Equals, i + 1));
+                    t.interruptionSource = TransitionInterruptionSource.Destination;
+                }
             }
             Transition(idle, loco, false, 0f, 0.15f, ("Speed", AnimatorConditionMode.Greater, 0.1f));
             Transition(loco, idle, false, 0f, 0.15f, ("Speed", AnimatorConditionMode.Less, 0.05f));
+            int reactionStates = BuildReactionStates(sm, kept, idle, loco, jumpStart, jumpLeap, fall, fallLeap, vault, strafe);
+            if (strafe != null)
+            {
+                Transition(strafe, jumpStart, false, 0f, 0.05f, jump, noLeap);
+                Transition(strafe, jumpLeap, false, 0f, 0.05f, jump, leap);
+                Transition(strafe, fall, false, 0f, 0.1f, notGrounded, noLeap);
+                Transition(strafe, fallLeap, false, 0f, 0.1f, notGrounded, leap);
+                Transition(strafe, vault, false, 0f, 0.05f, ("Vault", AnimatorConditionMode.If, 0f));
+                Transition(strafe, loco, false, 0f, StrafeExitBlend, ("Stance", AnimatorConditionMode.IfNot, 0f), ("Speed", AnimatorConditionMode.Greater, 0.1f));
+                Transition(strafe, idle, false, 0f, StrafeExitBlend, ("Stance", AnimatorConditionMode.IfNot, 0f));
+            }
 
             // Air. Roll (trigger raised by the controller on a long-fall landing) is listed before Land so it wins on the touchdown frame.
             // Land is entered on the Land trigger only, which PlayerAnimatorDriver fires only for impact >= landImpactSpeedThreshold (a hard landing).
@@ -318,9 +374,178 @@ namespace GameJam.Editor
             int knifePlaceholders = BuildKnifeLayers(controller, kept, sm);
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
-            return $"Built {controllerPath}: params={controller.parameters.Length} states={sm.states.Length} kept motions={kept.Count} clips bound={bound} layers={controller.layers.Length} knife slash slots on placeholder={knifePlaceholders}/6";
+            return $"Built {controllerPath}: params={controller.parameters.Length} states={sm.states.Length} kept motions={kept.Count} clips bound={bound} layers={controller.layers.Length} knife slash slots on placeholder={knifePlaceholders}/6 reaction states={reactionStates}/7 (+4 upper)";
         }
 
+
+        // ---- Hit reaction and death states (JAM-051) ---------------------------------------------
+        // Base layer: HitFront/Back/Left/Right (Any State, Hit trigger + HitDir; whole body, in place), HitHeavy (Any State, HitHeavy trigger; XZ root motion forwarded by PlayerAnimatorDriver
+        // while PlayerHealth holds the Staggered mode), DeathForward / DeathBackward (Any State on Dead + DeathBackward; no exit but Dead == false at the respawn, so the clip holds its last frame).
+        // The moving / airborne light hits live on the UpperBody layer (BuildUpperHitStates). All seven clips or none, so a partial import can never stall the driver. Every Any State
+        // transition requires Dead == false, so nothing but a death can leave a death state, and every reaction can interrupt anything else.
+        static readonly string[] HitRoles = { "HitFront", "HitBack", "HitLeft", "HitRight" }; // HitDir 0..3
+        static AnimationClip KeptClip(System.Collections.Generic.Dictionary<string, Motion> kept, string role) =>
+            kept.TryGetValue(role, out var m) ? m as AnimationClip : null;
+
+        static bool HaveReactionClips(System.Collections.Generic.Dictionary<string, Motion> kept)
+        {
+            foreach (var r in HitRoles) if (KeptClip(kept, r) == null) return false;
+            return KeptClip(kept, "HitHeavy") != null && KeptClip(kept, "DeathForward") != null && KeptClip(kept, "DeathBackward") != null;
+        }
+
+        static AnimatorStateTransition AnyTo(AnimatorStateMachine sm, AnimatorState target, float duration, bool toSelf, params (string param, AnimatorConditionMode mode, float threshold)[] conditions)
+        {
+            var any = sm.AddAnyStateTransition(target);
+            any.hasExitTime = false; any.hasFixedDuration = true; any.duration = duration; any.canTransitionToSelf = toSelf;
+            any.interruptionSource = TransitionInterruptionSource.None;
+            foreach (var c in conditions) any.AddCondition(c.mode, c.threshold, c.param);
+            return any;
+        }
+
+        // Leaves a one-shot reaction: interrupts (jump, walk-off, vault) at once, movement from `unlock` (normalised), the natural end back to Idle.
+        static void ReactionExits(AnimationClip clip, AnimatorState st, float unlockSeconds, float blend,
+            AnimatorState idle, AnimatorState loco, AnimatorState jumpStart, AnimatorState jumpLeap, AnimatorState fall, AnimatorState fallLeap, AnimatorState vault, AnimatorState strafe)
+        {
+            float len = Mathf.Max(0.1f, clip.length);
+            float unlock = Mathf.Clamp(unlockSeconds / len, 0f, 0.95f);
+            float end = Mathf.Max(unlock, 1f - blend / len);
+            Transition(st, jumpStart, false, 0f, 0.05f, ("Jump", AnimatorConditionMode.If, 0f), ("Leap", AnimatorConditionMode.IfNot, 0f));
+            Transition(st, jumpLeap, false, 0f, 0.05f, ("Jump", AnimatorConditionMode.If, 0f), ("Leap", AnimatorConditionMode.If, 0f));
+            Transition(st, fall, false, 0f, 0.1f, ("Grounded", AnimatorConditionMode.IfNot, 0f), ("Leap", AnimatorConditionMode.IfNot, 0f));
+            Transition(st, fallLeap, false, 0f, 0.1f, ("Grounded", AnimatorConditionMode.IfNot, 0f), ("Leap", AnimatorConditionMode.If, 0f));
+            Transition(st, vault, false, 0f, 0.05f, ("Vault", AnimatorConditionMode.If, 0f));
+            if (strafe != null) Transition(st, strafe, true, unlock, blend, ("Stance", AnimatorConditionMode.If, 0f)); // still in the combat stance: back to the strafe tree
+            Transition(st, loco, true, unlock, blend, ("Speed", AnimatorConditionMode.Greater, 0.1f));
+            Transition(st, idle, true, end, blend, ("Speed", AnimatorConditionMode.Less, 0.1f));
+        }
+
+        // ---- Combat-stance strafe state (JAM-051 part 2) -----------------------------------------
+        // One state with a 2D Freeform Directional tree on (StrafeX = her right, StrafeY = her forward) in m/s: StrafeIdle at the origin, the walk ring at r = 1.5 and the run ring
+        // at r = 4.0 in the same eight directions. All clips loop with their left foot plant at normalised 0.0 and the right at 0.5, so the tree's time sync keeps the feet in step.
+        // Foot IK stays off (PlayerFootIK skips the stance). All 17 clips or no state, so a partial import never leaves the tree half empty.
+        static readonly (string suffix, Vector2 dir)[] StrafeDirections =
+        {
+            ("Fwd", new Vector2(0f, 1f)), ("FwdR", new Vector2(0.7071f, 0.7071f)), ("Right", new Vector2(1f, 0f)), ("BackR", new Vector2(0.7071f, -0.7071f)),
+            ("Back", new Vector2(0f, -1f)), ("BackL", new Vector2(-0.7071f, -0.7071f)), ("Left", new Vector2(-1f, 0f)), ("FwdL", new Vector2(-0.7071f, 0.7071f))
+        };
+
+        static AnimatorState BuildStrafeState(AnimatorStateMachine sm, AnimatorController controller, System.Collections.Generic.Dictionary<string, Motion> kept)
+        {
+            if (KeptClip(kept, "StrafeIdle") == null) return null;
+            foreach (var (suffix, _) in StrafeDirections)
+                if (KeptClip(kept, "StrafeWalk" + suffix) == null || KeptClip(kept, "StrafeRun" + suffix) == null) return null;
+            var tree = new BlendTree
+            {
+                name = "Strafe",
+                blendType = BlendTreeType.FreeformDirectional2D,
+                blendParameter = "StrafeX",
+                blendParameterY = "StrafeY",
+                useAutomaticThresholds = false,
+                hideFlags = HideFlags.HideInHierarchy
+            };
+            AssetDatabase.AddObjectToAsset(tree, controller);
+            tree.AddChild(KeptClip(kept, "StrafeIdle"), Vector2.zero);
+            foreach (var (suffix, dir) in StrafeDirections) tree.AddChild(KeptClip(kept, "StrafeWalk" + suffix), dir * StrafeWalkRadius);
+            foreach (var (suffix, dir) in StrafeDirections) tree.AddChild(KeptClip(kept, "StrafeRun" + suffix), dir * StrafeRunRadius);
+            var st = sm.AddState("Strafe", new Vector3(260, -300));
+            st.motion = tree;
+            st.writeDefaultValues = true;
+            st.tag = "Strafe";
+            st.iKOnFeet = false;
+            return st;
+        }
+
+        static int BuildReactionStates(AnimatorStateMachine sm, System.Collections.Generic.Dictionary<string, Motion> kept,
+            AnimatorState idle, AnimatorState loco, AnimatorState jumpStart, AnimatorState jumpLeap, AnimatorState fall, AnimatorState fallLeap, AnimatorState vault, AnimatorState strafe)
+        {
+            if (!HaveReactionClips(kept)) return 0;
+            var notDead = ("Dead", AnimatorConditionMode.IfNot, 0f);
+            for (int i = 0; i < HitRoles.Length; i++)
+            {
+                var clip = KeptClip(kept, HitRoles[i]);
+                var st = sm.AddState(HitRoles[i], new Vector3(-540, -240 + 70 * i));
+                st.motion = clip; st.writeDefaultValues = true;
+                AnyTo(sm, st, HitEnterBlend, true, ("Hit", AnimatorConditionMode.If, 0f), ("HitDir", AnimatorConditionMode.Equals, i), notDead);
+                ReactionExits(clip, st, HitInterruptTime, HitExitBlend, idle, loco, jumpStart, jumpLeap, fall, fallLeap, vault, strafe);
+            }
+            var heavyClip = KeptClip(kept, "HitHeavy");
+            var heavy = sm.AddState("HitHeavy", new Vector3(-540, 60));
+            heavy.motion = heavyClip; heavy.writeDefaultValues = true;
+            AnyTo(sm, heavy, HeavyEnterBlend, true, ("HitHeavy", AnimatorConditionMode.If, 0f), notDead);
+            ReactionExits(heavyClip, heavy, HeavyMoveUnlockTime, HeavyExitBlend, idle, loco, jumpStart, jumpLeap, fall, fallLeap, vault, strafe);
+
+            var deathF = sm.AddState("DeathForward", new Vector3(-540, 140));
+            var deathB = sm.AddState("DeathBackward", new Vector3(-540, 210));
+            deathF.motion = KeptClip(kept, "DeathForward"); deathB.motion = KeptClip(kept, "DeathBackward");
+            foreach (var d in new[] { deathF, deathB })
+            {
+                d.writeDefaultValues = true;
+                Transition(d, idle, false, 0f, RespawnExitBlend, ("Dead", AnimatorConditionMode.IfNot, 0f)); // the only exit: the respawn
+            }
+            AnyTo(sm, deathF, DeathEnterBlend, false, ("Dead", AnimatorConditionMode.If, 0f), ("DeathBackward", AnimatorConditionMode.IfNot, 0f));
+            AnyTo(sm, deathB, DeathEnterBlend, false, ("Dead", AnimatorConditionMode.If, 0f), ("DeathBackward", AnimatorConditionMode.If, 0f));
+            return HitRoles.Length + 3;
+        }
+
+        // UpperBody layer: HitUpperFront/Back/Left/Right from that layer's Any State (HitUpper trigger + HitDir). They end back in None, or go straight into slash 1 on an Attack
+        // after frame 8. PlayerAnimatorDriver holds the layer weight at 1 while one plays and at 0 during HitHeavy and Death.
+        static void BuildUpperHitStates(AnimatorStateMachine upper, System.Collections.Generic.Dictionary<string, Motion> kept, AnimatorState none, AnimatorState slashGround1, AnimatorState slashAir1)
+        {
+            if (!HaveReactionClips(kept)) return;
+            var attack = ("Attack", AnimatorConditionMode.If, 0f);
+            var step1 = ("ComboStep", AnimatorConditionMode.Equals, 1f);
+            for (int i = 0; i < HitRoles.Length; i++)
+            {
+                var clip = KeptClip(kept, HitRoles[i]);
+                var st = upper.AddState("HitUpper" + HitRoles[i].Substring(3), new Vector3(-250, -160 + 80 * i));
+                st.motion = clip; st.writeDefaultValues = false; // a masked layer must not write defaults over the legs
+                var any = upper.AddAnyStateTransition(st);
+                any.hasExitTime = false; any.hasFixedDuration = true; any.duration = HitEnterBlend; any.canTransitionToSelf = true;
+                any.interruptionSource = TransitionInterruptionSource.None;
+                any.AddCondition(AnimatorConditionMode.If, 0f, "HitUpper");
+                any.AddCondition(AnimatorConditionMode.Equals, i, "HitDir");
+                any.AddCondition(AnimatorConditionMode.IfNot, 0f, "Dead");
+
+                float len = Mathf.Max(0.1f, clip.length);
+                float early = Mathf.Clamp(HitInterruptTime / len, 0f, 0.95f);
+                Transition(st, slashGround1, true, early, KnifeEnterBlend, attack, step1, ("AttackAir", AnimatorConditionMode.IfNot, 0f));
+                Transition(st, slashAir1, true, early, KnifeEnterBlend, attack, step1, ("AttackAir", AnimatorConditionMode.If, 0f));
+                Transition(st, none, true, Mathf.Max(early, 1f - HitExitBlend / len), HitExitBlend);
+            }
+        }
+
+        // ---- Turn in place states (JAM-048) ----------------------------------------------------
+        static readonly string[] TurnRoles = { "TurnL45", "TurnR45", "TurnL90", "TurnR90", "TurnL180", "TurnR180" };
+        static AnimatorState[] BuildTurnStates(AnimatorStateMachine sm, System.Collections.Generic.Dictionary<string, Motion> kept,
+            AnimatorState idle, AnimatorState loco, AnimatorState jumpStart, AnimatorState jumpLeap, AnimatorState fall, AnimatorState fallLeap, AnimatorState vault)
+        {
+            var list = new System.Collections.Generic.List<AnimatorState>();
+            for (int i = 0; i < TurnRoles.Length; i++)
+            {
+                if (!kept.TryGetValue(TurnRoles[i], out var clip) || clip == null) return new AnimatorState[0]; // all six or none: a partial set would stall the driver
+            }
+            for (int i = 0; i < TurnRoles.Length; i++)
+            {
+                var st = sm.AddState(TurnRoles[i], new Vector3(-260, -240 + 80 * i));
+                st.motion = kept[TurnRoles[i]];
+                st.writeDefaultValues = true;
+                st.tag = "Turn";
+                list.Add(st);
+                var notTurning = ("Turning", AnimatorConditionMode.IfNot, 0f);
+                Transition(st, jumpStart, false, 0f, 0.05f, ("Jump", AnimatorConditionMode.If, 0f), ("Leap", AnimatorConditionMode.IfNot, 0f));
+                Transition(st, jumpLeap, false, 0f, 0.05f, ("Jump", AnimatorConditionMode.If, 0f), ("Leap", AnimatorConditionMode.If, 0f));
+                Transition(st, fall, false, 0f, 0.1f, ("Grounded", AnimatorConditionMode.IfNot, 0f), ("Leap", AnimatorConditionMode.IfNot, 0f));
+                Transition(st, fallLeap, false, 0f, 0.1f, ("Grounded", AnimatorConditionMode.IfNot, 0f), ("Leap", AnimatorConditionMode.If, 0f));
+                Transition(st, vault, false, 0f, 0.05f, ("Vault", AnimatorConditionMode.If, 0f));
+                // Movement input interrupts into locomotion at any time (the controller drops Turning when a held key is within the interrupt angle).
+                Transition(st, loco, false, 0f, TurnInterruptBlend, notTurning, ("Speed", AnimatorConditionMode.Greater, 0.1f));
+                Transition(st, idle, false, 0f, TurnExitBlend, notTurning, ("Speed", AnimatorConditionMode.Less, 0.1f));
+                // Natural end: hand back after the last foot plant (exit times 45 -> 0.86, 90 -> 0.89, 180 -> 0.94).
+                Transition(st, idle, true, PlayerController.TurnExitTimes[i + 1], TurnExitBlend, ("Speed", AnimatorConditionMode.Less, 0.1f));
+                Transition(st, loco, true, PlayerController.TurnExitTimes[i + 1], TurnExitBlend, ("Speed", AnimatorConditionMode.Greater, 0.1f));
+            }
+            return list.ToArray();
+        }
 
         // ---- Rope swing states (JAM-021) ------------------------------------------------------
         // Motion slots (swap the clip in the Animator window or with SetRopeClip): states RopeGrab, RopeHang, RopeRelease (backflip), RopeReachAir (airborne reach loop), RopeCatch, and the
@@ -462,6 +687,7 @@ namespace GameJam.Editor
                     Transition(src, ground[n + 1], false, 0f, KnifeChainBlend, attack, Step(n + 2), notAir);
                     Transition(src, air[n + 1], false, 0f, KnifeChainBlend, attack, Step(n + 2), isAir);
                 }
+            BuildUpperHitStates(upper, kept, none, ground[0], air[0]);
             // Restart: a late click starts swing 1 again while the animator is still in a slash state (including the same state: self transition).
             foreach (var src in new[] { ground[0], ground[1], ground[2], air[0], air[1], air[2] })
             {

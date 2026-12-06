@@ -11,11 +11,11 @@ namespace GameJam
     /// The Visual child stays empty: a skinned model parented there follows the root with no code change.
     /// </summary>
     /// <summary>Who drives the CharacterController this frame.</summary>
-    public enum PlayerControlMode { Normal, Hanging, Climbing, Rolling, Vaulting, RopeSwinging, WallRunning }
+    public enum PlayerControlMode { Normal, Hanging, Climbing, Rolling, Vaulting, RopeSwinging, WallRunning, Staggered, Dead }
 
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PlayerController : MonoBehaviour
+    public sealed partial class PlayerController : MonoBehaviour
     {
         [Header("Config (required)")]
         [SerializeField] PlayerMovementConfig config;
@@ -190,6 +190,7 @@ namespace GameJam
             ApplyVisualOffset(true);
             moveAction.action.Enable();
             jumpAction.action.Enable();
+            EnableAim();
             if (sprintAction != null) sprintAction.action.Enable();
             if (walkAction != null && walkAction.action != null) walkAction.action.Enable();
             ResetRuntimeState();
@@ -217,6 +218,8 @@ namespace GameJam
         void OnDisable()
         {
             ApplyVisualOffset(false);
+            EndTurn(true);
+            DisableAim();
             if (moveAction != null && moveAction.action != null) moveAction.action.Disable();
             if (jumpAction != null && jumpAction.action != null) jumpAction.action.Disable();
             if (sprintAction != null && sprintAction.action != null) sprintAction.action.Disable();
@@ -256,6 +259,9 @@ namespace GameJam
 
         void ResetRuntimeState()
         {
+            hitStunTimer = 0f; hitStunHoldsMovement = false;
+            ResetStance();
+            turnPhase = 0; turnClip = 0; pendingTimer = 0f; turnApplied = 0f;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
             groundNormal = Vector3.up;
@@ -301,7 +307,7 @@ namespace GameJam
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
             IsSprinting = false;
-            IsGrounded = mode == PlayerControlMode.Rolling || mode == PlayerControlMode.Vaulting;
+            IsGrounded = mode == PlayerControlMode.Rolling || mode == PlayerControlMode.Vaulting || mode == PlayerControlMode.Staggered || mode == PlayerControlMode.Dead;
             wasGrounded = IsGrounded;
             jumpBufferTimer = 0f;
             coyoteTimer = 0f;
@@ -388,7 +394,8 @@ namespace GameJam
         /// <summary>Called from PlayerAnimatorDriver.OnAnimatorMove with Animator.deltaPosition. One Move per frame, no deltaTime scaling.</summary>
         public void ApplyRootMotion(Vector3 deltaPosition)
         {
-            if (Mode != PlayerControlMode.Climbing && Mode != PlayerControlMode.Rolling && Mode != PlayerControlMode.Vaulting) return;
+            if (Mode != PlayerControlMode.Climbing && Mode != PlayerControlMode.Rolling && Mode != PlayerControlMode.Vaulting
+                && Mode != PlayerControlMode.Staggered && Mode != PlayerControlMode.Dead) return;
             RootMotionReceived = true;
             Vector3 before = transform.position;
             Vector3 delta = Vector3.Scale(deltaPosition, RootMotionScale);
@@ -427,8 +434,10 @@ namespace GameJam
         void Update()
         {
             if (!ready || !controller.enabled) return;
+            TickHitStun();
+            TickStance(Mathf.Min(Time.deltaTime, config.maxDeltaTime));
             if (jumpCooldownTimer > 0f) jumpCooldownTimer -= Mathf.Min(Time.deltaTime, config.maxDeltaTime); // ticks during roll and hang too
-            if (Mode != PlayerControlMode.Normal) return; // hang, climb and roll are driven by their modules
+            if (Mode != PlayerControlMode.Normal) { if (turnPhase != 0) EndTurn(true); return; } // hang, climb and roll are driven by their modules
             float dt = Mathf.Min(Time.deltaTime, config.maxDeltaTime);
             if (dt <= 0f) return;
 
@@ -439,9 +448,12 @@ namespace GameJam
             Vector2 input = moveAction.action.ReadValue<Vector2>();
             Vector3 desiredDir = ComputeDesiredDirection(input, out float strength);
             bool hasInput = strength > 0f;
+            if (MovementHeld) { desiredDir = Vector3.zero; strength = 0f; hasInput = false; } // JAM-051: a standing hit holds the legs
 
-            UpdateHorizontal(dt, desiredDir, strength, hasInput);
-            Rotate(dt, desiredDir, hasInput);
+            // JAM-048: while a turn clip runs the body is held and only the clip's root yaw rotates it (PlayerAnimatorDriver.OnAnimatorMove).
+            bool turnHold = UpdateTurnInPlace(dt, desiredDir, hasInput);
+            UpdateHorizontal(dt, turnHold ? Vector3.zero : desiredDir, turnHold ? 0f : strength, hasInput && !turnHold);
+            if (!turnHold) { if (InCombatStance && !MovementHeld) RotateToCamera(dt); else Rotate(dt, desiredDir, hasInput); } // JAM-051: stance faces the camera
             ApplyVerticalAndMove(dt);
         }
 
@@ -607,6 +619,7 @@ namespace GameJam
 
         void HandleJump(float dt)
         {
+            if (hitStunTimer > 0f) { jumpBufferTimer = 0f; return; } // JAM-051: no jump while a hit reaction plays
             // Only a fresh press (the frame the button goes down) counts. A held button never re-fires, and a press during
             // the post-landing cooldown is dropped, not buffered.
             if (jumpAction.action.WasPressedThisFrame())
@@ -694,13 +707,13 @@ namespace GameJam
             if (IsGrounded)
             {
                 bool sprintHeld = sprintAction != null && sprintAction.action.IsPressed();
-                IsSprinting = sprintHeld && hasInput;
+                IsSprinting = sprintHeld && hasInput && !InCombatStance; // stance ignores sprint (JAM-051)
             }
             // Airborne: IsSprinting stays latched from take-off so air speed cannot be changed mid-jump.
 
-            float topSpeed = (IsSprinting ? config.sprintSpeed : config.walkSpeed) * (IsGrounded ? MoveSpeedMultiplier : 1f);
+            float topSpeed = (InCombatStance ? StanceTopSpeed : (IsSprinting ? config.sprintSpeed : config.walkSpeed)) * (IsGrounded ? MoveSpeedMultiplier : 1f);
             float wanted = topSpeed * strength;
-            if (WalkModifierHeld && !IsSprinting) wanted = Mathf.Min(wanted, config.walkModifierSpeed); // hold-to-walk: cap, never raise
+            if (WalkModifierHeld && !IsSprinting && !InCombatStance) wanted = Mathf.Min(wanted, config.walkModifierSpeed); // hold-to-walk: cap, never raise
             Vector3 target = hasInput ? desiredDir * wanted : Vector3.zero;
 
             if (hasInput || !IsGrounded || horizontalVelocity.sqrMagnitude < 0.0004f) coastDeceleration = 0f;
@@ -714,7 +727,8 @@ namespace GameJam
 
         void Rotate(float dt, Vector3 desiredDir, bool hasInput)
         {
-            if (!hasInput) return;
+            if (!hasInput) { SyncPendingFacing(dt); return; }
+            pendingTimer = 0f;
             float rate = config.turnSpeed * (IsGrounded ? 1f : config.airTurnMultiplier);
             Quaternion goal = Quaternion.LookRotation(desiredDir, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, goal, rate * dt);

@@ -167,7 +167,7 @@ namespace GameJam
             if (failed || controller == null) return;
             float dt = Time.deltaTime;
             bool eligible = controller.IsGrounded && controller.Mode == PlayerControlMode.Normal && !controller.IsHanging && !controller.IsClimbing &&
-                            !controller.IsRolling && !controller.IsVaulting;
+                            !controller.IsRolling && !controller.IsVaulting && !controller.InCombatStance; // JAM-051: strafe clips keep their own planted feet
             groundedTime = controller.IsGrounded ? groundedTime + dt : 0f;
             bool settled = groundedTime >= landSettleTime;
             float target = eligible && settled ? 1f : 0f;

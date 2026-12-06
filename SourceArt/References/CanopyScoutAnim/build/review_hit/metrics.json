@@ -1,0 +1,869 @@
+{
+ "HitFront": {
+  "frames": 15,
+  "len_s": 0.5,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 0.0,
+  "end_vs_idle0_mm": 0.0,
+  "com_start": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_end": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_net_xy_m": 0.0,
+  "com_max_dev_xy_m": 0.0543,
+  "com_z_start_end": [
+   0.986,
+   0.986
+  ],
+  "mesh_min_z_mm": -2.0,
+  "mesh_min_z_f": 12,
+  "knife_min_z_mm": 840.8,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    0.0,
+    5
+   ],
+   "Right": [
+    0.0,
+    8
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Forearm",
+    [
+     20.95,
+     3
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone",
+    [
+     20.95,
+     3
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone_end",
+    [
+     20.95,
+     3
+    ]
+   ],
+   [
+    "CC_Base_L_Hand",
+    [
+     20.64,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_Forearm",
+    [
+     18.55,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_ElbowShareBone",
+    [
+     18.55,
+     2
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 102.1,
+  "max_vertex_accel_f": 4,
+  "max_vertex_step_mm": 143.6,
+  "knife_torso_pen_cm": 0.0
+ },
+ "HitBack": {
+  "frames": 15,
+  "len_s": 0.5,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 0.0,
+  "end_vs_idle0_mm": 0.0,
+  "com_start": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_end": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_net_xy_m": 0.0,
+  "com_max_dev_xy_m": 0.0784,
+  "com_z_start_end": [
+   0.986,
+   0.986
+  ],
+  "mesh_min_z_mm": -2.0,
+  "mesh_min_z_f": 8,
+  "knife_min_z_mm": 774.7,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    0.0,
+    9
+   ],
+   "Right": [
+    0.0,
+    8
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Forearm",
+    [
+     15.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone",
+    [
+     15.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone_end",
+    [
+     15.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_Hand",
+    [
+     15.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_Upperarm",
+    [
+     14.14,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_Forearm",
+    [
+     12.95,
+     6
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 81.7,
+  "max_vertex_accel_f": 4,
+  "max_vertex_step_mm": 131.5,
+  "knife_torso_pen_cm": 0.0
+ },
+ "HitLeft": {
+  "frames": 14,
+  "len_s": 0.4667,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 0.0,
+  "end_vs_idle0_mm": 0.0,
+  "com_start": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_end": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_net_xy_m": 0.0,
+  "com_max_dev_xy_m": 0.0718,
+  "com_z_start_end": [
+   0.986,
+   0.986
+  ],
+  "mesh_min_z_mm": -2.0,
+  "mesh_min_z_f": 8,
+  "knife_min_z_mm": 737.8,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    0.0,
+    4
+   ],
+   "Right": [
+    0.0,
+    5
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_Head",
+    [
+     14.7,
+     3
+    ]
+   ],
+   [
+    "CC_Base_L_Forearm",
+    [
+     14.51,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone",
+    [
+     14.51,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone_end",
+    [
+     14.51,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_Hand",
+    [
+     14.51,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_Clavicle",
+    [
+     10.97,
+     2
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 114.1,
+  "max_vertex_accel_f": 4,
+  "max_vertex_step_mm": 128.3,
+  "knife_torso_pen_cm": 0.0
+ },
+ "HitRight": {
+  "frames": 14,
+  "len_s": 0.4667,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 0.0,
+  "end_vs_idle0_mm": 0.0,
+  "com_start": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_end": [
+   -0.0014,
+   -0.0154,
+   0.986
+  ],
+  "com_net_xy_m": 0.0,
+  "com_max_dev_xy_m": 0.0721,
+  "com_z_start_end": [
+   0.986,
+   0.986
+  ],
+  "mesh_min_z_mm": -2.0,
+  "mesh_min_z_f": 11,
+  "knife_min_z_mm": 840.8,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    0.0,
+    13
+   ],
+   "Right": [
+    0.0,
+    7
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_Head",
+    [
+     14.7,
+     3
+    ]
+   ],
+   [
+    "CC_Base_R_Forearm",
+    [
+     12.96,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_ElbowShareBone",
+    [
+     12.96,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_ElbowShareBone_end",
+    [
+     12.96,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_Hand",
+    [
+     12.96,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_Clavicle",
+    [
+     10.97,
+     2
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 114.2,
+  "max_vertex_accel_f": 4,
+  "max_vertex_step_mm": 127.3,
+  "knife_torso_pen_cm": 0.0
+ },
+ "HitHeavy": {
+  "frames": 38,
+  "len_s": 1.2667,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 6.633,
+  "end_vs_idle0_shifted_mm": 6.633,
+  "com_start": [
+   -0.0014,
+   -0.0163,
+   0.9864
+  ],
+  "com_end": [
+   -0.0014,
+   1.1837,
+   0.9864
+  ],
+  "com_net_xy_m": 1.2,
+  "com_max_dev_xy_m": 1.2,
+  "com_z_start_end": [
+   0.986,
+   0.986
+  ],
+  "mesh_min_z_mm": 1.0,
+  "mesh_min_z_f": 8,
+  "knife_min_z_mm": 793.7,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    0.3,
+    7
+   ],
+   "Right": [
+    0.3,
+    2
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Forearm",
+    [
+     28.0,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone",
+    [
+     28.0,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone_end",
+    [
+     28.0,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_Hand",
+    [
+     28.0,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_Forearm",
+    [
+     25.52,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_ElbowShareBone",
+    [
+     25.52,
+     2
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 104.6,
+  "max_vertex_accel_f": 9,
+  "max_vertex_step_mm": 224.7
+ },
+ "DeathForward": {
+  "frames": 60,
+  "len_s": 2.0,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 6.633,
+  "com_start": [
+   -0.0014,
+   -0.0163,
+   0.9864
+  ],
+  "com_end": [
+   -0.0189,
+   -0.5423,
+   0.1845
+  ],
+  "com_net_xy_m": 0.5263,
+  "com_max_dev_xy_m": 0.5296,
+  "com_z_start_end": [
+   0.986,
+   0.184
+  ],
+  "mesh_min_z_mm": -2.1,
+  "mesh_min_z_f": 29,
+  "knife_min_z_mm": 3.5,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    36.01,
+    24
+   ],
+   "Right": [
+    56.4,
+    24
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Thigh",
+    [
+     28.54,
+     26
+    ]
+   ],
+   [
+    "CC_Base_R_Calf",
+    [
+     26.61,
+     26
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone",
+    [
+     26.61,
+     26
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone_end",
+    [
+     26.61,
+     26
+    ]
+   ],
+   [
+    "CC_Base_L_Forearm",
+    [
+     23.93,
+     34
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone",
+    [
+     23.93,
+     34
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 118.4,
+  "max_vertex_accel_f": 33,
+  "max_vertex_step_mm": 199.3,
+  "hold_frames": [
+   50,
+   60
+  ],
+  "hold_max_vertex_move_mm": 0.0,
+  "final_region_gap_mm": {
+   "head_hat": 0.3,
+   "torso": 51.3,
+   "pelvis": 31.2,
+   "L_thigh": 3.7,
+   "R_thigh": 3.4,
+   "L_calf": 0.0,
+   "R_calf": 0.9,
+   "L_foot": 43.6,
+   "R_foot": 80.3,
+   "L_arm": 4.1,
+   "R_arm": 11.4
+  },
+  "final_verts_within_15mm_of_floor": 237,
+  "ground_f": 31,
+  "below_floor_mm_by_frame": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.1,
+   0.0,
+   -0.0,
+   0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "knife_min_z_mm_by_frame": [
+   842.8,
+   833.2,
+   787.6,
+   759.7,
+   736.9,
+   712.2,
+   686.1,
+   659.6,
+   633.6,
+   607.7,
+   580.7,
+   550.3,
+   516.4,
+   480.4,
+   443.7,
+   408.0,
+   375.0,
+   344.3,
+   313.7,
+   282.0,
+   247.9,
+   209.7,
+   166.4,
+   135.9,
+   133.7,
+   153.1,
+   159.1,
+   153.5,
+   102.8,
+   35.9,
+   12.0,
+   56.0,
+   120.3,
+   131.7,
+   54.3,
+   34.5,
+   45.4,
+   51.4,
+   54.5,
+   57.2,
+   61.4,
+   64.6,
+   63.5,
+   58.7,
+   51.2,
+   41.8,
+   31.6,
+   21.6,
+   13.0,
+   7.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5,
+   5.5
+  ]
+ },
+ "DeathBackward": {
+  "frames": 56,
+  "len_s": 1.8667,
+  "impact_f": 2,
+  "start_vs_idle0_mm": 6.633,
+  "com_start": [
+   -0.0014,
+   -0.0163,
+   0.9864
+  ],
+  "com_end": [
+   -0.002,
+   0.7482,
+   0.2227
+  ],
+  "com_net_xy_m": 0.7645,
+  "com_max_dev_xy_m": 0.7645,
+  "com_z_start_end": [
+   0.986,
+   0.223
+  ],
+  "mesh_min_z_mm": -2.0,
+  "mesh_min_z_f": 30,
+  "knife_min_z_mm": 27.2,
+  "foot_slide_median_mm_per_f_while_down": {
+   "Left": [
+    25.26,
+    21
+   ],
+   "Right": [
+    64.62,
+    21
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Forearm",
+    [
+     25.31,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone",
+    [
+     25.31,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_ElbowShareBone_end",
+    [
+     25.31,
+     2
+    ]
+   ],
+   [
+    "CC_Base_L_Hand",
+    [
+     24.57,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_Forearm",
+    [
+     20.97,
+     2
+    ]
+   ],
+   [
+    "CC_Base_R_ElbowShareBone",
+    [
+     20.97,
+     2
+    ]
+   ]
+  ],
+  "max_vertex_accel_mm": 91.9,
+  "max_vertex_accel_f": 3,
+  "max_vertex_step_mm": 178.8,
+  "hold_frames": [
+   46,
+   56
+  ],
+  "hold_max_vertex_move_mm": 0.0,
+  "final_region_gap_mm": {
+   "head_hat": 0.3,
+   "torso": 44.2,
+   "pelvis": -0.0,
+   "L_thigh": 111.7,
+   "R_thigh": 74.9,
+   "L_calf": 62.4,
+   "R_calf": 55.8,
+   "L_foot": 2.6,
+   "R_foot": 3.0,
+   "L_arm": 16.9,
+   "R_arm": 3.9
+  },
+  "final_verts_within_15mm_of_floor": 335,
+  "ground_f": 19,
+  "below_floor_mm_by_frame": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0,
+   -0.0
+  ],
+  "knife_min_z_mm_by_frame": [
+   842.8,
+   862.7,
+   929.6,
+   976.5,
+   969.1,
+   954.7,
+   931.4,
+   897.8,
+   853.0,
+   798.1,
+   729.5,
+   661.9,
+   541.3,
+   465.4,
+   424.9,
+   385.7,
+   338.3,
+   285.4,
+   234.1,
+   193.9,
+   183.7,
+   185.4,
+   183.4,
+   151.8,
+   136.4,
+   132.6,
+   164.4,
+   195.5,
+   210.5,
+   247.7,
+   249.4,
+   211.2,
+   160.1,
+   124.9,
+   111.7,
+   105.3,
+   103.0,
+   102.1,
+   100.2,
+   96.4,
+   92.5,
+   89.7,
+   88.0,
+   86.2,
+   83.0,
+   51.5,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2,
+   29.2
+  ]
+ }
+}

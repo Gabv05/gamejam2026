@@ -1,0 +1,25 @@
+rows x cols (top-left first):
+front f0 p0.00
+front f6 p0.12
+front f12 p0.25
+front f18 p0.38
+front f24 p0.50
+front f30 p0.62
+front f36 p0.75
+front f42 p0.88
+side f0 p0.00
+side f6 p0.12
+side f12 p0.25
+side f18 p0.38
+side f24 p0.50
+side f30 p0.62
+side f36 p0.75
+side f42 p0.88
+feet f0 p0.00
+feet f6 p0.12
+feet f12 p0.25
+feet f18 p0.38
+feet f24 p0.50
+feet f30 p0.62
+feet f36 p0.75
+feet f42 p0.88
