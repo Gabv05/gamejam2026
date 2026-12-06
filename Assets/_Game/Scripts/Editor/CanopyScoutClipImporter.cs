@@ -17,7 +17,9 @@ namespace GameJam.Editor
 
         /// <summary>TurnInPlace (JAM-047/048): one-shot whose root YAW is kept (lockRootRotation false, Body Orientation) so PlayerAnimatorDriver can read Animator.deltaRotation;
         /// Y (Original) and XZ (Centre of Mass) are baked, net translation is 0.</summary>
-        public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull, TurnInPlace }
+        public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull, TurnInPlace,
+            /// <summary>JAM-050/051 combat-stance strafe: loops (Loop Time + Loop Pose), root rotation baked (Original), Y baked (Original), XZ NOT baked (Centre of Mass): the clip's travel is its authored speed.</summary>
+            LoopRootMotion }
 
         // clip role (also the FBX suffix and the imported clip name), kind. Batch 1 only; later batches append here.
         public static readonly (string name, Kind kind)[] Clips =
@@ -45,7 +47,20 @@ namespace GameJam.Editor
             ("TurnL45", Kind.TurnInPlace), ("TurnR45", Kind.TurnInPlace), ("TurnL90", Kind.TurnInPlace), ("TurnR90", Kind.TurnInPlace), ("TurnL180", Kind.TurnInPlace), ("TurnR180", Kind.TurnInPlace),
             // JAM-049/051 hit reactions (in place; Y baked, impact at f2) and the knockback / deaths (rotation and Y baked, XZ kept as root motion for PlayerHealth's Staggered / Dead modes)
             ("HitFront", Kind.OneShotInPlace), ("HitBack", Kind.OneShotInPlace), ("HitLeft", Kind.OneShotInPlace), ("HitRight", Kind.OneShotInPlace),
-            ("HitHeavy", Kind.OneShotRootMotion), ("DeathForward", Kind.OneShotRootMotion), ("DeathBackward", Kind.OneShotRootMotion)
+            ("HitHeavy", Kind.OneShotRootMotion), ("DeathForward", Kind.OneShotRootMotion), ("DeathBackward", Kind.OneShotRootMotion),
+            // JAM-050/051 combat-stance strafe: idle loops in place; the 16 moving clips loop with XZ root motion (walk 1.5 m/s 0.8 s, run 4.0 m/s 0.667 s; left foot plants at 0.0, right at 0.5)
+            ("StrafeIdle", Kind.Loop),
+            ("StrafeWalkFwd", Kind.LoopRootMotion), ("StrafeWalkFwdL", Kind.LoopRootMotion), ("StrafeWalkLeft", Kind.LoopRootMotion), ("StrafeWalkBackL", Kind.LoopRootMotion),
+            ("StrafeWalkBack", Kind.LoopRootMotion), ("StrafeWalkBackR", Kind.LoopRootMotion), ("StrafeWalkRight", Kind.LoopRootMotion), ("StrafeWalkFwdR", Kind.LoopRootMotion),
+            ("StrafeRunFwd", Kind.LoopRootMotion), ("StrafeRunFwdL", Kind.LoopRootMotion), ("StrafeRunLeft", Kind.LoopRootMotion), ("StrafeRunBackL", Kind.LoopRootMotion),
+            ("StrafeRunBack", Kind.LoopRootMotion), ("StrafeRunBackR", Kind.LoopRootMotion), ("StrafeRunRight", Kind.LoopRootMotion), ("StrafeRunFwdR", Kind.LoopRootMotion)
+        };
+
+        public static readonly string[] StrafeRoles =
+        {
+            "StrafeIdle",
+            "StrafeWalkFwd", "StrafeWalkFwdL", "StrafeWalkLeft", "StrafeWalkBackL", "StrafeWalkBack", "StrafeWalkBackR", "StrafeWalkRight", "StrafeWalkFwdR",
+            "StrafeRunFwd", "StrafeRunFwdL", "StrafeRunLeft", "StrafeRunBackL", "StrafeRunBack", "StrafeRunBackR", "StrafeRunRight", "StrafeRunFwdR"
         };
 
         /// <summary>The seven JAM-049 roles. Their import settings were applied by the modeller; <see cref="ApplyHitDeathMenu"/> re-applies them (a no-op when nothing changed).</summary>
@@ -70,6 +85,9 @@ namespace GameJam.Editor
 
         [MenuItem("GameJam/Player/Import CanopyScout Hit + Death Clips only")]
         public static void ApplyHitDeathMenu() => Debug.Log(Apply(true, null, HitDeathRoles));
+
+        [MenuItem("GameJam/Player/Import CanopyScout Strafe Clips only")]
+        public static void ApplyStrafeMenu() => Debug.Log(Apply(true, null, StrafeRoles));
 
         public static string Apply(bool retargetLimits, Kind? only = null, string[] onlyRoles = null)
         {
@@ -123,7 +141,7 @@ namespace GameJam.Editor
                 if (defaults.Length == 0) { report.AppendLine($"{role}: no clips found after humanoid import"); continue; }
                 var clip = defaults[0];
                 clip.name = role;
-                bool loop = kind == Kind.Loop;
+                bool loop = kind == Kind.Loop || kind == Kind.LoopRootMotion;
                 clip.loopTime = loop;
                 clip.loop = loop;
                 clip.loopPose = loop;        // Loop Pose: closes the seam if the authored first and last frames differ slightly
@@ -131,10 +149,10 @@ namespace GameJam.Editor
                 // Root transform. Loops bake rotation, Y and XZ into the pose (in place, like the Adventurer loops).
                 // The roll bakes rotation and Y only: XZ stays as root motion, which PlayerAnimatorDriver forwards to the controller.
                 clip.lockRootRotation = kind != Kind.TurnInPlace; // turns keep the yaw as root rotation (read through Animator.deltaRotation)
-                clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0;
+                clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0 || kind == Kind.LoopRootMotion;
                 clip.lockRootHeightY = kind != Kind.RootMotionFull;
                 clip.keepOriginalPositionY = true;
-                clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull;
+                clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull && kind != Kind.LoopRootMotion;
                 clip.keepOriginalPositionXZ = System.Array.IndexOf(OriginalOrientation, role) >= 0; // the catch clip's XZ is authored against the root path (Original)
                 clip.heightFromFeet = false;
                 clip.cycleOffset = 0f;

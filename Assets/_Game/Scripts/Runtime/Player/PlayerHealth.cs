@@ -243,7 +243,7 @@ namespace GameJam
             {
                 case PlayerControlMode.Normal:
                     if (heavy && controller.IsGrounded) return HitReaction.Heavy;
-                    if (controller.IsGrounded && controller.Speed < standingSpeedMax) return HitReaction.LightBase;
+                    if (controller.IsGrounded && controller.Speed < standingSpeedMax && !controller.InCombatStance) return HitReaction.LightBase; // in stance the strafe stays: upper body only
                     return HitReaction.LightUpper;
                 case PlayerControlMode.Hanging:
                 case PlayerControlMode.Climbing:

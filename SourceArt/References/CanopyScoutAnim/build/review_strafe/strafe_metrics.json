@@ -1,0 +1,1997 @@
+{
+ "StrafeWalkFwd": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.0575,
+  "sep_n_m": 0.2,
+  "psi_deg": 0.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": 0.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0149,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 60.94,
+  "interior_accel_max_mm": 56.8,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.17,
+   "Right": 0.17
+  },
+  "worst_median_slide": [
+   0.094,
+   [
+    "Left",
+    11
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   12.52,
+   7
+  ],
+  "lowerleg_clearance_min_cm": [
+   7.28,
+   18
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    6,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    20,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     11.38,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     11.38,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     11.38,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     11.38,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     11.38,
+     20
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -0.7,
+   6.7
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkFwdL": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.0925,
+  "sep_n_m": 0.352,
+  "psi_deg": 12.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": 45.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.0078,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 61.1,
+  "interior_accel_max_mm": 49.42,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.16,
+   "Right": 0.14
+  },
+  "worst_median_slide": [
+   0.077,
+   [
+    "Left",
+    11
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   20.08,
+   16
+  ],
+  "lowerleg_clearance_min_cm": [
+   6.78,
+   12
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    6,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    20,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     12.24,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     12.24,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     12.24,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     12.24,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     12.24,
+     20
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   12.5,
+   17.7
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkLeft": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.1075,
+  "sep_n_m": 0.36,
+  "psi_deg": 30.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": 90.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.0161,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 66.17,
+  "interior_accel_max_mm": 87.11,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.12,
+   "Right": 0.08
+  },
+  "worst_median_slide": [
+   0.038,
+   [
+    "Right",
+    22
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   13.11,
+   16
+  ],
+  "lowerleg_clearance_min_cm": [
+   2.66,
+   12
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    5,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    18,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     12.0,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     12.0,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     12.0,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     12.0,
+     20
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     12.0,
+     20
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   33.0,
+   33.3
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkBackL": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.08,
+  "sep_n_m": -0.305,
+  "psi_deg": -10.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": 135.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0119,
+  "seam_pos_mm": 0.0,
+  "seam_accel_mm": 71.55,
+  "interior_accel_max_mm": 107.23,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.08,
+   "Right": 0.1
+  },
+  "worst_median_slide": [
+   0.048,
+   [
+    "Right",
+    14
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   15.55,
+   10
+  ],
+  "lowerleg_clearance_min_cm": [
+   5.73,
+   14
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    8,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    17,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.027,
+     -0.2,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Calf",
+    [
+     13.52,
+     5
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone",
+    [
+     13.52,
+     5
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone_end",
+    [
+     13.52,
+     5
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist01",
+    [
+     13.52,
+     5
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist02",
+    [
+     13.52,
+     5
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -9.9,
+   -4.0
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkBack": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.045,
+  "sep_n_m": -0.2,
+  "psi_deg": 0.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": 180.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.0075,
+  "seam_pos_mm": 0.0,
+  "seam_accel_mm": 55.72,
+  "interior_accel_max_mm": 100.21,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.11,
+   "Right": 0.11
+  },
+  "worst_median_slide": [
+   0.047,
+   [
+    "Left",
+    2
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   13.14,
+   7
+  ],
+  "lowerleg_clearance_min_cm": [
+   7.45,
+   20
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    8,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    19,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     12.97,
+     17
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     12.97,
+     17
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     12.97,
+     17
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     12.97,
+     17
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     12.97,
+     17
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -1.1,
+   7.1
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkBackR": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.085,
+  "sep_n_m": -0.305,
+  "psi_deg": 10.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": -135.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.008,
+  "seam_pos_mm": 0.0,
+  "seam_accel_mm": 33.81,
+  "interior_accel_max_mm": 107.38,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.1,
+   "Right": 0.08
+  },
+  "worst_median_slide": [
+   0.048,
+   [
+    "Left",
+    2
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   15.55,
+   22
+  ],
+  "lowerleg_clearance_min_cm": [
+   6.56,
+   2
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    6,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    18,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     13.62,
+     13
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     13.62,
+     13
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     13.62,
+     13
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     13.62,
+     13
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     13.62,
+     13
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   10.0,
+   15.9
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkRight": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.1075,
+  "sep_n_m": 0.36,
+  "psi_deg": -30.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": -90.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0111,
+  "seam_pos_mm": 0.0,
+  "seam_accel_mm": 41.02,
+  "interior_accel_max_mm": 85.97,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.08,
+   "Right": 0.12
+  },
+  "worst_median_slide": [
+   0.038,
+   [
+    "Left",
+    10
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   13.11,
+   4
+  ],
+  "lowerleg_clearance_min_cm": [
+   2.19,
+   0
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    6,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    18,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     -0.041,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Calf",
+    [
+     11.93,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone",
+    [
+     11.93,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone_end",
+    [
+     11.93,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist01",
+    [
+     11.93,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist02",
+    [
+     11.93,
+     8
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -27.3,
+   -27.0
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeWalkFwdR": {
+  "frames": 24,
+  "len_s": 0.8,
+  "hz": -0.0875,
+  "sep_n_m": 0.352,
+  "psi_deg": -12.0,
+  "com_dist_m": 1.2,
+  "speed_mps": 1.5,
+  "dir_deg": -45.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0112,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 37.48,
+  "interior_accel_max_mm": 63.0,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.14,
+   "Right": 0.16
+  },
+  "worst_median_slide": [
+   0.077,
+   [
+    "Right",
+    23
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   19.96,
+   4
+  ],
+  "lowerleg_clearance_min_cm": [
+   6.55,
+   0
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    5,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    19,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Calf",
+    [
+     12.13,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone",
+    [
+     12.13,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone_end",
+    [
+     12.13,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist01",
+    [
+     12.13,
+     8
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist02",
+    [
+     12.13,
+     8
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -11.7,
+   -6.5
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.58
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.08
+   }
+  ]
+ },
+ "StrafeRunFwd": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.11,
+  "sep_n_m": 0.18,
+  "psi_deg": 0.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": -0.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.007,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 47.38,
+  "interior_accel_max_mm": 71.82,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.39,
+   "Right": 0.39
+  },
+  "worst_median_slide": [
+   0.197,
+   [
+    "Right",
+    15
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   13.85,
+   13
+  ],
+  "lowerleg_clearance_min_cm": [
+   9.64,
+   2
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    2,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    13,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     20.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     20.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     20.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     20.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     20.76,
+     0
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -2.5,
+   8.5
+  ],
+  "shoulder_yaw_deg": [
+   -4.6,
+   -4.6
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunFwdL": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.1225,
+  "sep_n_m": 0.443,
+  "psi_deg": 18.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": 45.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.0087,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 42.83,
+  "interior_accel_max_mm": 92.35,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.38,
+   "Right": 0.34
+  },
+  "worst_median_slide": [
+   0.222,
+   [
+    "Right",
+    15
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   35.49,
+   12
+  ],
+  "lowerleg_clearance_min_cm": [
+   11.81,
+   10
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    2,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    12,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Calf",
+    [
+     19.59,
+     10
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone",
+    [
+     19.59,
+     10
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone_end",
+    [
+     19.59,
+     10
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist01",
+    [
+     19.59,
+     10
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist02",
+    [
+     19.59,
+     10
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   17.6,
+   25.2
+  ],
+  "shoulder_yaw_deg": [
+   -4.6,
+   -4.6
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunLeft": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.15,
+  "sep_n_m": 0.506,
+  "psi_deg": 36.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": 90.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.0137,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 41.17,
+  "interior_accel_max_mm": 121.62,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.29,
+   "Right": 0.22
+  },
+  "worst_median_slide": [
+   0.167,
+   [
+    "Left",
+    5
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   33.41,
+   12
+  ],
+  "lowerleg_clearance_min_cm": [
+   6.69,
+   10
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    2,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    12,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Thigh",
+    [
+     21.43,
+     16
+    ]
+   ],
+   [
+    "CC_Base_R_ThighTwist01",
+    [
+     21.43,
+     16
+    ]
+   ],
+   [
+    "CC_Base_R_ThighTwist02",
+    [
+     21.43,
+     16
+    ]
+   ],
+   [
+    "CC_Base_R_ThighTwist02_end",
+    [
+     21.43,
+     16
+    ]
+   ],
+   [
+    "CC_Base_L_Thigh",
+    [
+     16.94,
+     12
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   39.1,
+   39.5
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunBackL": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.145,
+  "sep_n_m": -0.326,
+  "psi_deg": -15.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": 135.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0112,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 41.21,
+  "interior_accel_max_mm": 103.6,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.28,
+   "Right": 0.32
+  },
+  "worst_median_slide": [
+   0.205,
+   [
+    "Right",
+    15
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   23.56,
+   4
+  ],
+  "lowerleg_clearance_min_cm": [
+   6.87,
+   7
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    3,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    13,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.027,
+     -0.2,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     25.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     25.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     25.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     25.07,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     25.07,
+     6
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -16.2,
+   -7.8
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunBack": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.15,
+  "sep_n_m": -0.18,
+  "psi_deg": 0.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": 180.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.003,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 41.92,
+  "interior_accel_max_mm": 98.06,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.34,
+   "Right": 0.34
+  },
+  "worst_median_slide": [
+   0.225,
+   [
+    "Right",
+    15
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   16.54,
+   3
+  ],
+  "lowerleg_clearance_min_cm": [
+   10.04,
+   14
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    3,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.027,
+     -0.2,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    12,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.027,
+     -0.2,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     25.42,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     25.42,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     25.42,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     25.42,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     25.42,
+     6
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -2.9,
+   8.9
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunBackR": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.1425,
+  "sep_n_m": -0.326,
+  "psi_deg": 15.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": -135.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0088,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 41.56,
+  "interior_accel_max_mm": 97.56,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.32,
+   "Right": 0.28
+  },
+  "worst_median_slide": [
+   0.204,
+   [
+    "Left",
+    5
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   23.19,
+   14
+  ],
+  "lowerleg_clearance_min_cm": [
+   8.68,
+   17
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    3,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    12,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     25.61,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     25.61,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     25.61,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     25.61,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     25.61,
+     6
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   13.8,
+   22.2
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunRight": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.15,
+  "sep_n_m": 0.506,
+  "psi_deg": -36.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": -90.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0132,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 44.31,
+  "interior_accel_max_mm": 120.97,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.22,
+   "Right": 0.29
+  },
+  "worst_median_slide": [
+   0.167,
+   [
+    "Right",
+    15
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   33.41,
+   2
+  ],
+  "lowerleg_clearance_min_cm": [
+   5.54,
+   0
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    3,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    12,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Thigh",
+    [
+     21.44,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_ThighTwist01",
+    [
+     21.44,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_ThighTwist02",
+    [
+     21.44,
+     6
+    ]
+   ],
+   [
+    "CC_Base_L_ThighTwist02_end",
+    [
+     21.44,
+     6
+    ]
+   ],
+   [
+    "CC_Base_R_Thigh",
+    [
+     16.98,
+     2
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -33.5,
+   -33.1
+  ],
+  "shoulder_yaw_deg": [
+   -4.5,
+   -4.5
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeRunFwdR": {
+  "frames": 20,
+  "len_s": 0.6667,
+  "hz": -0.1275,
+  "sep_n_m": 0.443,
+  "psi_deg": -18.0,
+  "com_dist_m": 2.6667,
+  "speed_mps": 4.0,
+  "dir_deg": -45.0,
+  "dir_err_deg": -0.0,
+  "com_lateral_wobble_m": 0.0133,
+  "seam_pos_mm": 0.001,
+  "seam_accel_mm": 50.5,
+  "interior_accel_max_mm": 77.54,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.34,
+   "Right": 0.38
+  },
+  "worst_median_slide": [
+   0.222,
+   [
+    "Left",
+    5
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   35.41,
+   2
+  ],
+  "lowerleg_clearance_min_cm": [
+   11.3,
+   0
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    2,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    13,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_L_Calf",
+    [
+     19.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist01",
+    [
+     19.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02",
+    [
+     19.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_CalfTwist02_end",
+    [
+     19.76,
+     0
+    ]
+   ],
+   [
+    "CC_Base_L_KneeShareBone",
+    [
+     19.76,
+     0
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   -19.2,
+   -11.6
+  ],
+  "shoulder_yaw_deg": [
+   -4.6,
+   -4.6
+  ],
+  "events": [
+   {
+    "foot": "Left",
+    "contact": 0.0,
+    "lift": 0.32
+   },
+   {
+    "foot": "Right",
+    "contact": 0.5,
+    "lift": 0.82
+   }
+  ]
+ },
+ "StrafeIdle": {
+  "frames": 48,
+  "len_s": 1.6,
+  "hz": -0.045,
+  "sep_n_m": 0.2,
+  "psi_deg": 0.0,
+  "com_dist_m": 0.0,
+  "speed_mps": 0.0,
+  "dir_deg": 0.0,
+  "dir_err_deg": 0.0,
+  "com_lateral_wobble_m": 0.0,
+  "seam_pos_mm": 0.0,
+  "seam_accel_mm": 0.01,
+  "interior_accel_max_mm": 0.12,
+  "planted_slide_p95_mm_per_frame": {
+   "Left": 0.0,
+   "Right": 0.0
+  },
+  "worst_median_slide": [
+   0.0,
+   [
+    "Left",
+    7
+   ]
+  ],
+  "foot_clearance_min_cm": [
+   9.5,
+   0
+  ],
+  "lowerleg_clearance_min_cm": [
+   5.09,
+   12
+  ],
+  "foot_min_z_mm": -2.0,
+  "foot_min_z_detail": {
+   "Left": [
+    -2.0,
+    10,
+    true,
+    0.0,
+    "CC_Base_L_Foot",
+    [
+     -0.047,
+     0.041,
+     -0.056
+    ]
+   ],
+   "Right": [
+    -2.0,
+    35,
+    true,
+    0.0,
+    "CC_Base_R_Foot",
+    [
+     0.047,
+     0.041,
+     -0.056
+    ]
+   ]
+  },
+  "worst_bone_step_deg": [
+   [
+    "CC_Base_R_Calf",
+    [
+     0.14,
+     1
+    ]
+   ],
+   [
+    "CC_Base_R_KneeShareBone_end",
+    [
+     0.14,
+     24
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist01",
+    [
+     0.14,
+     0
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist02",
+    [
+     0.14,
+     25
+    ]
+   ],
+   [
+    "CC_Base_R_CalfTwist02_end",
+    [
+     0.14,
+     0
+    ]
+   ]
+  ],
+  "hips_yaw_deg": [
+   3.0,
+   3.0
+  ],
+  "shoulder_yaw_deg": [
+   -4.6,
+   -4.5
+  ],
+  "events": []
+ }
+}

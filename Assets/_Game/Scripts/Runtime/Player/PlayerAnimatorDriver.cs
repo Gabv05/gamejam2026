@@ -94,6 +94,17 @@ namespace GameJam
         [Tooltip("Seconds the UpperBody layer stays at weight 1 after an upper-body hit (hit clip about 0.5 s plus its blend out).")]
         [SerializeField, Min(0.1f)] float upperHitHold = 0.65f;
 
+        [Header("Combat stance strafe (JAM-051 part 2; skipped when the controller lacks the parameters or the Strafe-tagged state)")]
+        [SerializeField] string stanceParameter = "Stance";
+        [SerializeField] string strafeXParameter = "StrafeX";
+        [SerializeField] string strafeYParameter = "StrafeY";
+        [Tooltip("Animator state tag on the strafe state (its normalised time is the plant phase).")]
+        [SerializeField] string strafeStateTag = "Strafe";
+        [Tooltip("Largest local velocity magnitude fed to the strafe tree (m/s at character scale 1; the run ring is at 4).")]
+        [SerializeField, Min(0.1f)] float maxStrafeSpeed = 4f;
+        [Tooltip("Animator.SetFloat damping for StrafeX / StrafeY, seconds (0.1 to 0.15).")]
+        [SerializeField, Min(0f)] float strafeDampTime = 0.12f;
+
         [Header("Clip names whose root motion drives the player")]
         [SerializeField] string climbClipName = "ClimbUp";
         [SerializeField] string rollClipName = "Roll";
@@ -121,6 +132,7 @@ namespace GameJam
         PlayerLedgeClimb edgeCatch;
         int hitHash, hitUpperHash, hitHeavyHash, hitDirHash, deadHash, deathBackHash;
         PlayerHealth health;
+        int stanceHash, strafeXHash, strafeYHash, strafeTagHash;
         float upperHitTimer;
         int attackHash, comboStepHash, attackAirHash, attackingHash, knifeEquippedHash;
         int upperLayer = -1, gripLayer = -1;
@@ -180,6 +192,10 @@ namespace GameJam
             turnClipHash = Animator.StringToHash(turnClipParameter);
             turnStateTagHash = Animator.StringToHash(turnStateTag);
             turnReadyTagHash = Animator.StringToHash(turnReadyTag);
+            stanceHash = Animator.StringToHash(stanceParameter);
+            strafeXHash = Animator.StringToHash(strafeXParameter);
+            strafeYHash = Animator.StringToHash(strafeYParameter);
+            strafeTagHash = Animator.StringToHash(strafeStateTag);
             hitHash = Animator.StringToHash(hitTrigger);
             hitUpperHash = Animator.StringToHash(hitUpperTrigger);
             hitHeavyHash = Animator.StringToHash(hitHeavyTrigger);
@@ -206,6 +222,7 @@ namespace GameJam
 
             CacheParameterAvailability();
             controller.TurnClipsAvailable = Has(turningHash) && Has(turnClipHash);
+            controller.StanceClipsAvailable = Has(stanceHash) && Has(strafeXHash) && Has(strafeYHash);
             upperLayer = animator.GetLayerIndex(upperBodyLayerName);
             gripLayer = animator.GetLayerIndex(gripLayerName);
             if (upperLayer >= 0) animator.SetLayerWeight(upperLayer, 0f);
@@ -301,6 +318,8 @@ namespace GameJam
                     health.Respawned -= OnRespawned;
                 }
                 controller.TurnClipsAvailable = false;
+                controller.StanceClipsAvailable = false;
+                controller.StrafePhase = -1f;
                 controller.TurnAnimReady = controller.TurnAnimPlaying = false;
                 controller.VaultClipLength = 0f;
                 controller.ClimbClipLength = 0f;
@@ -348,6 +367,7 @@ namespace GameJam
                 if (animator.GetLayerIndex(upperBodyLayerName) < 0) missing.Add("layer " + upperBodyLayerName);
                 if (animator.GetLayerIndex(gripLayerName) < 0) missing.Add("layer " + gripLayerName);
             }
+            Check(stanceHash, stanceParameter); Check(strafeXHash, strafeXParameter); Check(strafeYHash, strafeYParameter);
             if (health != null)
             {
                 Check(hitHash, hitTrigger); Check(hitUpperHash, hitUpperTrigger); Check(hitHeavyHash, hitHeavyTrigger);
@@ -464,6 +484,20 @@ namespace GameJam
                 controller.TurnAnimPlaying = curTurn || nextTurn;
                 controller.TurnAnimTime = nextTurn && !curTurn ? next.normalizedTime : cur.normalizedTime;
                 controller.TurnAnimReady = cur.tagHash == turnReadyTagHash && (!trans || next.tagHash == turnReadyTagHash);
+            }
+
+            if (controller.StanceClipsAvailable)
+            {
+                animator.SetBool(stanceHash, controller.InCombatStance);
+                // Local velocity in the strafe tree's unscaled metres (x = her right, y = her forward); the tree thresholds are the clips' authored speeds.
+                Vector3 local = controller.transform.InverseTransformDirection(controller.HorizontalVelocity) / controller.CharacterScale;
+                Vector2 v = new Vector2(local.x, local.z);
+                if (v.sqrMagnitude > maxStrafeSpeed * maxStrafeSpeed) v = v.normalized * maxStrafeSpeed;
+                animator.SetFloat(strafeXHash, v.x, strafeDampTime, Time.deltaTime);
+                animator.SetFloat(strafeYHash, v.y, strafeDampTime, Time.deltaTime);
+                var sCur = animator.GetCurrentAnimatorStateInfo(0);
+                float t = sCur.normalizedTime;
+                controller.StrafePhase = sCur.tagHash == strafeTagHash && !animator.IsInTransition(0) ? t - Mathf.Floor(t) : -1f;
             }
 
             wasRolling = controller.IsRolling;

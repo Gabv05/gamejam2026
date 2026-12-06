@@ -1,5 +1,7 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GameJam.Editor
 {
@@ -25,6 +27,32 @@ namespace GameJam.Editor
                 root.AddComponent<PlayerHealth>();
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
                 return "PlayerHealth added to " + PlayerPrefabPath;
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        [MenuItem("GameJam/Player/Wire Combat Stance Aim Action To Player Prefab")]
+        public static void WireAimMenu() => Debug.Log(WireAimAction());
+
+        /// <summary>JAM-051 part 2: assigns the Player/Aim InputActionReference (right mouse button, gamepad left trigger) to PlayerController.aimAction. Re-runnable.</summary>
+        public static string WireAimAction()
+        {
+            if (EditorApplication.isPlaying) return "ABORT: exit Play mode first.";
+            var aim = AssetDatabase.LoadAllAssetsAtPath("Assets/InputSystem_Actions.inputactions").OfType<InputActionReference>()
+                .FirstOrDefault(r => r.action != null && r.action.actionMap != null && r.action.actionMap.name == "Player" && r.action.name == "Aim");
+            if (aim == null) return "ABORT: no Player/Aim InputActionReference in Assets/InputSystem_Actions.inputactions (reimport the asset).";
+            GameObject root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+            try
+            {
+                var controller = root.GetComponent<PlayerController>();
+                if (controller == null) return "ABORT: no PlayerController on " + PlayerPrefabPath;
+                var so = new SerializedObject(controller);
+                var prop = so.FindProperty("aimAction");
+                if (prop.objectReferenceValue == aim) return "aimAction already wired (unchanged)";
+                prop.objectReferenceValue = aim;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+                return "aimAction wired to Player/Aim on " + PlayerPrefabPath;
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }

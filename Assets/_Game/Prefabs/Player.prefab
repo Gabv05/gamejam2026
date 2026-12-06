@@ -145,6 +145,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2987b9de3aed423887f961698e9b694, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerController
+  combatStanceEnabled: 1
+  aimAction: {fileID: 989478959872718329, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  combatStanceLinger: 3
+  stanceTurnSpeed: 540
+  strafeSpeedWalk: 1.5
+  strafeSpeedRun: 4
   turnInPlaceEnabled: 1
   turnToCameraWhenIdle: 0
   turnMinAngle: 20
@@ -633,6 +639,12 @@ MonoBehaviour:
   deadParameter: Dead
   deathBackwardParameter: DeathBackward
   upperHitHold: 0.65
+  stanceParameter: Stance
+  strafeXParameter: StrafeX
+  strafeYParameter: StrafeY
+  strafeStateTag: Strafe
+  maxStrafeSpeed: 4
+  strafeDampTime: 0.12
   climbClipName: ClimbUp
   rollClipName: Roll
   vaultClipName: Vault

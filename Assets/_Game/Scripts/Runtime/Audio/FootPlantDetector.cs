@@ -52,6 +52,22 @@ namespace GameJam
             left.peak = right.peak = 0f;
         }
 
+        /// <summary>
+        /// A plant from an external timeline (combat-stance strafe: the clips plant the left foot at phase 0.0, the right at 0.5). Ignored when that foot already planted
+        /// within <see cref="TimedPlantGuard"/> seconds, so the geometric detection and the timed one never double up.
+        /// </summary>
+        public void ForcePlant(int index, float now)
+        {
+            if (!HasBones) return;
+            Foot f = index == 0 ? left : right;
+            if (now - f.lastPlant < TimedPlantGuard) return;
+            f.lastPlant = now;
+            f.swinging = false;
+            Planted?.Invoke(f.bone.position, index);
+        }
+
+        const float TimedPlantGuard = 0.25f;
+
         /// <param name="active">Grounded locomotion: plants only fire while true.</param>
         public void Tick(Vector3 rootPos, float characterScale, float dt, float now, bool active)
         {

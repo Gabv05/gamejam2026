@@ -258,6 +258,21 @@ namespace GameJam
                           && (controller.HorizontalVelocity.magnitude >= minStepSpeed || controller.IsTurningInPlace) // JAM-048: turn steps are plants too
                           && Time.time - lastLandTime >= stepAfterLandQuiet;
             plants.Tick(transform.position, controller.CharacterScale, dt, Time.time, active);
+            UpdateStrafePlants(active);
+        }
+
+        // JAM-051 part 2: the strafe clips plant the left foot at phase 0.0 and the right at 0.5. The geometric detector normally fires first; this timed fallback
+        // (FootPlantDetector.ForcePlant skips a foot that planted in the last 0.25 s) guarantees steps and dust when a clip's foot lift is too small for it.
+        float prevStrafePhase = -1f;
+        void UpdateStrafePlants(bool active)
+        {
+            float ph = active && controller.InCombatStance ? controller.StrafePhase : -1f;
+            if (ph >= 0f && prevStrafePhase >= 0f)
+            {
+                if (ph < prevStrafePhase - 0.5f) plants.ForcePlant(0, Time.time);               // wrapped past 1.0 -> 0.0: left foot
+                else if (prevStrafePhase < 0.5f && ph >= 0.5f) plants.ForcePlant(1, Time.time); // crossed 0.5: right foot
+            }
+            prevStrafePhase = ph;
         }
 
         void OnFootPlanted(Vector3 footPos, int foot)
