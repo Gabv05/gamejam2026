@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/GAB_THIS_IS_THE_CONCEPT_MAP_USE_THIS_ONE_YOU_CUNT.unity
+    guid: baad19a79ad9b92458a10b9c9bc5dde3
+  - enabled: 1
     path: Assets/_Game/Scenes/Jungle_Map_Main.unity
     guid: 1be8659b1046546e2ae65c57826eabb5
   - enabled: 1
