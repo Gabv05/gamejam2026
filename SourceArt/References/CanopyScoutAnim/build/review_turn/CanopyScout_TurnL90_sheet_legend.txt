@@ -1,0 +1,25 @@
+rows x cols (top-left first):
+front f0
+front f4
+front f7
+front f12
+front f14
+front f20
+front f22
+front f27
+threeq f0
+threeq f4
+threeq f7
+threeq f12
+threeq f14
+threeq f20
+threeq f22
+threeq f27
+feet f0
+feet f4
+feet f7
+feet f12
+feet f14
+feet f20
+feet f22
+feet f27
