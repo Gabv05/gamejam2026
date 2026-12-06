@@ -16,7 +16,7 @@ namespace GameJam.Editor
     ///    materials remapped, then prefab variants: *_Struct gets a MeshCollider, *_Col is collider only, *_Visual has no collider, *_Glow casts no
     ///    shadow. Marker empties become gameplay: HAZARD_* = WaterHazard (Gap) trigger sized by the empty's scale, CHECK_n = Checkpoint,
     ///    EXIT / EXIT_BACK / ENTER = TempleTeleporter trigger, LIGHT_n = warm point light, SPAWN / CHECK / RETURN face their *_Fwd marker.
-    ///    ROPE_n are rope anchor points: ropes are placed later with the existing rope prefab.
+    ///    ROPE_n get the existing Rope.prefab (swing-only, length from the anchor height over the chasm hazard).
     /// 2) Place In Open Scene: interiors far outside the map (beyond the 800 m far clip) and an entrance trigger in the summit shrine of every
     ///    exterior temple model already in the scene (SM_JungleTemple -> Small, SM_JungleTemple2 x4 -> Medium, SM_JungleTemple3 -> Large).
     ///    The interiors do not fit inside the models; the shrine teleports her in, and the interior exits send her back to the top of the
@@ -133,6 +133,7 @@ namespace GameJam.Editor
             int colliders = 0, hazards = 0, checks = 0, teleports = 0, lights = 0, ropes = 0, tris = 0;
             var all = inst.GetComponentsInChildren<Transform>(true).ToList();
             Transform Find(string name) => all.FirstOrDefault(t => t.name == name);
+            var ropeMarks = new List<Transform>(); var ropeLog = new StringBuilder();
             foreach (Transform t in all)
             {
                 if (t == inst.transform) continue;
@@ -180,13 +181,38 @@ namespace GameJam.Editor
                     l.color = new Color(1f, 0.82f, 0.6f); l.shadows = LightShadows.None;
                     lights++;
                 }
-                else if (k.StartsWith("ROPE_") && !k.EndsWith("_Fwd")) ropes++;
+                else if (k.StartsWith("ROPE_") && !k.EndsWith("_Fwd")) ropeMarks.Add(t);
+            }
+            // Ropes (JAM-071): the existing Rope.prefab hangs from each iron ring. Swing-only like the river rope (climbable off), so W/S
+            // pumps it. Length: at most 12 m (the river rope), and the hanging grip stays well above the chasm's Gap hazard.
+            var ropePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RopeAssetBuilder.RopePrefabPath);
+            foreach (Transform t in ropeMarks)
+            {
+                for (int c = t.childCount - 1; c >= 0; c--) Object.DestroyImmediate(t.GetChild(c).gameObject);
+                if (ropePrefab == null) continue;
+                float hazardTop = float.NegativeInfinity;
+                foreach (Transform h in all.Where(h => Key(h.name).StartsWith("HAZARD_")))
+                {
+                    Vector3 hc = h.position, he = h.lossyScale; he = new Vector3(Mathf.Abs(he.x), Mathf.Abs(he.y), Mathf.Abs(he.z)); // trigger = 2 x scale
+                    if (Mathf.Abs(t.position.x - hc.x) < he.x && Mathf.Abs(t.position.z - hc.z) < he.z) hazardTop = Mathf.Max(hazardTop, hc.y + he.y);
+                }
+                float length = Mathf.Min(12f, t.position.y - hazardTop - 4.5f);
+                var rope = (GameObject)PrefabUtility.InstantiatePrefab(ropePrefab, t);
+                rope.name = "Rope";
+                rope.transform.SetPositionAndRotation(t.position, Quaternion.identity);
+                var so = new SerializedObject(rope.GetComponent<RopeAnchor>());
+                so.FindProperty("length").floatValue = length;
+                so.FindProperty("climbable").boolValue = false;
+                so.FindProperty("swingable").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                ropeLog.Append($" {Key(t.name)} {length:F1} m (end {t.position.y - length:F2}, hazard top {hazardTop:F2});");
+                ropes++;
             }
             if (prefab.Contains("Interior")) GetOrAdd<TempleInterior>(inst);
             string path = $"{PrefabDir}/{prefab}.prefab";
             PrefabUtility.SaveAsPrefabAsset(inst, path);
             Object.DestroyImmediate(inst);
-            return $"{prefab}: tris {tris}, mesh colliders {colliders}, hazards {hazards}, checkpoints {checks}, teleports {teleports}, lights {lights}, rope anchors {ropes}";
+            return $"{prefab}: tris {tris}, mesh colliders {colliders}, hazards {hazards}, checkpoints {checks}, teleports {teleports}, lights {lights}, ropes {ropes}{ropeLog}";
         }
 
         static T GetOrAdd<T>(GameObject go) where T : Component { T c = go.GetComponent<T>(); return c != null ? c : go.AddComponent<T>(); }
@@ -307,6 +333,36 @@ namespace GameJam.Editor
             var hits = Physics.RaycastAll(new Vector3(p.x, p.y + 0.5f, p.z), Vector3.down, 200f, ~0, QueryTriggerInteraction.Ignore)
                 .Where(h => h.collider.transform.IsChildOf(temple.transform)).OrderBy(h => h.distance).ToArray();
             return hits.Length > 0 ? hits[0].point.y : fallback;
+        }
+
+        [MenuItem("GameJam/World/Temple Interiors/3 Texture Exterior Temples In Open Scene")]
+        static void MenuTexture() => Debug.Log(TextureExteriors());
+
+        /// <summary>
+        /// The concept map uses the raw SM_JungleTemple* FBX instances, whose importer imports no materials (JungleTempleAsset assigns them on
+        /// the PF_JungleTemple* prefabs only), so they rendered with the URP default grey Lit. Assign the existing textured materials
+        /// (4096 BaseColor / Normal / MetallicAOSmooth atlases) to every instance in the open scene and save it.
+        /// </summary>
+        public static string TextureExteriors()
+        {
+            var log = new StringBuilder();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            foreach (GameObject temple in scene.GetRootGameObjects().Where(g => SizeFor(g.name) != null))
+            {
+                string matName = temple.name.StartsWith("SM_JungleTemple3") ? "M_JungleTemple3" : temple.name.StartsWith("SM_JungleTemple2") ? "M_JungleTemple2" : "M_JungleTemple";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>($"Assets/_Game/Art/Materials/{matName}.mat");
+                foreach (var r in temple.GetComponentsInChildren<MeshRenderer>())
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) mats[i] = mat;
+                    r.sharedMaterials = mats;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+                }
+                log.AppendLine($"{temple.name}: {matName}");
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return log.ToString();
         }
 
         static GameObject GetRoot(string name)

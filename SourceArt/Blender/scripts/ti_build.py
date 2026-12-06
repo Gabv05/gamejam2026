@@ -325,11 +325,13 @@ def rope_beam(x0, x1, y, z, ring_x=0.0):
     box(ring_x + r - t, ring_x + r + t, y - t * 0.8, y + t * 0.8, z - 0.6 - 2 * r + t, z - 0.6 - t, "Iron", "V", 0.02)
     return (ring_x, y, z - 0.6 - 2 * r)
 
-def glow_card(s, d, span, inset=0.6):
-    """Bright card set back in a doorway, reads as daylight beyond (part G)."""
+def glow_card(s, d, span, inset=0.0):
+    """Bright card filling the doorway flush with the room-side wall face (part G), so nothing beyond the opening can be seen.
+    1 cm inside the opening and 5 cm oversized on every edge: the edges are buried in the jambs, lintel and floor (no crack, no
+    coplanar faces with the wall)."""
     _, a, b, zb, zt = d
-    if s == "S": box(a, b, span[0] - inset - 0.02, span[0] - inset, zb, zt, "DoorGlow", "G", 0.0)
-    elif s == "N": box(a, b, span[1] + inset, span[1] + inset + 0.02, zb, zt, "DoorGlow", "G", 0.0)
+    if s == "S": y1 = span[1] - 0.01 - inset; box(a - 0.05, b + 0.05, y1 - 0.02, y1, zb - 0.05, zt + 0.05, "DoorGlow", "G", 0.0)
+    elif s == "N": y0 = span[0] + 0.01 + inset; box(a - 0.05, b + 0.05, y0, y0 + 0.02, zb - 0.05, zt + 0.05, "DoorGlow", "G", 0.0)
 
 def gate_panel(cx, y, zb, w=4.0, h=5.0):
     """Shrine gate relief on a N wall inner face at y (faces -Y)."""
@@ -357,7 +359,7 @@ def build_small():
     box(-4, 4, -12, -6, -1, 3, "Foundation", "S", 0.04, top="Floor")                  # landing (z 3)
     stairs_down(-4.3, 4.3, -6, 0, 3, 0)
     d = ("S", -2, 2, 3, 7.5); glow_card("S", d, (-13, -12))
-    trig("EXIT_BACK", -2, 2, -13.4, -12.2, 3, 6)
+    trig("EXIT_BACK", -2, 2, -13.4, -11.6, 3, 6)
     mark("SPAWN", (0, -9.5, 3.0), fwd=(0, 1))
     niche("W", -4, 2.85, 0); niche("W", -4, 7.5, 0); niche("E", 4, 8.8, 0, with_pot=False)
     pot(-2.8, 14.5, 0, 0.8); rubble(2.8, 14, 0, 6, 0.8); rubble(-3, 1.5, 0, 4, 0.6)
@@ -398,7 +400,7 @@ def build_medium():
     room(-7, 7, -2, 16, 0, 10, walls="SNWE", doors=[("S", -2, 2, 0, 5), ("N", -2.5, 2.5, 0, 5)],
          sky=[(-2, 2, 5, 10)], dress="WE", pil=4.5)
     d = ("S", -2, 2, 0, 5); glow_card("S", d, (-3, -2))
-    trig("EXIT_BACK", -2, 2, -3.4, -2.2, 0, 3)
+    trig("EXIT_BACK", -2, 2, -3.4, -1.6, 0, 3)
     mark("SPAWN", (0, 0.6, 0), fwd=(0, 1))
     for px in (-4.2, 4.2):
         for py in (4.0, 11.5):
@@ -424,7 +426,7 @@ def build_medium():
     trig("HAZARD_Chasm", -8, 8, 46, 58, -12, -4)
     mark("CHECK_2", (0, 44.0, 0), fwd=(0, 1))
     d = ("N", -2, 2, 0, 5); glow_card("N", d, (70, 71))
-    trig("EXIT", -2, 2, 70.2, 71.4, 0, 3)
+    trig("EXIT", -2, 2, 69.6, 71.4, 0, 3)
     pot(6.5, 68.5, 0, 1.0); pot(-6.6, 68.8, 0, 0.8); rubble(-6, 60, 0, 6, 1.0)
     mark("LIGHT_3", (0, 52, 10)); mark("LIGHT_4", (0, 64, 6))
 
@@ -436,7 +438,7 @@ def build_large():
          sky=[(-9, -4, 8, 14), (4, 9, 8, 14), (-9, -4, 22, 28), (4, 9, 22, 28)], dress="WE", pil=4.0, beams=6.0)
     box(-3, 3, -2, 26, -2.5, 0, "Foundation", "S", 0.05, top="Floor")                 # causeway
     d = ("S", -2, 2, 0, 5); glow_card("S", d, (-3, -2))
-    trig("EXIT_BACK", -2, 2, -3.4, -2.2, 0, 3)
+    trig("EXIT_BACK", -2, 2, -3.4, -1.6, 0, 3)
     mark("SPAWN", (0, 1.0, 0), fwd=(0, 1))
     for y in (6, 14, 20):
         for x in (-2.2, 2.2): vault_block(x, y, 0, 1.4, 1.6, 1.4)
@@ -482,7 +484,7 @@ def build_large():
     trig("HAZARD_Gallery", -12, 12, 74, 98, -10, 3)
     mark("CHECK_2", (0, 72.0, 7.5), fwd=(0, 1)); mark("CHECK_3", (0, 86.0, 7.5), fwd=(0, 1))
     d = ("N", -2, 2, 7.5, 12.5); glow_card("N", d, (106, 107))
-    trig("EXIT", -2, 2, 106.2, 107.4, 7.5, 10.5)
+    trig("EXIT", -2, 2, 105.6, 107.4, 7.5, 10.5)
     pot(10.5, 104.5, 7.5, 1.1); pot(-10.6, 104.2, 7.5, 0.9); rubble(-9, 71.5, 7.5, 5, 0.8)
     mark("LIGHT_4", (0, 86, 18)); mark("LIGHT_5", (0, 102, 12))
 

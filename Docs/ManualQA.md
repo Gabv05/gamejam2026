@@ -188,3 +188,18 @@ None of this has been play-tested by an agent. Open Assets/_Game/Scenes/Jungle_M
 6. Fog: haze with depth and light shafts, no flicker or banding while walking, plain sky (clouds are clipped at the 800 m far clip).
 7. Chunks: the console shows [ChunkStreamer] loaded lines. No rocks missing along the trail or at cell edges, no hitch above about 16 ms. Rocks and cliffs pop between LODs a bit at most (if it's too much, set lodBias to 1.6).
 8. Shadows: 3 cascades, Medium soft. Check for seams.
+
+## Temple interiors (JAM-071) - Lewis
+| # | Step | Expected |
+|---|---|---|
+| 1 | Climb SM_JungleTemple (small) stairs onto the summit shrine | Instant move into the Small interior on the landing, facing the hall; no camera sweep; no console errors |
+| 2 | Walk back into the glowing entry doorway | Back on the small temple's stairs, facing down them |
+| 3 | Small: dart hall vault, parkour gap blocks, fall in the pit | Jumps are makeable; a fall respawns at the checkpoint before the gap |
+| 4 | Small: reach the shrine gate behind the altar | Teleport out to the small temple's stairs |
+| 5 | Any of the 4 JungleTemple2 copies -> Medium; exit | Exit returns to the same copy entered |
+| 6 | Medium wall-run over the spike pit | Run wall catches; spikes hurt (20) and respawn at the corridor checkpoint |
+| 7 | Large: causeway, dais stairs, ledge shimmy (jump to the left-wall ledge from the terrace) | Ledge grabs and shimmies to the far terrace |
+| 8 | Medium rope hall (run from the corridor, jump at the rope), Large gallery (two ropes, platform between) | Air-grab catches the rope; a full swing lands on the far side; a miss falls and respawns at the hall checkpoint |
+| 10 | Look at each glowing doorway from the side and close up | Glow fills the opening; no sky, void or outside visible; touching it teleports |
+| 9 | Look around every room | No z-fighting, holes, pink materials or dark unlit rooms; textures read as stone |
+
