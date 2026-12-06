@@ -44,7 +44,7 @@ Status: code applied, compiled, not play-tested (Lewis tests). Owner: gameplay s
 
 ### One-line examples
 - When she hangs on a climbable rope and the swing is calm (grip slower than `climbEngageSpeed`, 1.5 m/s), W slides the grip up the rope and S slides it down at `climbSpeed`; at the top, holding W plays RopeTopOut and she ends standing on the ledge at the anchor; holding S at the bottom steps her off (ground within `stepOffHeight`) or lets go. After a restart no rope is held and every rope hangs at rest.
-- When she swings, the swing plane turns toward where the camera looks (flattened) at `aimTurnRate` degrees per second; W pumps in time toward the aim, S brakes, Jump releases and flies toward the aim. After a restart the momentum store is zero.
+- When she swings, the swing plane turns toward where the camera looks (flattened) at `aimTurnRate` degrees per second; W pumps while swinging toward the aim and S while swinging away (JAM-063: both-way pump, no brake), Jump releases and flies toward the aim. After a restart the momentum store is zero.
 - When she enters a WaterHazard (or gap-fall volume) a splash plays, she says the annoyed line, and after 0.8 s she is back at the last Checkpoint she entered.
 
 ### Controls (rope)
@@ -60,7 +60,7 @@ Status: code applied, compiled, not play-tested (Lewis tests). Owner: gameplay s
 A key held through the catch, or through braking down to a calm rope, does not start a climb until it has been released once (no surprise climbing).
 
 ### Design choices
-1. **Climb vs swing: climbing damps the swing, and only runs while the swing is calm.** W/S climb only below `climbEngageSpeed` (1.5 m/s) and keep climbing until the grip exceeds `climbKeepSpeed` (3 m/s). While W/S climb, the angular velocity decays at `climbSwingDamping` (3 per second) so the rope settles. Above the engage speed W pumps and S brakes as before. There is no speed gate beyond that.
+1. **Climb vs swing: climbing damps the swing, and only runs while the swing is calm.** W/S climb only below `climbEngageSpeed` (1.5 m/s) and keep climbing until the grip exceeds `climbKeepSpeed` (3 m/s). While W/S climb, the angular velocity decays at `climbSwingDamping` (3 per second) so the rope settles. Above the engage speed W/S pump the swing (JAM-063). There is no speed gate beyond that.
 2. **Pendulum length = grip distance from the anchor.** `RopeMomentum.SetLength` conserves angular momentum about the anchor (r squared times w): climbing up spins the pendulum faster, down slows it, then the usual angle and speed caps apply. Swinging from any grip height works; a grab never snaps to the usual range (the clamp only applies to the climb itself).
 3. **The grip slides along the rope's line.** The pendulum is a straight line anchor to grip; the bone-chain visual bends slightly while swinging and is straight when calm, which is when you climb. A climbable rope is drawn full length (it continues below the hands); a non-climbable rope still ends at the hands. The hand IK targets are computed from the same grip point (`Momentum.BobOffset`), so they follow the grip. `PlayerRopeHandIK.climbWeight` (1 = hands pinned to the grip, the right setting for the one-pose placeholders; lower it to about 0.3 to 0.5 when the hand-over-hand clips arrive).
 4. **Top out.** Per rope `RopeTopOutMode`: Auto (default), Target (use `topOutTarget`: position = standing spot, forward = facing) or None. Auto probes from the anchor: ground within `topOutMaxBelowAnchor` (2.4 m) below to `topOutAboveAnchor` (0.4 m) above the anchor, flat (normal.y at least 0.7), above her feet, with `topOutHeadroom` x `topOutRadius` standing room, nearest first (0.5 to 3 m, capped by `topOutReach`), preferring the cliff side (`RopeAnchor.topOutDirection` if set, else the direction of the nearest wall beside the rope at hand height). No spot: she stops at `RopeAnchor.topStopDistance` (1.1 m) below the anchor and the probe reason is in `PlayerRopeSwing.LastTopOutReason`. The top out is script-driven in RopeSwinging mode (up to the ledge height, then over the lip), then `EndExternalControl(grounded)` and a final snap to the probed spot; hands are off the rope (IK weight 0). Duration is `RopeSwingConfig.topOutDuration` (1.6 s) until the modeller's RopeClimbTopOut clip length is read by the driver.
@@ -80,7 +80,7 @@ Per rope (RopeAnchor): `climbable` (default on), `swingable` (default on; off = 
 1. Catch a rope low on a cliff: hang, W climbs smoothly to the top, S climbs down; the hands stay on the rope.
 2. At the top of a cliff rope whose anchor is at the ledge: W climbs over onto the ledge and she stands there, facing away from the rope; with no ledge she stops below the anchor.
 3. S at the bottom: ground close steps off, otherwise she lets go.
-4. Swing a chain rope: turn the camera while swinging and the swing turns with it; W pumps toward the aim, S brakes; Jump flies toward the aim; the arc matches where she lands; she can still catch the next rope.
+4. Swing a chain rope: turn the camera while swinging and the swing turns with it; W pumps toward the aim, S pumps the back swing; Jump flies toward the aim (aim arc removed in JAM-063); she can still catch the next rope.
 5. Fall into the water volume: splash, annoyed line, back at the last checkpoint after about 0.8 s, no rope held, no stuck animator state.
 6. Console clean.
 

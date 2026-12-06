@@ -183,7 +183,7 @@ None of this has been play-tested by an agent. Open Assets/_Game/Scenes/Jungle_M
 1. Spawn: the Scout is on the trail, the camera is behind her, she is 1.3x bigger. She should not drift with no input pressed.
 2. Moves at 1.3x: jump, ledge grab and pull-up, shimmy, vault, wall run, edge catch, roll. Hands should reach ledges and the body should not clip walls. Rope moves are in CharacterTest.
 3. Knife: the real Jungle Knife sits in her right fist in idle, run, climb and combos 1-3, blade forward, no body clipping.
-4. Audio: footsteps (dirt or stone), jump and land grunts, ledge crumble, knife swings with grunts, rope creak, release "whoo", wall run. Jungle ambience plays. Voice dips the other sounds. After a fall over 10 m, the annoyed line plays when you move again.
+4. Audio: footsteps (dirt or stone), jump and land grunts, ledge crumble, knife swings with grunts, rope creak, rope release whoosh (no "whoo" voice since JAM-063), wall run. Jungle ambience plays. Voice dips the other sounds. After a fall over 10 m, the annoyed line plays when you move again.
 5. Dust: puffs on paths and dirt, green flecks on grass, grit on rock, a ring on landing, crumble when grabbing a ledge. Should look subtle, with no hard edge where dust meets the ground.
 6. Fog: haze with depth and light shafts, no flicker or banding while walking, plain sky (clouds are clipped at the 800 m far clip).
 7. Chunks: the console shows [ChunkStreamer] loaded lines. No rocks missing along the trail or at cell edges, no hitch above about 16 ms. Rocks and cliffs pop between LODs a bit at most (if it's too much, set lodBias to 1.6).
