@@ -30,12 +30,15 @@ namespace GameJam
         [Header("Pool")]
         [SerializeField, Range(4, 16)] int sfxVoices = 8;
 
-        [Header("Footsteps (stride phase by distance)")]
-        [SerializeField, Min(0.3f)] float strideWalk = 0.95f;
-        [SerializeField, Min(0.3f)] float strideSprint = 1.7f;
+        [Header("Footsteps (driven by the animation's foot plants, JAM-046)")]
+        [Tooltip("Ground speed (m/s) below which plants are ignored, so idle, turning on the spot and creeping stay silent.")]
         [SerializeField, Min(0f)] float minStepSpeed = 0.6f;
-        [SerializeField, Range(0f, 1f)] float stepVolumeWalk = 0.6f;
-        [SerializeField, Range(0f, 1f)] float stepVolumeSprint = 1f;
+        [Tooltip("Master level of every footstep, so steps sit under voice and effects. The cue's own random volume (0.8 to 1) is applied on top.")]
+        [SerializeField, Range(0f, 1f)] float stepLevel = 0.42f;
+        [Tooltip("Level at a walk relative to a sprint (1 = same).")]
+        [SerializeField, Range(0.3f, 1f)] float stepWalkRelative = 0.8f;
+        [Tooltip("Seconds after a landing during which plants are ignored (the landing cue covers the impact).")]
+        [SerializeField, Min(0f)] float stepAfterLandQuiet = 0.14f;
 
         [Header("Long fall (annoyed line)")]
         [SerializeField, Min(1f)] float longFallMeters = 10f;
@@ -75,6 +78,9 @@ namespace GameJam
         public bool IsVoicePlaying => voice != null && voice.isPlaying;
 
         PlayerController controller;
+        readonly FootPlantDetector plants = new FootPlantDetector();
+        float lastLandTime = -10f, lastStepPitch = 1f, nextBindTry;
+        int bindTries;
         PlayerLedgeClimb ledge;
         PlayerRopeSwing rope;
         PlayerWallRun wallRun;
@@ -94,7 +100,6 @@ namespace GameJam
         readonly RaycastHit[] hits = new RaycastHit[6];
 
         bool subscribed;
-        float stepAccum;
         float peakY;
         bool pendingFall;
         float pendingFallTime;
@@ -160,6 +165,8 @@ namespace GameJam
             if (wallRun != null) { wallRun.WallRunStarted += OnWallRunStarted; wallRun.WallRunEnded += OnWallRunEnded; wallRun.WallJumped += OnWallJumped; }
             if (melee != null) melee.SwingStarted += OnSwingStarted;
             subscribed = true;
+            plants.Planted += OnFootPlanted;
+            bindTries = 0; nextBindTry = 0f;
             ResetState();
         }
 
@@ -186,6 +193,8 @@ namespace GameJam
                 if (melee != null) melee.SwingStarted -= OnSwingStarted;
                 subscribed = false;
             }
+            plants.Planted -= OnFootPlanted;
+            plants.Reset();
             StopAllNow();
             if (mixer != null && initialised) GameAudio.SetDuck(mixer, 0f, 0f);
             duckLevel = 0f;
@@ -199,7 +208,7 @@ namespace GameJam
 
         void ResetState()
         {
-            stepAccum = strideWalk * 0.6f;
+            plants.Reset();
             peakY = transform.position.y;
             prevY = peakY; prevDy = 0f;
             pendingFall = false;
@@ -213,7 +222,6 @@ namespace GameJam
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             TrackFall();
-            UpdateFootsteps(dt);
             UpdateShimmy();
             UpdateRope();
             UpdateKnifeProbe();
@@ -229,22 +237,43 @@ namespace GameJam
             else if (y > peakY) peakY = y;
         }
 
-        void UpdateFootsteps(float dt)
+        void LateUpdate()
         {
-            bool walking = controller.Mode == PlayerControlMode.Normal && controller.IsGrounded && controller.HorizontalVelocity.magnitude >= minStepSpeed;
-            float stride = Mathf.Lerp(strideWalk, strideSprint, controller.NormalizedSpeed);
-            if (!walking) { stepAccum = Mathf.Max(stepAccum, stride * 0.6f); return; } // first plant soon after starting to move
-            stepAccum += controller.HorizontalVelocity.magnitude * dt;
-            if (stepAccum < stride) return;
-            stepAccum -= stride;
-            if (stepAccum > stride) stepAccum = 0f;
+            float dt = Time.deltaTime;
+            if (dt <= 0f || controller == null) return;
+            if (!plants.HasBones)
+            {
+                // The Animator may be created or rebound after OnEnable; retry a few times at 0.5 s intervals.
+                if (bindTries < 8 && Time.time >= nextBindTry)
+                {
+                    bindTries++;
+                    nextBindTry = Time.time + 0.5f;
+                    plants.Bind(GetComponentInChildren<Animator>());
+                }
+                if (!plants.HasBones) { if (bindTries >= 8) Warn("feet", $"{nameof(PlayerAudio)}: no humanoid foot bones found under '{name}'; footsteps are silent."); return; }
+            }
+            // Grounded locomotion only: not idle, in the air, climbing/hanging, rolling, vaulting, wall running, or just after a landing.
+            bool active = controller.Mode == PlayerControlMode.Normal && controller.IsGrounded
+                          && !controller.IsRolling && !controller.IsVaulting && !controller.IsWallRunning
+                          && controller.HorizontalVelocity.magnitude >= minStepSpeed
+                          && Time.time - lastLandTime >= stepAfterLandQuiet;
+            plants.Tick(transform.position, controller.CharacterScale, dt, Time.time, active);
+        }
 
-            SurfaceType s = SampleSurface(out Vector3 pos);
+        void OnFootPlanted(Vector3 footPos, int foot)
+        {
+            SurfaceType s = SampleSurface(footPos, out Vector3 groundPos);
             float speed01 = controller.NormalizedSpeed;
             SoundCue cue = IsSoft(s) ? Cue(c => c.stepDirt) : Cue(c => c.stepStone);
-            Play(cue, Mathf.Lerp(stepVolumeWalk, stepVolumeSprint, speed01));
+            if (cue != null)
+            {
+                float pitch = cue.RandomPitchAvoiding(lastStepPitch, 0.04f);
+                lastStepPitch = pitch;
+                float level = stepLevel * Mathf.Lerp(stepWalkRelative, 1f, speed01);
+                Play(cue, level, 1f, 0f, pitch);
+            }
             FootstepEvents++;
-            Footstep?.Invoke(pos, s, speed01);
+            Footstep?.Invoke(groundPos, s, speed01);
         }
 
         static bool IsSoft(SurfaceType s) => s == SurfaceType.Dirt || s == SurfaceType.Path || s == SurfaceType.Grass;
@@ -336,9 +365,10 @@ namespace GameJam
             if (impact >= rollAt) { Play(Cue(c => c.roll)); Play(Cue(c => c.hardLandVO)); }
             else if (impact >= heavy) { Play(Cue(c => c.landHeavy)); Play(Cue(c => c.hardLandVO)); }
             else Play(Cue(c => c.landLight), Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(impact / Mathf.Max(0.01f, heavy))));
-            SurfaceType s = SampleSurface(out Vector3 pos);
+            SurfaceType s = SampleSurface(transform.position, out Vector3 pos);
             Landed?.Invoke(pos, s, Mathf.Clamp01(impact / Mathf.Max(0.01f, rollAt)));
-            stepAccum = 0f;
+            lastLandTime = Time.time;
+            plants.Reset();
             ConsiderLongFall();
         }
 
@@ -399,7 +429,7 @@ namespace GameJam
 
         void OnSwingStarted(MeleeSwing swing)
         {
-            if (swing.Step >= 3) { Play(Cue(c => c.swingHeavy)); Play(Cue(c => c.atk3VO)); }
+            if (swing.Step >= 3) Play(Cue(c => c.swingHeavy)); // step 3 is whoosh only: VO_ATK3_01 rejected by Lewis 2026-12-06
             else
             {
                 Play(Cue(c => c.swingLight), 1f, swing.Step == 2 ? 1.08f : 1f);
@@ -453,7 +483,7 @@ namespace GameJam
         }
 
         /// <summary>Plays one cue through the pool or the voice channel. Returns false when skipped (cooldown, chance, no clip, lower-priority voice).</summary>
-        bool Play(SoundCue cue, float volumeScale = 1f, float pitchScale = 1f, float delay = 0f)
+        bool Play(SoundCue cue, float volumeScale = 1f, float pitchScale = 1f, float delay = 0f, float pitchOverride = 0f)
         {
             if (cue == null || pool == null) return false;
             float now = Time.time;
@@ -467,7 +497,7 @@ namespace GameJam
             AudioSource src;
             if (cue.isVoice) { src = voice; src.Stop(); voicePriority = cue.voicePriority; }
             else src = Acquire();
-            Configure(src, cue, clip, cue.RandomVolume() * volumeScale, cue.RandomPitch() * pitchScale);
+            Configure(src, cue, clip, cue.RandomVolume() * volumeScale, pitchOverride > 0f ? pitchOverride : cue.RandomPitch() * pitchScale);
             if (delay > 0.001f) src.PlayDelayed(delay); else src.Play();
             if (!cue.isVoice) poolStart[Array.IndexOf(pool, src)] = now + delay;
 
@@ -551,10 +581,11 @@ namespace GameJam
             peakY = transform.position.y;
         }
 
-        SurfaceType SampleSurface(out Vector3 pos)
+        SurfaceType SampleSurface(Vector3 at, out Vector3 pos)
         {
-            pos = transform.position;
-            int n = Physics.RaycastNonAlloc(pos + Vector3.up * 0.3f, Vector3.down, hits, 1.5f, ~0, QueryTriggerInteraction.Ignore);
+            pos = at;
+            pos.y = Mathf.Min(pos.y, transform.position.y + 0.3f);
+            int n = Physics.RaycastNonAlloc(pos + Vector3.up * 0.3f, Vector3.down, hits, 1.8f, ~0, QueryTriggerInteraction.Ignore);
             int best = -1; float bestD = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
@@ -562,7 +593,9 @@ namespace GameJam
                 if (c == null || c.transform.IsChildOf(transform)) continue;
                 if (hits[i].distance < bestD) { bestD = hits[i].distance; best = i; }
             }
-            return best >= 0 ? SurfaceResolver.Resolve(hits[best]) : SurfaceType.Default;
+            if (best < 0) { pos.y = transform.position.y; return SurfaceType.Default; }
+            pos = hits[best].point;
+            return SurfaceResolver.Resolve(hits[best]);
         }
 
         void Warn(string key, string message)

@@ -391,11 +391,10 @@ MonoBehaviour:
   cues: {fileID: 11400000, guid: 5d0103760264848a2b1bc12bd1f93935, type: 2}
   mixer: {fileID: 24100000, guid: d309e705c0a1843febf1429a69100cfc, type: 2}
   sfxVoices: 8
-  strideWalk: 1.235
-  strideSprint: 2.21
   minStepSpeed: 0.78
-  stepVolumeWalk: 0.6
-  stepVolumeSprint: 1
+  stepLevel: 0.42
+  stepWalkRelative: 0.8
+  stepAfterLandQuiet: 0.14
   longFallMeters: 10
   fallLineDelay: 0.9
   fallLineExpiry: 25

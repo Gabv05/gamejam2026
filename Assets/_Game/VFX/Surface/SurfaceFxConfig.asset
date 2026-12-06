@@ -22,9 +22,9 @@ MonoBehaviour:
   sprintSpeed01: 0.9
   minStepInterval: 0.08
   minStepSpeed01: 0.05
-  ringCount: {x: 7, y: 16}
+  ringCount: {x: 8, y: 18}
   ringSpeed: {x: 0.7, y: 2.4}
-  ringSize: {x: 0.26, y: 0.5}
+  ringSize: {x: 0.34, y: 0.62}
   ringMinImpact01: 0.12
   rollImpactReference: 14
   rollTrailInterval: 0.07
@@ -39,10 +39,10 @@ MonoBehaviour:
   wallRunScuffDust: 1.4
   profiles:
   - surface: 0
-    dustColor: {r: 0.4, g: 0.29, b: 0.19, a: 0.3}
-    dustWalk: 1.2
-    dustSprint: 3.2
-    dustSize: {x: 0.22, y: 0.38}
+    dustColor: {r: 0.6, g: 0.47, b: 0.34, a: 0.68}
+    dustWalk: 1.6
+    dustSprint: 3.4
+    dustSize: {x: 0.4186, y: 0.6877}
     fleckColor: {r: 0.35, g: 0.25, b: 0.16, a: 1}
     fleckWalk: 0.3
     fleckSprint: 1.5
@@ -51,10 +51,10 @@ MonoBehaviour:
     pebbleSprint: 0.3
     grit: 0.6
   - surface: 1
-    dustColor: {r: 0.58, g: 0.47, b: 0.34, a: 0.32}
-    dustWalk: 1.6
+    dustColor: {r: 0.82, g: 0.72, b: 0.56, a: 0.72}
+    dustWalk: 2
     dustSprint: 4
-    dustSize: {x: 0.24, y: 0.42}
+    dustSize: {x: 0.4485, y: 0.74749994}
     fleckColor: {r: 0.5, g: 0.4, b: 0.3, a: 1}
     fleckWalk: 0.4
     fleckSprint: 2
@@ -63,10 +63,10 @@ MonoBehaviour:
     pebbleSprint: 0.5
     grit: 0.6
   - surface: 2
-    dustColor: {r: 0.34, g: 0.38, b: 0.22, a: 0.08}
-    dustWalk: 0.3
-    dustSprint: 0.9
-    dustSize: {x: 0.18, y: 0.3}
+    dustColor: {r: 0.66, g: 0.66, b: 0.46, a: 0.5}
+    dustWalk: 1
+    dustSprint: 2.4
+    dustSize: {x: 0.38869995, y: 0.62789994}
     fleckColor: {r: 0.28, g: 0.5, b: 0.16, a: 1}
     fleckWalk: 1.5
     fleckSprint: 4
@@ -75,10 +75,10 @@ MonoBehaviour:
     pebbleSprint: 0
     grit: 0.4
   - surface: 3
-    dustColor: {r: 0.62, g: 0.62, b: 0.6, a: 0.18}
-    dustWalk: 0.7
-    dustSprint: 1.8
-    dustSize: {x: 0.16, y: 0.3}
+    dustColor: {r: 0.8, g: 0.79, b: 0.75, a: 0.62}
+    dustWalk: 1.4
+    dustSprint: 2.6
+    dustSize: {x: 0.35879996, y: 0.598}
     fleckColor: {r: 0.5, g: 0.5, b: 0.48, a: 1}
     fleckWalk: 1
     fleckSprint: 2.5
@@ -87,10 +87,10 @@ MonoBehaviour:
     pebbleSprint: 2
     grit: 1
   - surface: 4
-    dustColor: {r: 0.5, g: 0.38, b: 0.25, a: 0.12}
-    dustWalk: 0.5
-    dustSprint: 1.2
-    dustSize: {x: 0.16, y: 0.28}
+    dustColor: {r: 0.68, g: 0.55, b: 0.4, a: 0.5}
+    dustWalk: 1
+    dustSprint: 2
+    dustSize: {x: 0.32889998, y: 0.53819996}
     fleckColor: {r: 0.42, g: 0.3, b: 0.18, a: 1}
     fleckWalk: 1
     fleckSprint: 2
@@ -99,10 +99,10 @@ MonoBehaviour:
     pebbleSprint: 0
     grit: 0.5
   - surface: 5
-    dustColor: {r: 0.65, g: 0.62, b: 0.55, a: 0.16}
-    dustWalk: 0.8
-    dustSprint: 2
-    dustSize: {x: 0.18, y: 0.32}
+    dustColor: {r: 0.8, g: 0.76, b: 0.68, a: 0.56}
+    dustWalk: 1.4
+    dustSprint: 2.6
+    dustSize: {x: 0.35879996, y: 0.598}
     fleckColor: {r: 0.5, g: 0.48, b: 0.42, a: 1}
     fleckWalk: 0.3
     fleckSprint: 1

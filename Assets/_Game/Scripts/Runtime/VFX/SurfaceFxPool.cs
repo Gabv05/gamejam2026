@@ -13,6 +13,8 @@ namespace GameJam
         [SerializeField] ParticleSystem dust;
         [SerializeField] ParticleSystem fleck;
         [SerializeField] ParticleSystem pebble;
+        [Tooltip("Multiplier on the size callers pass for flecks. The callers' 2 to 4 cm values were under three pixels at the gameplay camera (JAM-046).")]
+        [SerializeField, Min(0.5f)] float fleckSizeBoost = 2.4f;
 
         public int AliveCount => (dust != null ? dust.particleCount : 0) + (fleck != null ? fleck.particleCount : 0) + (pebble != null ? pebble.particleCount : 0);
 
@@ -58,7 +60,7 @@ namespace GameJam
         public void Fleck(Vector3 pos, Vector3 vel, float size, Color32 color, float life)
         {
             if (fleck == null) return;
-            var ep = new ParticleSystem.EmitParams { position = pos, velocity = vel, startSize = size, startColor = color, startLifetime = life };
+            var ep = new ParticleSystem.EmitParams { position = pos, velocity = vel, startSize = size * fleckSizeBoost, startColor = color, startLifetime = life };
             fleck.Emit(ep, 1);
         }
 

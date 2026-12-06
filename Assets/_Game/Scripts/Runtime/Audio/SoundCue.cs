@@ -46,6 +46,17 @@ namespace GameJam
 
         public float RandomVolume() => UnityEngine.Random.Range(Mathf.Min(volume.x, volume.y), Mathf.Max(volume.x, volume.y));
         public float RandomVolumeMid() => 0.5f * (volume.x + volume.y);
+        /// <summary>Random pitch that differs from <paramref name="last"/> by at least <paramref name="minDelta"/> when the range allows it.</summary>
+        public float RandomPitchAvoiding(float last, float minDelta)
+        {
+            float lo = Mathf.Min(pitch.x, pitch.y), hi = Mathf.Max(pitch.x, pitch.y);
+            for (int i = 0; i < 6; i++)
+            {
+                float p = UnityEngine.Random.Range(lo, hi);
+                if (Mathf.Abs(p - last) >= minDelta) return p;
+            }
+            return last - lo > hi - last ? lo : hi; // range too narrow to avoid: take the far end
+        }
         public float RandomPitch() => UnityEngine.Random.Range(Mathf.Min(pitch.x, pitch.y), Mathf.Max(pitch.x, pitch.y));
     }
 }
