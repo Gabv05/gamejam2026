@@ -21,6 +21,7 @@ namespace GameJam
         [SerializeField] PlayerHealth health;
         [SerializeField] PlayerCameraRig cameraRig;
         [SerializeField] PlayerRopeSwing rope;
+        [SerializeField] PlayerLedgeClimb ledge;
 
         [Header("Health bar")]
         [SerializeField] CanvasGroup healthGroup;
@@ -108,6 +109,7 @@ namespace GameJam
             if (health == null) { health = player.GetComponent<PlayerHealth>(); if (health != null) Bind(); }
             if (cameraRig == null) cameraRig = FindFirstObjectByType<PlayerCameraRig>();
             if (rope == null) rope = player.GetComponentInChildren<PlayerRopeSwing>();
+            if (ledge == null) ledge = player.GetComponentInChildren<PlayerLedgeClimb>();
         }
 
         void Bind()
@@ -173,6 +175,7 @@ namespace GameJam
                 if (rope.IsSwinging && !rope.IsClimbing && !rope.IsToppingOut) wanted = "{Jump} Let go";
                 else if (rope.AssistRope != null) wanted = "{Jump} Grab";
             }
+            if (wanted.Length == 0 && ledge != null && !IsPaused && ledge.IsHangingOnLedge && ledge.CanClimbNow) wanted = "{Jump} Climb"; // JAM-075: only where there is room on top
             bool gp = InputHints.UsingGamepad;
             if (wanted.Length > 0 && (wanted != hintSource || gp != hintWantsGamepad))
             {

@@ -17,6 +17,8 @@ namespace GameJam
         public Vector3 landingRoot;
         public Collider wallCollider;
         public Collider topCollider;
+        /// <summary>JAM-075: true when the player can pull up here (standing room and headroom on top and the surface allows ClimbUp). False: hang and shimmy only.</summary>
+        public bool canClimb;
     }
 
     /// <summary>
@@ -97,6 +99,8 @@ namespace GameJam
         [SerializeField, Min(0.02f)] float hangClearanceStep = 0.1f;
         [Tooltip("The standing-room capsule is lifted this much (m) at the bottom so bumps the character controller steps over do not refuse the landing.")]
         [SerializeField, Min(0f)] float landingBumpAllowance = 0.2f;
+        [Tooltip("JAM-075: a lip with no standing room or headroom above it (an overhang) can still be grabbed, hung from and shimmied along; it just cannot be climbed. Off: such lips are rejected as before.")]
+        [SerializeField] bool overhangHangEnabled = true;
         [Tooltip("Free height required above the landing spot.")]
         [SerializeField, Min(0.5f)] float headroom = 1.9f;
         [SerializeField, Min(0.05f)] float standingRoomRadius = 0.36f;
@@ -154,7 +158,7 @@ namespace GameJam
         [Tooltip("Sideways stick strength that starts a shimmy.")]
         [SerializeField, Range(0.05f, 1f)] float shimmyInputThreshold = 0.3f;
         [Tooltip("The ledge must continue this far beyond the hang position in the travel direction (hand spread), or the shimmy stops.")]
-        [SerializeField, Min(0f)] float shimmyEndMargin = 0.3f;
+        [SerializeField, Min(0f)] float shimmyEndMargin = 0.5f;
         [Tooltip("The ledge top may differ this much in height from the grabbed ledge before the shimmy stops (a step in the ledge; 0.2 tolerates a bumpy rock lip).")]
         [SerializeField, Min(0f)] float shimmyHeightTolerance = 0.2f;
         [Tooltip("Largest wall-normal change in degrees allowed while shimmying; a corner (inside or outside) stops the shimmy.")]
@@ -438,7 +442,15 @@ namespace GameJam
             // 2. Ledge top: a lip search over the hand span, tolerant of bumps; a wall that leans back shifts the search inward.
             float startY = referenceY + maxLedgeHeight + 0.1f;
             float lipShift = LeanShift(fan, referenceY + hangHeight - fan.point.y);
-            if (!FindLip(fan.point, n, lipShift, startY, referenceY - 0.5f, out Lip lip, out reason)) return false;
+            Lip lip;
+            if (!FindLip(fan.point, n, lipShift, startY, referenceY - 0.5f, out lip, out reason))
+            {
+                // JAM-075: a ceiling or overhang above the lip hides it from the downward rays. Look for a reachable lip UNDER it (hang only, unless there is room on top).
+                float bandLow = Mathf.Max(feet.y + hangHeight - maxWrist, referenceY + minH);
+                float bandHigh = Mathf.Min(feet.y + hangHeight - minWrist, referenceY + maxLedgeHeight);
+                if (!overhangHangEnabled || bandHigh <= bandLow || !FindLip(fan.point, n, lipShift, startY, referenceY - 0.5f, out lip, out _, true, bandLow, bandHigh)) return false;
+                reason = "ok";
+            }
             float topY = lip.y;
             float h = topY - referenceY;
             if (h < minH) { reason = $"too low (h={h:F2})"; return false; }
@@ -461,7 +473,9 @@ namespace GameJam
             float r = standingRoomRadius;
             Vector3 capBottom = landing + Vector3.up * (r + 0.05f + landingBumpAllowance);
             Vector3 capTop = landing + Vector3.up * (headroom - r);
-            if (OverlapsGeometry(capBottom, capTop, r)) { reason = "no standing room or headroom on top"; return false; }
+            // JAM-075: no standing room or headroom (or a surface that refuses ClimbUp) no longer rejects the ledge: it can be hung from, just not climbed.
+            bool canClimb = !OverlapsGeometry(capBottom, capTop, r) && TraversalSurface.Allows(lip.collider, TraversalMoves.ClimbUp);
+            if (!canClimb && !overhangHangEnabled) { reason = "no standing room or headroom on top"; return false; }
 
             // 6. Hang spot: the body hangs hangOffsetFromWall from the wall; rock bumps may push it out a little.
             Vector3 hang = default;
@@ -478,8 +492,8 @@ namespace GameJam
             }
             if (!hangFree) { reason = "hang spot blocked"; return false; }
 
-            info = new LedgeInfo { top = edge, wallNormal = n, heightAboveFeet = h, hangRoot = hang, landingRoot = landing, wallCollider = faceCollider, topCollider = lip.collider };
-            reason = "ok";
+            info = new LedgeInfo { top = edge, wallNormal = n, heightAboveFeet = h, hangRoot = hang, landingRoot = landing, wallCollider = faceCollider, topCollider = lip.collider, canClimb = canClimb };
+            reason = canClimb ? "ok" : "ok (hang only)";
             return true;
         }
 
@@ -514,7 +528,7 @@ namespace GameJam
         /// Finds the top surface above a wall point: rays down over two rows (0.15 and 0.4 m inside, plus <paramref name="lean"/>) x five spots across the hand span.
         /// A sample counts when it is walkable (normal.y >= lipMinNormalY) and within lipHeightSpread of the median; enough of them must, so a spike, a dip or a bump is an outlier, not a refusal.
         /// </summary>
-        bool FindLip(Vector3 wallPoint, Vector3 n, float lean, float startY, float lowY, out Lip lip, out string reason)
+        bool FindLip(Vector3 wallPoint, Vector3 n, float lean, float startY, float lowY, out Lip lip, out string reason, bool hidden = false, float bandLow = 0f, float bandHigh = 0f)
         {
             lip = default;
             Vector3 t = Vector3.Cross(Vector3.up, n);
@@ -532,6 +546,22 @@ namespace GameJam
                     total++;
                     Vector3 xz = wallPoint - n * inward + t * lat;
                     Vector3 start = new Vector3(xz.x, startY, xz.z);
+                    if (hidden)
+                    {
+                        // JAM-075: skip the ceiling test; take the highest walkable surface whose height is inside the reachable band (rays from inside a collider ignore it).
+                        int n2 = Physics.RaycastNonAlloc(start, Vector3.down, hitBuffer, startY - lowY, probeLayers, QueryTriggerInteraction.Ignore);
+                        float bestD2 = float.MaxValue; RaycastHit pick = default; bool got = false;
+                        for (int k = 0; k < n2; k++)
+                        {
+                            RaycastHit hk = hitBuffer[k];
+                            if (hk.collider == null || IsOwn(hk.collider) || hk.normal.y < lipMinNormalY) continue;
+                            if (hk.point.y < bandLow || hk.point.y > bandHigh || !TraversalSurface.Allows(hk.collider, TraversalMoves.Ledge)) continue;
+                            if (hk.distance < bestD2) { bestD2 = hk.distance; pick = hk; got = true; }
+                        }
+                        if (!got) continue;
+                        ys[valid] = pick.point.y; pts[valid] = pick.point; cols[valid] = pick.collider; valid++;
+                        continue;
+                    }
                     if (Physics.CheckSphere(start, 0.02f, probeLayers, QueryTriggerInteraction.Ignore))
                     { if (c == 2) centreCeiling = true; continue; }
                     if (!RaycastFirst(start, Vector3.down, startY - lowY, out RaycastHit top)) continue;
@@ -723,6 +753,13 @@ namespace GameJam
             }
         }
 
+        float lastRefuseTime = -10f;
+        /// <summary>JAM-075: the player pressed climb on a hang-only ledge (a hand-slip cue can listen).</summary>
+        public event System.Action ClimbRefused;
+        /// <summary>True while hanging (or shimmying) at a spot where pulling up is possible.</summary>
+        public bool CanClimbNow => (phase == Phase.Hanging || phase == Phase.Grabbing) && ledge.canClimb;
+        public bool IsHangingOnLedge => phase == Phase.Hanging;
+
         float lateralInput; // right of the player's facing, -1..1, refreshed by ReadHangInput
 
         void ReadHangInput(out bool toward, out bool away)
@@ -755,7 +792,11 @@ namespace GameJam
             bool jumpPressed = jump != null && jump.WasPressedThisFrame();
             bool crouchPressed = crouchAction != null && crouchAction.action != null && crouchAction.action.WasPressedThisFrame();
 
-            if (jumpPressed || towardEdge) { StopShimmy(); BeginClimb(); }
+            if ((jumpPressed || towardEdge) && !ledge.canClimb)
+            {
+                if (Time.time - lastRefuseTime > 0.6f) { lastRefuseTime = Time.time; ClimbRefused?.Invoke(); } // JAM-075: no room on top, keep hanging
+            }
+            else if (jumpPressed || towardEdge) { StopShimmy(); BeginClimb(); }
             else if (awayEdge || crouchPressed) { StopShimmy(); LetGo(); }
             else TickShimmy(dt, toward, away);
         }

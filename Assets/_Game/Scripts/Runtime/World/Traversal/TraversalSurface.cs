@@ -5,7 +5,7 @@ namespace GameJam.World
 {
     /// <summary>Traversal moves a surface can refuse.</summary>
     [Flags]
-    public enum TraversalMoves { None = 0, Ledge = 1, WallRun = 2, Vault = 4, All = Ledge | WallRun | Vault }
+    public enum TraversalMoves { None = 0, Ledge = 1, WallRun = 2, Vault = 4, ClimbUp = 8, All = Ledge | WallRun | Vault | ClimbUp }
 
     /// <summary>
     /// Designer opt-out for the player's traversal moves (JAM-053). Every collider counts as climbable, wall-runnable and vaultable by default,
@@ -16,7 +16,7 @@ namespace GameJam.World
     [AddComponentMenu("GameJam/World/Traversal Surface")]
     public sealed class TraversalSurface : MonoBehaviour
     {
-        [Tooltip("Moves this object and its children refuse. Ledge: no grab/hang/climb on its lip. WallRun: no run along its face. Vault: no vault over it.")]
+        [Tooltip("Moves this object and its children refuse. Ledge: no grab/hang/climb on its lip. WallRun: no run along its face. Vault: no vault over it. ClimbUp: the lip can be grabbed and hung from but not climbed (JAM-075).")]
         [SerializeField] TraversalMoves refuse = TraversalMoves.None;
 
         public TraversalMoves Refuse => refuse;

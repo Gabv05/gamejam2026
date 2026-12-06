@@ -227,7 +227,7 @@ MonoBehaviour:
   shimmyEnabled: 1
   shimmySpeed: 0.832
   shimmyInputThreshold: 0.3
-  shimmyEndMargin: 0.39
+  shimmyEndMargin: 0.5
   shimmyHeightTolerance: 0.2
   shimmyMaxNormalAngle: 25
   cornersEnabled: 1

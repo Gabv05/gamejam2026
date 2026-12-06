@@ -352,7 +352,7 @@ namespace GameJam.Editor.World
                     for (float j = 0f; j <= 1.95f; j += 0.1f)
                     {
                         var feet = new Vector3(stand.x, refY + j, stand.z);
-                        if (ledge.TryFindLedge(feet, tdir, refY, out var info, out var reason)) { okJ.Add(j); if (best.ok == false) best = new LedgeInfoLite { ok = true, info = info }; }
+                        if (ledge.TryFindLedge(feet, tdir, refY, out var info, out var reason) && info.canClimb) { okJ.Add(j); if (best.ok == false) best = new LedgeInfoLite { ok = true, info = info }; }
                         else { lastReason = reason; if (j > 0.25f && j < 1.3f) reasons.Add(reason.Split('(')[0].Trim()); }
                     }
                     bool window = okJ.Any(j => j >= 0.35f && j <= 1.05f);
