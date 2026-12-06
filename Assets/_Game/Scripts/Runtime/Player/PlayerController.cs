@@ -305,6 +305,7 @@ namespace GameJam
             if (!ready || mode == PlayerControlMode.Normal || Mode != PlayerControlMode.Normal) return false;
             Mode = mode;
             airMomentumKept = false;
+            assistHoldTimer = 0f;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
             IsSprinting = false;
@@ -341,6 +342,30 @@ namespace GameJam
             jumpBufferTimer = 0f;
             TakeoffSpeed = horizontal.magnitude;
             AirBoosted?.Invoke();
+        }
+
+        /// <summary>
+        /// Rope air-grab assist (JAM-065): sets the horizontal air velocity while airborne in Normal mode and holds it against air braking and wall cancel
+        /// (call each frame). No jump trigger is raised. Pair with <see cref="EndAirSteer"/>.
+        /// </summary>
+        public void SteerAir(Vector3 horizontal)
+        {
+            if (!ready || Mode != PlayerControlMode.Normal || IsGrounded) return;
+            airMomentumKept = true;
+            airMomentumSpeed = horizontal.magnitude;
+            horizontalVelocity = horizontal;
+            assistVelocity = horizontal;
+            assistHoldTimer = 0.1f;
+        }
+
+        /// <summary>Marks the jump cut as already applied: releasing Jump no longer shortens this jump (rope assist).</summary>
+        public void HoldJumpArc() => jumpCutApplied = true;
+
+        /// <summary>Ends <see cref="SteerAir"/>: normal air control resumes with the current velocity.</summary>
+        public void EndAirSteer()
+        {
+            if (assistHoldTimer > 0f) assistHoldTimer = 0f;
+            airMomentumKept = false;
         }
 
         /// <summary>Hang to climb handover: change the active external mode without passing through Normal.</summary>

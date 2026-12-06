@@ -351,6 +351,7 @@ namespace GameJam
             bool moving = controller.Mode == PlayerControlMode.Climbing || controller.Mode == PlayerControlMode.Hanging || controller.HorizontalVelocity.magnitude > 1.5f;
             if (!moving) return;
             pendingFall = false;
+            if (!AnnoyedVoiceZone.IsAllowedAt(transform.position)) return; // annoyed lines only inside an AnnoyedVoiceZone
             Play(Cue(c => c.fallVO)); // the cue's 30 s cooldown drops it when one just played
         }
 
@@ -485,7 +486,11 @@ namespace GameJam
         }
 
         /// <summary>The short annoyed line (fallVO, "Ugh...") for a splash or a missed jump. The cue's own cooldown drops it when one just played.</summary>
-        public void PlayAnnoyed() => Play(Cue(c => c.fallVO));
+        public void PlayAnnoyed(bool force = false)
+        {
+            if (!force && !AnnoyedVoiceZone.IsAllowedAt(transform.position)) return; // default off: only inside an AnnoyedVoiceZone or when the hazard forces it
+            Play(Cue(c => c.fallVO));
+        }
 
         /// <summary>A fight bark ("Back off!" / "Is that all you've got?").</summary>
         public void PlayBark() => Play(Cue(c => c.barkVO));

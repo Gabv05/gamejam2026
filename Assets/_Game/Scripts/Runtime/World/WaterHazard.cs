@@ -19,8 +19,8 @@ namespace GameJam
         [SerializeField, Min(0f)] float respawnDelay = 0.8f;
         [Tooltip("Optional damage on entering (0 = none). It is applied before the respawn and never kills: health is clamped to at least 1.")]
         [SerializeField, Min(0f)] float damage = 0f;
-        [Tooltip("Play the short annoyed line when she falls in.")]
-        [SerializeField] bool annoyedLine = true;
+        [Tooltip("Force the annoyed line on for this hazard. Off (default): it plays only while she is inside an AnnoyedVoiceZone.")]
+        [SerializeField] bool forceAnnoyedLine = false;
 
         [Header("Splash (Water only)")]
         [Tooltip("Optional splash prefab (the VFX artist's). Spawned at the water surface under the player and destroyed after splashLifetime. Empty: tinted dust and flecks from the SurfaceFx pool.")]
@@ -62,11 +62,10 @@ namespace GameJam
             timer = respawnDelay;
             Falls++;
             if (kind == Kind.Water) Splash(health, playerCollider);
-            if (annoyedLine)
             {
                 PlayerAudio audio = health.GetComponentInChildren<PlayerAudio>();
                 if (audio == null) audio = health.GetComponentInParent<PlayerAudio>();
-                if (audio != null) audio.PlayAnnoyed();
+                if (audio != null) audio.PlayAnnoyed(forceAnnoyedLine); // gated by AnnoyedVoiceZone unless forced
             }
             if (damage > 0f && health.Current > 1f)
                 health.TakeDamage(Mathf.Min(damage, health.Current - 1f), transform.position, false);

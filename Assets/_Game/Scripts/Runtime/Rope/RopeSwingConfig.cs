@@ -109,6 +109,34 @@ namespace GameJam
         [Tooltip("Layers that block the line from the hands to the rope.")]
         public LayerMask obstructionLayers = ~0;
 
+        [Header("Air grab assist (JAM-065)")]
+        [Tooltip("Catch a rope on contact while airborne with no button held. The Jump-hold grab still works.")]
+        public bool autoGrabInAir = true;
+        [Tooltip("Master switch for the homing assist: after a jump toward a swingable rope, her air velocity is bent toward the rope so the catch lands.")]
+        public bool airAssist = true;
+        [Tooltip("Max horizontal distance (m) to a rope when the jump leaves at assistMinSpeed or faster.")]
+        [Min(1f)] public float assistRange = 13f;
+        [Tooltip("Max horizontal distance (m) for a standing or walking jump (take-off slower than assistMinSpeed).")]
+        [Min(1f)] public float assistStandingRange = 6f;
+        [Tooltip("Rope must lie within this angle (degrees) of her velocity (or facing when slow).")]
+        [Range(5f, 90f)] public float assistConeAngle = 35f;
+        [Tooltip("Horizontal take-off speed (m/s) that counts as a running jump. Slower jumps use assistStandingRange.")]
+        [Min(0f)] public float assistMinSpeed = 4f;
+        [Tooltip("Extra horizontal speed (m/s) the assist may add on top of the take-off speed.")]
+        [Min(0f)] public float assistMaxBoost = 4f;
+        [Tooltip("Ceiling (m/s) for the assist's horizontal speed when the take-off plus assistMaxBoost is lower. Lets standing, walking and 6 m/s jumps reach a far rope.")]
+        [Min(1f)] public float assistTopSpeed = 11f;
+        [Tooltip("While the assist is homing on a rope the jump arc ignores the early Jump release (a tap jumps as high as a hold), so a tap cannot cut the jump short of the rope.")]
+        public bool assistHoldsJumpArc = true;
+        [Tooltip("The hands may arrive at most this far (m) below their take-off height.")]
+        [Min(0f)] public float assistMaxDrop = 4.5f;
+        [Tooltip("How quickly her velocity bends toward the plan (m/s squared). Higher is snappier, lower is smoother.")]
+        [Min(1f)] public float assistAccel = 30f;
+        [Tooltip("Steering input more than this many degrees away from the rope cancels the assist (a deliberate jump past).")]
+        [Range(20f, 180f)] public float assistBreakAngle = 70f;
+        [Tooltip("Safety stop for the assist (seconds).")]
+        [Min(0.5f)] public float assistMaxTime = 2.5f;
+
         [Header("Release")]
         [Tooltip("Launch speed = tangent speed x this.")]
         [Min(0f)] public float releaseBoost = 1.1f;

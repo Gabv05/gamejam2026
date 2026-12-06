@@ -185,7 +185,8 @@ namespace GameJam.Editor.World
             void Quad(List<int> tris, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 nrm, Vector2 ua, Vector2 ub2, Vector2 uc, Vector2 ud)
             {
                 int i0 = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); for (int i = 0; i < 4; i++) n.Add(nrm); uv.Add(ua); uv.Add(ub2); uv.Add(uc); uv.Add(ud);
-                tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2); tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
+                if (nrm == Vector3.up) { tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 1); tris.Add(i0); tris.Add(i0 + 3); tris.Add(i0 + 2); } // JAM-066: top quads were wound inward (culled from above)
+                else { tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2); tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3); }
             }
             // winding: outward normal is (b-a)x(c-a) for tris (0,1,2)
             Vector2 U(float p, float q) => new Vector2(p * tile, q * tile);

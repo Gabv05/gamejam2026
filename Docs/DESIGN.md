@@ -384,3 +384,8 @@ Spec: Docs/Mechanics/Audio.md. Files: `Scripts/Runtime/Audio/` (`PlayerAudio`, `
 | Input actions | `Assets/InputSystem_Actions.inputactions` |
 | Local only (not pushed) | `AgentScripts/`, `AgentScripts/backups/`, `Screenshots/` |
 | Skills | `.claude/skills/`, `skills-lock.json`, `Setup/` |
+
+## Addendum 2026-12-06 (after first write)
+- **Rope air-grab assist (JAM-065).** The catch used to need Jump held; a tap jump missed the river rope by 3.7 m. Now any jump take-off toward a swingable rope within 13 m (35 degree cone, line of sight, never on walk-offs) bends her flight toward the rope (+4 m/s max), holds the full jump arc, and grabs on contact with no button. Tunables: RopeSwingConfig "Air grab assist". Code: Rope/RopeAirAssist.cs, PlayerRopeSwing.cs, PlayerController.SteerAir.
+- **Annoyed fall voice only in zones (JAM-067, Lewis: "only in certain parts, I'll tell you when").** Long-fall and water annoyed lines play only inside an AnnoyedVoiceZone (World/AnnoyedVoiceZone.cs); none placed yet. WaterHazard.forceAnnoyedLine overrides per hazard (default off).
+- **Course walls (JAM-066).** All generated Slab meshes had inverted top faces; fixed in place and in ClimbRouteBuilder. ClimbSlab uses BK JungleCliff.mat. Plan: replace the wall-run fin and rope beam with a piece from the modeller's interior set later (Lewis).

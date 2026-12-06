@@ -104,6 +104,14 @@ namespace GameJam
         Vector3 topOutStart, topOutRoot;
         Quaternion topOutStartRot, topOutFace;
         RopeAimIndicator indicator;
+
+        // JAM-065 air grab assist
+        RopeAnchor assistRope;
+        float assistTime, assistFloorY, assistStartSpeed, assistMaxSpeed;
+        /// <summary>The rope the air assist is homing on (null when idle).</summary>
+        public RopeAnchor AssistRope => assistRope;
+        /// <summary>Height the plan expects the hands to arrive at, for tests and tuning.</summary>
+        public float AssistArriveY { get; private set; }
         readonly RaycastHit[] rayHits = new RaycastHit[8];
         readonly Collider[] overlapHits = new Collider[8];
 
@@ -120,6 +128,8 @@ namespace GameJam
                 return;
             }
             controller.Teleported += OnTeleported;
+            controller.Jumped += OnJumped;
+            controller.AirBoosted += OnAirBoosted;
             subscribed = true;
             AimIndicatorEnabled = config.showAimIndicator;
             ClearState();
@@ -133,7 +143,12 @@ namespace GameJam
 
         void Cleanup()
         {
-            if (subscribed && controller != null) controller.Teleported -= OnTeleported;
+            if (subscribed && controller != null)
+            {
+                controller.Teleported -= OnTeleported;
+                controller.Jumped -= OnJumped;
+                controller.AirBoosted -= OnAirBoosted;
+            }
             subscribed = false;
             if (IsSwinging && controller != null && controller.Mode == PlayerControlMode.RopeSwinging)
             {
@@ -145,6 +160,7 @@ namespace GameJam
         }
 
         void OnTeleported(Vector3 delta) => ClearState();
+        void OnAirBoosted() => assistRope = null; // a ledge hop or release impulse owns the air now
 
         /// <summary>Drops every swing state: the rope visual, the momentum store, timers and outputs. Safe to call at any time.</summary>
         public void ClearState()
@@ -154,6 +170,7 @@ namespace GameJam
             IsSwinging = false;
             CurrentRope = null;
             lastReleased = null;
+            assistRope = null;
             momentum.Reset();
             SwingLean = 0f;
             SwingSpeed = 0f;
@@ -215,14 +232,103 @@ namespace GameJam
                 else TickSwing(dt, jump);
                 return;
             }
+            if (assistRope != null) TickAssist(dt);
             if (controller.Mode == PlayerControlMode.Normal && !controller.IsGrounded) TryCatch(jump);
+        }
+
+        // ---- Air grab assist (JAM-065) --------------------------------------------------------
+
+        void OnJumped()
+        {
+            assistRope = null;
+            if (!configured || !config.airAssist || controller.Mode != PlayerControlMode.Normal) return;
+            Vector3 v = controller.HorizontalVelocity;
+            float speed = v.magnitude;
+            bool fast = speed >= config.assistMinSpeed;
+            Vector3 hands = Hands();
+            Vector3 reference = speed > 1f ? v / speed : FlatOrForward(transform.forward);
+            float range = fast ? config.assistRange : config.assistStandingRange;
+            float maxSpeed = Mathf.Max(speed + config.assistMaxBoost, config.assistTopSpeed);
+            float vy = controller.VerticalVelocity;
+            float gUp = controller.Config.gravity, gDown = gUp * controller.Config.fallGravityMultiplier;
+            float bestDist = float.MaxValue;
+            RopeAnchor bestRope = null;
+            float bestY = 0f;
+            for (int i = 0; i < found.Length; i++)
+            {
+                RopeAnchor rope = found[i];
+                if (rope == null || !rope.isActiveAndEnabled || !rope.Swingable || rope.IsHeld) continue;
+                if (rope == lastReleased && cooldownTimer > 0f) continue;
+                Vector3 toLine = rope.AnchorPosition - hands; toLine.y = 0f;
+                float d = toLine.magnitude;
+                if (d > range || d >= bestDist) continue;
+                if (d > 0.5f && Vector3.Angle(reference, toLine) > config.assistConeAngle) continue;
+                if (!PlanFor(rope, hands, vy, gUp, gDown, toLine, speed, maxSpeed, hands.y - config.assistMaxDrop, out _, out float arriveY)) continue;
+                Vector3 target = new Vector3(rope.AnchorPosition.x, arriveY, rope.AnchorPosition.z);
+                if (Physics.Linecast(hands, target, out RaycastHit hit, config.obstructionLayers, QueryTriggerInteraction.Ignore)
+                    && !hit.collider.transform.IsChildOf(transform)) continue; // behind a wall
+                bestRope = rope; bestDist = d; bestY = arriveY;
+            }
+            if (bestRope == null) return;
+            assistRope = bestRope;
+            assistTime = 0f;
+            assistFloorY = hands.y - config.assistMaxDrop;
+            assistStartSpeed = speed;
+            assistMaxSpeed = maxSpeed;
+            AssistArriveY = bestY;
+            if (config.assistHoldsJumpArc) controller.HoldJumpArc();
+        }
+
+        bool PlanFor(RopeAnchor rope, Vector3 hands, float vy, float gUp, float gDown, Vector3 toLine, float speed, float maxSpeed, float floorY,
+            out float desiredSpeed, out float arriveY)
+        {
+            float top = rope.AnchorPosition.y - Mathf.Max(rope.GrabMinDistance, 1f) - 0.1f;
+            float bottom = Mathf.Max(floorY, rope.AnchorPosition.y - rope.Length + 0.4f);
+            return RopeAirAssist.Plan(hands, vy, gUp, gDown, toLine, speed, config.assistMaxBoost, maxSpeed, top, bottom, out desiredSpeed, out arriveY, out _);
+        }
+
+        void EndAssist(bool releaseSteer)
+        {
+            if (assistRope == null) return;
+            assistRope = null;
+            if (releaseSteer && controller.Mode == PlayerControlMode.Normal) controller.EndAirSteer();
+        }
+
+        void TickAssist(float dt)
+        {
+            if (controller.Mode != PlayerControlMode.Normal || controller.IsGrounded) { EndAssist(false); return; }
+            assistTime += dt;
+            RopeAnchor rope = assistRope;
+            if (rope == null || !rope.isActiveAndEnabled || rope.IsHeld || assistTime > config.assistMaxTime) { EndAssist(true); return; }
+            Vector3 hands = Hands();
+            Vector3 toLine = rope.AnchorPosition - hands; toLine.y = 0f;
+            Vector3 v = controller.HorizontalVelocity;
+            if (toLine.sqrMagnitude < 1e-4f || Vector3.Dot(v, toLine) < 0f) { EndAssist(true); return; } // reached or passed the rope line
+
+            // A deliberate steer away from the rope ends the assist (she can always jump past).
+            Vector2 move = controller.MoveInput != null ? controller.MoveInput.ReadValue<Vector2>() : Vector2.zero;
+            if (move.sqrMagnitude > 0.25f)
+            {
+                Vector3 fwd = controller.CameraForwardFlat();
+                Vector3 dir = fwd * move.y + Vector3.Cross(Vector3.up, fwd) * move.x;
+                if (dir.sqrMagnitude > 0.01f && Vector3.Angle(dir, toLine) > config.assistBreakAngle) { EndAssist(true); return; }
+            }
+
+            float gUp = controller.Config.gravity, gDown = gUp * controller.Config.fallGravityMultiplier;
+            float speed = v.magnitude;
+            if (!PlanFor(rope, hands, controller.VerticalVelocity, gUp, gDown, toLine, speed, assistMaxSpeed, assistFloorY, out float desiredSpeed, out float arriveY))
+            { EndAssist(true); return; }
+            AssistArriveY = arriveY;
+            Vector3 desired = toLine.normalized * desiredSpeed;
+            Vector3 next = Vector3.MoveTowards(v, desired, config.assistAccel * dt);
+            controller.SteerAir(next);
         }
 
         // ---- Catch ----------------------------------------------------------------------------
 
         void TryCatch(InputAction jump)
         {
-            bool wantsGrip = (jump != null && jump.IsPressed()) || jumpBufferTimer > 0f;
+            bool wantsGrip = config.autoGrabInAir || (jump != null && jump.IsPressed()) || jumpBufferTimer > 0f; // JAM-065: contact is enough
             if (!wantsGrip) return;
             if (TryFindRope(Hands(), null, out RopeAnchor rope)) Attach(rope, false);
         }
@@ -263,6 +369,7 @@ namespace GameJam
             if (v.magnitude > config.attachMaxSpeed) v = v.normalized * config.attachMaxSpeed;
             Vector3 hands = Hands();
             if (!controller.BeginExternalControl(PlayerControlMode.RopeSwinging)) return false;
+            assistRope = null;
 
             momentum.Params = BuildParams();
             momentum.Attach(v, hands - rope.AnchorPosition, FlatOrForward(transform.forward));

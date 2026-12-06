@@ -91,3 +91,14 @@ Per rope (RopeAnchor): `climbable` (default on), `swingable` (default on; off = 
 - Release: the real tangent velocity (`releaseBoost` 1.0, horizontal part turned toward the aim), plus `releaseUpKick` 1.71 m/s up. No other clamp (air momentum is kept through the flight). Dismount backflip below 1 m/s stays.
 - The aim arc is off (`showAimIndicator` false, RopeAimIndicator is no longer added at run time; the class stays).
 - A rope that W/S would climb (default `climbable` on) does not pump from rest with W/S: use Shift+W/S, or set `climbable` off on swing-only ropes such as the river rope.
+
+## JAM-065: air grab assist (river rope reach)
+
+Diagnosis (edit-mode integration with the real configs, lip z 330.05, root y 31.3, rope line z 319.0, hands about 2.52 m above the root): an unassisted sprint jump (9.1 m/s, Jump held) only reaches the catch radius at t = 1.04 s with the hands at y 29.2, about 0.6 m above the rope tip, falling 21 m/s, so it catches only by luck at the very end. A Jump tap (the early release cuts the arc by x0.45) closes to 3.7 m and misses; 6 m/s misses by 4.4 m. Catch also needed Jump held or pressed in the last 0.2 s. No facing or height band gates it.
+
+Behaviour now (all in RopeSwingConfig, section "Air grab assist"):
+- `autoGrabInAir` (on): airborne contact within the catch radius grabs without a button. The Jump-hold grab still works.
+- `airAssist` (on): on a Jump take-off (never on a walk-off), the nearest swingable, free rope within `assistRange` (13 m; `assistStandingRange` 6 m when take-off speed is below `assistMinSpeed` 4 m/s) and `assistConeAngle` (35 degrees of velocity, or facing when slow), with line of sight, is planned with `RopeAirAssist.Plan`: the highest arrival height on the grippable span (anchor + 1.5 m to the rope end + 0.4 m, no lower than `assistMaxDrop` 4.5 m below take-off hands) that needs at most take-off speed + 0.7 x `assistMaxBoost` (else up to max(speed + 4, `assistTopSpeed` 11)). Velocity bends toward the rope at `assistAccel` 30 m/s squared, never slows her, re-planned every frame.
+- `assistHoldsJumpArc` (on): while homing, releasing Jump does not cut the arc.
+- Ends on: steering input more than `assistBreakAngle` (70 degrees) from the rope (deliberate jump past), passing the rope line, landing, another air impulse, `assistMaxTime` 2.5 s, or the plan becoming unreachable.
+- Controller API: `PlayerController.SteerAir(v)`, `EndAirSteer()`, `HoldJumpArc()` (no Jump animator trigger).
