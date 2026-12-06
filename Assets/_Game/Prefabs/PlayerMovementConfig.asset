@@ -12,19 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5cf3ef18296354ff2946c738a28d1210, type: 3}
   m_Name: PlayerMovementConfig
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerMovementConfig
-  walkSpeed: 4
-  sprintSpeed: 7
-  groundAcceleration: 25
-  groundDeceleration: 32
+  walkSpeed: 5.2
+  sprintSpeed: 9.1
+  groundAcceleration: 32.5
+  groundDeceleration: 41.6
   airControl: 0.3
   turnSpeed: 600
   airTurnMultiplier: 0.4
   inputDeadzone: 0.1
-  jumpHeight: 1.5
+  jumpHeight: 1.95
   coyoteTime: 0.08
   jumpBufferTime: 0.15
   jumpCutMultiplier: 0.45
-  landImpactSpeedThreshold: 11.5
+  landImpactSpeedThreshold: 13.112
   jumpCooldownAfterLand: 0.6
   gravity: 22
   fallGravityMultiplier: 1.6
@@ -33,31 +33,31 @@ MonoBehaviour:
   minAirTimeForLanding: 0.08
   groundLossGrace: 0.05
   slopeLimit: 50
-  stepOffset: 0.4
+  stepOffset: 0.52
   slideOnSteepSlopes: 1
-  steepSlideSpeed: 6
-  groundProbeDistance: 0.1
-  walkModifierSpeed: 1.333
+  steepSlideSpeed: 7.8
+  groundProbeDistance: 0.13
+  walkModifierSpeed: 1.7329
   visualSkinCompensation: 1
   steepContactDebounce: 0.1
-  groundSupportRadius: 0.25
+  groundSupportRadius: 0.325
   rimGroundGrace: 0.15
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  leapMinSpeed: 2.5
-  rollImpactSpeedThreshold: 14
+  leapMinSpeed: 3.25
+  rollImpactSpeedThreshold: 15.9625
   rollMaxImpact: 35
-  rollFallbackDistance: 2
+  rollFallbackDistance: 2.6
   rollFallbackDuration: 0.7
   rollTimeoutMargin: 0.75
-  rollExitSpeed: 2.5
-  rollExitDeceleration: 12
+  rollExitSpeed: 3.25
+  rollExitDeceleration: 15.6
   rollExitSpeedFactor: 1
   rollTurnSpeed: 1080
   rollPlaybackSpeed: 1
-  rollClipDistance: 2
-  rollMinDistance: 2
+  rollClipDistance: 2.6
+  rollMinDistance: 2.6
   rollMomentumMargin: 1.1
   rollMaxDistanceScale: 3
   maxDeltaTime: 0.05

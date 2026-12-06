@@ -56,6 +56,9 @@ Before implementation, inventory .claude/skills/*/SKILL.md, shared .agents/skill
 | Imports, prefab generation, editor tools and builds | scenario-unity-pipeline-automation | Gameplay scripter or integration owner |
 | HUD, menus, settings, captions and layout | scenario-unity-ui | Gameplay scripter |
 | Existing Blender model export and Unity handoff | blender-to-unity | Modeller |
+| Any Blender work via Python/MCP: execution protocol, review sheets, delivery gate (bx_audit, bx_review) | scenario-blender-expert | Modeller |
+| Retopology of sculpt/generated/high-poly source, game low poly, shrinkwrap/fit, topology gates | scenario-blender-retopology (needs scenario-blender-expert) | Modeller |
+| UV seams, unwrap, texel density, packing, high-to-low normal/AO bakes and bake QA | scenario-blender-uv-baking (needs scenario-blender-expert) | Modeller |
 | ElevenLabs creative_* media workflows | creative-studio | Audio producer |
 
 ### Using and extending the catalogue

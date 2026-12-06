@@ -33,3 +33,7 @@ Thumbs.db
 /Setup/local/
 **/__pycache__/
 /.mcp.json.tmp
+
+# Agent-generated local artefacts
+/SourceArt/Blender/backups/
+/Screenshots/

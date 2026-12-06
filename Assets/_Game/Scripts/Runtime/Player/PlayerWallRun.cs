@@ -144,6 +144,7 @@ namespace GameJam
         float postTurnTimer;
         Vector3 postTurnDir;
 
+        // JAM-043: heights at CharacterScale 1.0; multiplied by controller.CharacterScale where used.
         static readonly float[] ProbeHeights = { 0.35f, 0.9f, 1.45f };
         const int MidIndex = 1;
         readonly RaycastHit[] hits = new RaycastHit[8];
@@ -370,7 +371,7 @@ namespace GameJam
             if (!ProbeWall(ahead, toWall, Mathf.Max(rootOffset + 0.5f, planeDistance + 0.3f), 2, out _)) { End(WallRunEnd.WallEnded); return; }
 
             // Something solid in the way along the run.
-            Vector3 chest = transform.position + Vector3.up * ProbeHeights[MidIndex];
+            Vector3 chest = transform.position + Vector3.up * (ProbeHeights[MidIndex] * controller.CharacterScale);
             if (RaycastNearest(chest, runDir, body.radius + 0.3f + speedNow * dt, wallLayers, out RaycastHit block) && Vector3.Dot(block.normal, runDir) < -0.5f)
             { End(WallRunEnd.Obstacle); return; }
 
@@ -473,7 +474,7 @@ namespace GameJam
             Vector3 midOrigin = default;
             for (int i = 0; i < ProbeHeights.Length; i++)
             {
-                Vector3 origin = root + Vector3.up * ProbeHeights[i];
+                Vector3 origin = root + Vector3.up * (ProbeHeights[i] * controller.CharacterScale);
                 if (!RaycastNearest(origin, toWall, maxDistance, wallLayers, out RaycastHit h)) continue;
                 if (Mathf.Abs(h.normal.y) >= entryMaxNormalY) continue;
                 Vector3 nf = new Vector3(h.normal.x, 0f, h.normal.z);

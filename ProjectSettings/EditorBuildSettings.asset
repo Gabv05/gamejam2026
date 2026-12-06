@@ -6,7 +6,184 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Map_Main.unity
+    guid: 1be8659b1046546e2ae65c57826eabb5
+  - enabled: 1
+    path: Assets/_Game/Scenes/CharacterTest.unity
+    guid: 4d718e0191cb4468a8d043b2c9c542e9
+  - enabled: 1
     path: Assets/Scenes/CharacterScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_0_0.unity
+    guid: 8ba11e4d47b384240babe3edcaa94fc3
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_0_1.unity
+    guid: f96291d6a69eb4d4db077d025b127a92
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_1_0.unity
+    guid: f7f655a4e8e644c06bfec2d1bf92592b
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_1_1.unity
+    guid: c10df06c1541f4a64b54c02a27387ff8
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_1.unity
+    guid: a0d6c8058d7d64b8b8516151c2948952
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_2.unity
+    guid: 44d69d93d06f04f6b9fcf5f76096d280
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_3.unity
+    guid: 4562c698a2ed84125b1010921ed984cb
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_4.unity
+    guid: ee76fb82e715f4597bd1d8d66c08b0ec
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_5.unity
+    guid: 1d1f8db89535543379f60577944b41a0
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_6.unity
+    guid: fa579af4fc2eb478db656eb1a1ce2a1a
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_2.unity
+    guid: 6d9f8091d2c7f405fa91099e70f2a465
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_3.unity
+    guid: edc7a65cd451a49bcae5633c32d7d632
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_4.unity
+    guid: eaef60b1f2e9c49c080cb58795091c1e
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_5.unity
+    guid: 760ada5d51723402784e76190dbf6fbe
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_6.unity
+    guid: e0d1acadeb5e949d192a03e12afebe09
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_7.unity
+    guid: dc5ecfd3db74d40d2884897968a15de6
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_1.unity
+    guid: fe9451fe522bb4f01a3038e019a1c4e5
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_2.unity
+    guid: 3be7f3342016c41368a88e845cc36f65
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_3.unity
+    guid: be0ac749fe868457ba35c66f1764ef6f
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_4.unity
+    guid: 65bbbcda1481f49328380610a9073df1
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_5.unity
+    guid: df92ea37cf9e14428b292e71c582a0ee
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_6.unity
+    guid: 715ce4bef27254e45870224d84998403
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_7.unity
+    guid: ae6b4421b807a418490d33cfccaf97a9
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_0.unity
+    guid: 387beeee9126e4593be795428db9f882
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_3.unity
+    guid: 35fbd27d6f02745939ba0bda62931233
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_4.unity
+    guid: cb6f05bbdb41e40e4be1cffb31ba24a5
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_5.unity
+    guid: 2cb6fb7839ba64c7c916f6e518e08beb
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_6.unity
+    guid: f5185bd19cb354df39414d8a61ecda8c
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_0.unity
+    guid: cb10197ed47f94f42838321a4c011853
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_1.unity
+    guid: e4a297ebc469f4babb55bc0403fcc41c
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_2.unity
+    guid: 013208740e6404d7eafcc2f757ecc110
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_3.unity
+    guid: a455f153229be465aafe0ab535d2c88a
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_4.unity
+    guid: bda44ba4bac7640fe9a505f0e6c73ab2
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_6.unity
+    guid: 496496f61e3cb4c979541fbaa1f41898
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_7.unity
+    guid: 514de90c6bc2c403e84c87c3aa091b1b
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_0.unity
+    guid: 00e35e835128e4ffdaa84def9e0277a2
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_1.unity
+    guid: 5660b310019b14333b10f8e99d35fce6
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_2.unity
+    guid: c3cf21748114c4bb79a52b1bedfffd3b
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_3.unity
+    guid: 0fc5cde518b7e42eab8f9f3809661b89
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_4.unity
+    guid: b575be0c622554be99ada49a664f2035
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_5.unity
+    guid: 9a21403793b5b48b692316c53453b05d
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_6.unity
+    guid: a45f42a0bed5d4e3e8641dd76c0f7016
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_7.unity
+    guid: 0cf70f5bb11834ac992011fdee36b6e0
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_0.unity
+    guid: f21b697a776e54ba3943b4b223005f73
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_1.unity
+    guid: 29b1382c22f97401098ecc445c82bed8
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_2.unity
+    guid: 03c7009a3676a40e8ab34d7a60263e97
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_3.unity
+    guid: 529f14c99b2564de59186b827c2090ed
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_4.unity
+    guid: 792c776bdc6f4434a86f2c73f67a4389
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_5.unity
+    guid: ec32a8d30571844828e4ce5250aed52b
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_6.unity
+    guid: 8ee29b7d6231743a78fede5cbdf1072e
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_7.unity
+    guid: 8cd6a2f6b3fb54ad19ab0b285d598479
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_0.unity
+    guid: 0986395c372b9425194d27380136db0f
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_2.unity
+    guid: 4fb5fb07646e84368b611b944aa5a6bd
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_3.unity
+    guid: 2132ffdba21e9442d8153bbf45788cde
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_4.unity
+    guid: 6ab51320e681c4b0ab76ba2379c5a206
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_6.unity
+    guid: c647d36387a0e4761a6e270e0c82c183
+  - enabled: 1
+    path: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_7.unity
+    guid: a8d715773594445778314ddc8d5c4148
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -1,0 +1,127 @@
+{
+ "parts": 26,
+ "part_tris": {
+  "CS2_Belt": 704,
+  "CS2_Body": 18388,
+  "CS2_Boot_L": 2450,
+  "CS2_Boot_R": 2450,
+  "CS2_Cuff_L": 108,
+  "CS2_Cuff_R": 108,
+  "CS2_Eyes": 640,
+  "CS2_GloveStrap_L": 192,
+  "CS2_GloveStrap_R": 192,
+  "CS2_Glove_L": 1466,
+  "CS2_Glove_R": 1466,
+  "CS2_Hair": 9801,
+  "CS2_HairCap": 1112,
+  "CS2_Hat": 928,
+  "CS2_Jacket": 2672,
+  "CS2_JacketTrim": 547,
+  "CS2_Pocket_L": 264,
+  "CS2_Pocket_R": 264,
+  "CS2_Pouch_BR": 304,
+  "CS2_Pouch_FR1": 304,
+  "CS2_Pouch_FR2": 304,
+  "CS2_Rope": 2340,
+  "CS2_SleeveRoll_L": 240,
+  "CS2_SleeveRoll_R": 240,
+  "CS2_Top": 1560,
+  "CS2_Trousers": 3538
+ },
+ "verts_over4_trimmed": 42,
+ "faces_projected": 11939,
+ "uv_area_sum": 0.4322,
+ "uv_min": [
+  0.0020000000949949026,
+  0.0020000000949949026
+ ],
+ "uv_max": [
+  0.9927999973297119,
+  0.9936000108718872
+ ],
+ "uv_qa": {
+  "object": "CanopyScoutV2_LOD0",
+  "uv_map": "UVMap",
+  "tex_res": 2048,
+  "faces": 52582,
+  "islands": 2437,
+  "td_px_per_m": 613.6,
+  "td_face_spread_p95_p05": 2.35,
+  "td_island_spread_p95_p05": 1.25,
+  "angle_err_mean_deg": 8.33,
+  "angle_err_p95_deg": 30.16,
+  "area_stretch_p95_log2": 2.2,
+  "flipped_faces": 890,
+  "zero_area_faces": 0,
+  "overlap_px_pct": 0.01,
+  "overlapping_island_pairs": 0,
+  "faces_crossing_tiles": 0,
+  "min_gap_px": 6.0,
+  "gap_required_px": 16.0,
+  "sharp_edges_not_on_seams": 2951,
+  "flat_shaded_share": 0.0,
+  "mirror_stacked_hint": false
+ },
+ "uv_verdict": [
+  "890 flipped UV faces",
+  "coverage 43% < 70% (Gambrell >70, Huge Menace 75% studio minimum)",
+  "island gap 6.0 px < required 16 px (res/128)",
+  "tile 1001: islands 4.0 px from the border (< gap/2)",
+  "angle stretch p95 30.16 deg (> 15: add a seam or relax with pins)",
+  "2951 hard edges inside islands (bake seams): seam them or smooth them",
+  "islands smaller than 4x4 px: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 18, 20, 23, 25, 26, 27]"
+ ],
+ "normal_sanity": {
+  "inverted_pct": 0.077,
+  "exact_flat_pct": 52.15,
+  "non_unit_pct": 0.125,
+  "mean_tilt_deg": 2.24,
+  "cage_extrusion_m": 0.0045,
+  "max_ray_m": 0.011,
+  "samples": 8
+ },
+ "ao_sanity": {
+  "mean": 0.369,
+  "black_pct": 44.91,
+  "white_pct": 6.7
+ },
+ "tris": 52582,
+ "verts": 27705,
+ "materials": 1,
+ "bones": 142,
+ "used_groups": 72,
+ "uv_layers": [
+  "UVMap"
+ ],
+ "texture_size": 2048,
+ "bounds_min": [
+  -0.7476,
+  -0.192,
+  -0.002
+ ],
+ "bounds_max": [
+  0.7476,
+  0.259,
+  1.754
+ ],
+ "scale": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "gate": {
+  "passed": false,
+  "errors": [
+   "CanopyScoutV2_LOD0, between its own parts: 56 coplanar overlapping faces (z-fighting)"
+  ],
+  "warnings": [
+   "CanopyScoutV2_LOD0: 2 edges shared by 3 or more faces",
+   "CanopyScoutV2_LOD0, between its own parts: 50 back-to-back touching faces",
+   "CanopyScoutV2_LOD0: 102 detached fragments (75% of its faces), nearest 0.0104 from the rest"
+  ]
+ },
+ "fbx_bytes": 5680092
+}

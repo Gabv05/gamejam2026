@@ -347,7 +347,8 @@ namespace GameJam
 
             if (Has(speedHash))
             {
-                float speed = Mathf.Clamp(controller.Speed, 0f, maxBlendSpeed);
+                // JAM-043: the blend tree thresholds and clip speeds are in unscaled metres; the model is CharacterScale times bigger, so feed the speed it would have at 1.0.
+                float speed = Mathf.Clamp(controller.Speed / controller.CharacterScale, 0f, maxBlendSpeed);
                 if (wasRolling && !controller.IsRolling) animator.SetFloat(speedHash, speed); // roll exit: no damping, so Roll blends straight into Locomotion
                 else animator.SetFloat(speedHash, speed, speedDampTime, Time.deltaTime);
             }

@@ -452,7 +452,7 @@ namespace GameJam
                 floorY = floor.point.y;
             hang.y = Mathf.Max(topY - hangHeight, floorY);
             float hr = hangCapsuleRadius;
-            if (OverlapsGeometry(hang + Vector3.up * (hr + 0.05f), hang + Vector3.up * (1.8f - hr), hr * 0.9f))
+            if (OverlapsGeometry(hang + Vector3.up * (hr + 0.05f), hang + Vector3.up * (hangHeight - hr), hr * 0.9f))
             { reason = "hang spot blocked"; return false; }
 
             info = new LedgeInfo { top = edge, wallNormal = n, heightAboveFeet = h, hangRoot = hang, landingRoot = landing, wallCollider = face.collider, topCollider = top.collider };
@@ -516,7 +516,7 @@ namespace GameJam
             Vector3 feet = transform.position;
             Vector3 fwd = FlatForward();
             float r = body.radius;
-            if (!ProbeFirst(feet + Vector3.up * 0.5f, fwd, r + assistReach, 0.12f, out RaycastHit wall)) return false;
+            if (!ProbeFirst(feet + Vector3.up * (0.5f * controller.CharacterScale), fwd, r + assistReach, 0.12f, out RaycastHit wall)) return false;
             if (Mathf.Abs(wall.normal.y) > 0.3f) return false;
             Vector3 n = new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
             if (Vector3.Angle(fwd, -n) > wallAngleTolerance) return false;

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 593e9b659c9d94ccb96dc8b57dc1b380, type: 3}
+  m_Name: Cue_SFX_ImpactStone
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.SoundCue
+  clips:
+  - {fileID: 8300000, guid: a1f383d3f8a49435fb1606b2b49e851e, type: 3}
+  volume: {x: 0.85, y: 1}
+  pitch: {x: 0.97, y: 1.03}
+  cooldown: 0.2
+  playChance: 1
+  group: {fileID: -7060524717636192159, guid: d309e705c0a1843febf1429a69100cfc, type: 2}
+  spatialBlend: 0
+  minDistance: 3
+  maxDistance: 30
+  priority: 128
+  loop: 0
+  isVoice: 0
+  voicePriority: 0

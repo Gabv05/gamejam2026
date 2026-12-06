@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: RopeSwingConfig
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.RopeSwingConfig
   gravityScale: 0.7
-  pumpAccel: 5
+  pumpAccel: 6.5
   airDamping: 0.04
   maxSwingAngle: 75
   maxAngularSpeed: 3
-  pumpMinSpeed: 0.4
+  pumpMinSpeed: 0.52
   inputDeadzone: 0.1
   planeDamping: 10
   planeSteerDegPerSec: 0
-  catchRadius: 1.2
-  gripHeight: 1.75
-  gripLocal: {x: 0.04, y: 1.937, z: 0.071}
-  ropeTailBelowGrip: 0.12
+  catchRadius: 1.56
+  gripHeight: 2.275
+  gripLocal: {x: 0.052, y: 2.5181, z: 0.0923}
+  ropeTailBelowGrip: 0.156
   catchBuffer: 0.2
   grabBlendTime: 0.15
-  attachMaxSpeed: 14
+  attachMaxSpeed: 18.2
   attachMaxDownSpeed: 12
   releaseCooldown: 0.4
   chainWindow: 1.5
@@ -35,7 +35,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   releaseBoost: 1.1
-  releaseUpKick: 1.5
+  releaseUpKick: 1.7103
   releaseHoldSeconds: 0.15
   minSwingTime: 0.2
   wallDamping: 0.35

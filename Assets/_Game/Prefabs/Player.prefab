@@ -26,7 +26,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8176562965790773349}
@@ -57,7 +57,7 @@ Transform:
   m_GameObject: {fileID: 4236897153449472022}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.6, z: 0}
+  m_LocalPosition: {x: 0, y: 2.08, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -81,6 +81,8 @@ GameObject:
   - component: {fileID: 5822178731926170203}
   - component: {fileID: 7502232602830858044}
   - component: {fileID: 5443219038005070650}
+  - component: {fileID: 6265436980690572593}
+  - component: {fileID: 8619699245874114232}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -123,13 +125,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.8
-  m_Radius: 0.4
+  m_Height: 2.34
+  m_Radius: 0.52
   m_SlopeLimit: 50
-  m_StepOffset: 0.4
-  m_SkinWidth: 0.05
+  m_StepOffset: 0.52
+  m_SkinWidth: 0.065
   m_MinMoveDistance: 0
-  m_Center: {x: 0, y: 0.9, z: 0}
+  m_Center: {x: 0, y: 1.17, z: 0}
 --- !u!114 &7654732648784670572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,37 +165,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerLedgeClimb
   crouchAction: {fileID: 5064262545289094806, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  minLedgeHeight: 1.8
-  maxLedgeHeight: 3.2
-  hangHeight: 1.8
-  clipHangHeight: 2.15
-  minWristAboveTop: -0.35
-  maxWristAboveTop: 0.55
-  wallProbeHeight: 1
-  fallingMinLedgeHeight: 0.6
-  fallingMinWristAboveTop: -0.8
-  fallingMaxWristAboveTop: 0.9
-  fallingWallProbeHeight: 0.6
+  minLedgeHeight: 2.34
+  maxLedgeHeight: 4.16
+  hangHeight: 2.34
+  clipHangHeight: 2.795
+  minWristAboveTop: -0.455
+  maxWristAboveTop: 0.715
+  wallProbeHeight: 1.3
+  fallingMinLedgeHeight: 0.78
+  fallingMinWristAboveTop: -1.04
+  fallingMaxWristAboveTop: 1.17
+  fallingWallProbeHeight: 0.78
   fallingSpeed: -0.5
-  wallProbeDistance: 0.65
+  wallProbeDistance: 0.845
   wallAngleTolerance: 35
   ledgeTopMinNormalY: 0.9
-  headroom: 1.9
-  standingRoomRadius: 0.36
+  headroom: 2.47
+  standingRoomRadius: 0.468
   probeLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   assistEnabled: 1
-  assistMinRise: 0.25
-  assistMaxRise: 1.5
-  assistReach: 0.45
-  assistClearance: 0.2
-  assistForwardSpeed: 3
+  assistMinRise: 0.325
+  assistMaxRise: 1.95
+  assistReach: 0.585
+  assistClearance: 0.26
+  assistForwardSpeed: 3.9
   assistHoldSeconds: 0.45
   assistCooldown: 0.5
-  hangOffsetFromWall: 0.17
-  landingInset: 0.38
-  hangCapsuleRadius: 0.15
+  hangOffsetFromWall: 0.221
+  landingInset: 0.494
+  hangCapsuleRadius: 0.195
   grabSmoothTime: 0.2
   minHangTime: 0.25
   inputThreshold: 0.6
@@ -205,23 +207,23 @@ MonoBehaviour:
   handFadeEnd: 0.4
   climbEndGrace: 0.1
   climbTimeoutMargin: 1
-  letGoPushSpeed: 1
+  letGoPushSpeed: 1.3
   shimmyEnabled: 1
-  shimmySpeed: 0.64
+  shimmySpeed: 0.832
   shimmyInputThreshold: 0.3
-  shimmyEndMargin: 0.3
-  shimmyHeightTolerance: 0.08
+  shimmyEndMargin: 0.39
+  shimmyHeightTolerance: 0.104
   shimmyMaxNormalAngle: 15
   cornersEnabled: 1
   cornerDuration: 0.55
-  cornerMaxReach: 0.9
-  cornerInset: 0.4
+  cornerMaxReach: 1.17
+  cornerInset: 0.52
   edgeCatchEnabled: 1
-  edgeCatchMinDrop: 2
-  edgeCatchMaxSpeed: 6
+  edgeCatchMinDrop: 2.6
+  edgeCatchMaxSpeed: 7.8
   edgeCatchWindow: 0.25
   edgeCatchMinAirTime: 0.02
-  edgeCatchMaxDistance: 1.5
+  edgeCatchMaxDistance: 1.95
   edgeCatchMaxApproachAngle: 75
   edgeCatchLockoutAfterControl: 0.3
   edgeCatchFallbackDuration: 0.35
@@ -254,27 +256,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc5ef7d997a91499c8c37086e2a31908, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerVault
-  minRunSpeed: 3
-  minHeight: 0.6
-  maxHeight: 1.1
-  minDepth: 0.15
-  maxDepth: 0.8
+  minRunSpeed: 3.9
+  minHeight: 0.78
+  maxHeight: 1.43
+  minDepth: 0.195
+  maxDepth: 1.04
   maxApproachAngle: 35
-  landingRadius: 0.36
-  landingHeight: 1.8
-  landingMargin: 0.25
+  landingRadius: 0.468
+  landingHeight: 2.34
+  landingMargin: 0.325
   probeLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  clipRootMotionZ: 2.437
-  handContactRootZ: 0.45
-  handReach: 0.5
-  authoredObstacleHeight: 0.9
+  clipRootMotionZ: 3.1681
+  handContactRootZ: 0.585
+  handReach: 0.65
+  authoredObstacleHeight: 1.17
   heightScaleClamp: {x: 0.8, y: 1.3}
   distanceScaleRange: {x: 1, y: 1.7}
-  fullScaleSpeed: 7
+  fullScaleSpeed: 9.1
   maxAnimSpeed: 1.6
-  triggerTolerance: 0.18
+  triggerTolerance: 0.234
   cooldownAfterVault: 0.3
   timeoutMargin: 0.75
   endGrace: 0.05
@@ -305,36 +307,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb7a311ff109e46f8aace3f2fabf53f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerWallRun
-  entryMinSpeed: 4.5
-  entryWallDistance: 0.7
+  entryMinSpeed: 5.85
+  entryWallDistance: 0.91
   entryMaxNormalY: 0.3
   entryMaxAngle: 35
   chainEntryMaxAngle: 45
   chainWindow: 1
   entryForwardInput: 0.5
   entryMinAirTime: 0.1
-  entryMinGroundClearance: 0.5
-  entryUpKick: 1.5
-  entryUpKickMax: 3
-  runSpeed: 6.5
-  runAcceleration: 12
+  entryMinGroundClearance: 0.65
+  entryUpKick: 1.7103
+  entryUpKickMax: 3.4205
+  runSpeed: 8.45
+  runAcceleration: 15.6
   gravityScale: 0.3
   maxDuration: 1.2
-  rootOffset: 0.49
-  snapSpeed: 5
+  rootOffset: 0.637
+  snapSpeed: 6.5
   faceTurnSpeed: 900
-  wallEndLookAhead: 0.5
+  wallEndLookAhead: 0.65
   steerAwayInput: 0.7
   steerAwayTime: 0.12
-  steerAwayPush: 1.5
-  wallJumpOutSpeed: 5
-  wallJumpUpSpeed: 6.5
+  steerAwayPush: 1.95
+  wallJumpOutSpeed: 6.5
+  wallJumpUpSpeed: 7.4111
   wallJumpForwardKeep: 1
   wallJumpHold: 0.2
   minRunBeforeJump: 0.12
   postJumpTurnTime: 0.25
   reentryCooldown: 0.6
-  samePlaneTolerance: 0.35
+  samePlaneTolerance: 0.455
   wallLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -365,7 +367,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b9c593860f7c41e89a06670b97fa792, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.KnifeHolder
-  knifePrefab: {fileID: 924001140929063878, guid: 2f19393fe35b542cba0be04cc5a35272, type: 3}
+  knifePrefab: {fileID: 8350739750967526523, guid: 6ed7abca2fca14db9bef0c5d0e719788, type: 3}
   socketLocalPosition: {x: 0.04366, y: 0.06796, z: 0.01585}
   socketLocalEuler: {x: 279.9, y: 182.5, z: 350.89}
   socketLocalScale: {x: 1, y: 1, z: 1}
@@ -374,6 +376,58 @@ MonoBehaviour:
   hideWhileHandsBusy: 1
   stripColliders: 1
   controller: {fileID: 7654732648784670572}
+--- !u!114 &6265436980690572593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6544236811260757756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 113ede064c384488c9ec42c67d6c8b90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerAudio
+  cues: {fileID: 11400000, guid: 5d0103760264848a2b1bc12bd1f93935, type: 2}
+  mixer: {fileID: 24100000, guid: d309e705c0a1843febf1429a69100cfc, type: 2}
+  sfxVoices: 8
+  strideWalk: 1.235
+  strideSprint: 2.21
+  minStepSpeed: 0.78
+  stepVolumeWalk: 0.6
+  stepVolumeSprint: 1
+  longFallMeters: 10
+  fallLineDelay: 0.9
+  fallLineExpiry: 25
+  swingPassMinSpeed: 0.35
+  creakMinVolume: 0.15
+  duckMusicDb: -6
+  duckSfxDb: -3
+  duckAttack: 0.06
+  duckRelease: 0.5
+  probeKnifeStone: 1
+  knifeProbeLength: 0.455
+  probeMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &8619699245874114232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6544236811260757756}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7856519963cf47859fe0dde7944816a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerSurfaceFx
+  config: {fileID: 11400000, guid: 1fff3eebdd7ab4d3791640a377327486, type: 2}
+  poolPrefab: {fileID: 4171965670436197043, guid: 2e4650e519f69448fb4edfc28dbd666f, type: 3}
+  controller: {fileID: 0}
+  ledge: {fileID: 0}
+  wallRun: {fileID: 0}
+  playerAudio: {fileID: 0}
 --- !u!1001 &8570989797494994830
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -550,24 +604,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerFootIK
   controller: {fileID: 0}
   applyIK: 0
-  rayStartHeight: 0.5
-  rayLength: 1
+  rayStartHeight: 0.65
+  rayLength: 1.3
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   missHoldTime: 0.15
-  toeReach: 0.12
-  heelReach: 0.06
-  soleOffset: 0.05
-  deadzone: 0.012
+  toeReach: 0.156
+  heelReach: 0.078
+  soleOffset: 0.065
+  deadzone: 0.0156
   normalDeadzone: 3
-  maxRaise: 0.3
-  maxLower: 0.3
+  maxRaise: 0.39
+  maxLower: 0.39
   maxFootAngle: 35
-  plantEnterHeight: 0.02
-  plantExitHeight: 0.06
+  plantEnterHeight: 0.026
+  plantExitHeight: 0.078
   plantBlendTime: 0.07
-  maxPelvisDrop: 0.3
+  maxPelvisDrop: 0.39
   pelvisSmoothTime: 0.1
   footSmoothTime: 0.06
   normalSmoothTime: 0.08
@@ -588,17 +642,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerHandIK
   ledgeClimb: {fileID: 0}
   applyIK: 1
-  shoulderHalfWidth: 0.2
-  insetFromLip: 0.06
-  wristAboveSurface: 0.04
+  shoulderHalfWidth: 0.26
+  insetFromLip: 0.078
+  wristAboveSurface: 0.052
   rotationWeight: 1
   straightenFingers: 0.9
   blendInTime: 0.2
   blendOutTime: 0.12
-  stepDistance: 0.2
-  stepLead: 0.1
+  stepDistance: 0.26
+  stepLead: 0.13
   stepTime: 0.2
-  stepLift: 0.07
+  stepLift: 0.091
 --- !u!114 &7450009165816719534
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -613,8 +667,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerRopeHandIK
   rope: {fileID: 0}
   applyIK: 1
-  leftWrist: {x: -0.0298, y: -0.0927, z: -0.0704}
-  rightWrist: {x: 0.0298, y: 0.0173, z: -0.0704}
+  leftWrist: {x: -0.0387, y: -0.1205, z: -0.0915}
+  rightWrist: {x: 0.0387, y: 0.0225, z: -0.0915}
   armReachScale: 1
   blendInTime: 0.08
   blendOutTime: 0.08

@@ -1,0 +1,589 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0a072e55fab4a7bb7bf750e5461de7, type: 3}
+  m_Name: JungleChunkManifest
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.World.ChunkManifest
+  rockCellSize: 125
+  mountainCellSize: 250
+  gridOrigin: {x: -500, y: -500}
+  neighbourRing: 1
+  chunks:
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_0_0.unity
+    layer: Mountains
+    gx: 0
+    gz: 0
+    boundsCenter: {x: -291.83075, y: 61.706757, z: -330.43805}
+    boundsExtents: {x: 99.42645, y: 97.06482, z: 123.42438}
+    loadRadius: 900
+    unloadRadius: 1000
+    alwaysLoaded: 0
+    objectCount: 294
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_0_1.unity
+    layer: Mountains
+    gx: 0
+    gz: 1
+    boundsCenter: {x: -294.5685, y: 50.50899, z: -187.54636}
+    boundsExtents: {x: 88.09274, y: 88.50606, z: 100.76553}
+    loadRadius: 900
+    unloadRadius: 1000
+    alwaysLoaded: 0
+    objectCount: 139
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_1_0.unity
+    layer: Mountains
+    gx: 1
+    gz: 0
+    boundsCenter: {x: -182.47595, y: 65.43679, z: -329.15063}
+    boundsExtents: {x: 110.11569, y: 100.91443, z: 135.26544}
+    loadRadius: 900
+    unloadRadius: 1000
+    alwaysLoaded: 0
+    objectCount: 403
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Mountains_1_1.unity
+    layer: Mountains
+    gx: 1
+    gz: 1
+    boundsCenter: {x: -182.56693, y: 61.48023, z: -184.46057}
+    boundsExtents: {x: 108.60721, y: 92.621895, z: 106.42618}
+    loadRadius: 900
+    unloadRadius: 1000
+    alwaysLoaded: 0
+    objectCount: 214
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_1.unity
+    layer: Rocks
+    gx: 0
+    gz: 1
+    boundsCenter: {x: -471.00946, y: 75.09946, z: -263.70477}
+    boundsExtents: {x: 18.05835, y: 14.746277, z: 19.680115}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 4
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_2.unity
+    layer: Rocks
+    gx: 0
+    gz: 2
+    boundsCenter: {x: -478.8681, y: 76.812256, z: -217.55107}
+    boundsExtents: {x: 15.343872, y: 15.347351, z: 28.556778}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 5
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_3.unity
+    layer: Rocks
+    gx: 0
+    gz: 3
+    boundsCenter: {x: -466.2666, y: 55.329567, z: -75.24739}
+    boundsExtents: {x: 5.4436035, y: 3.7372742, z: 9.709625}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 7
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_4.unity
+    layer: Rocks
+    gx: 0
+    gz: 4
+    boundsCenter: {x: -424.21606, y: 32.07611, z: 69.07291}
+    boundsExtents: {x: 52.752808, y: 24.508457, z: 60.101868}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 26
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_5.unity
+    layer: Rocks
+    gx: 0
+    gz: 5
+    boundsCenter: {x: -413.3881, y: 25.369852, z: 190.1946}
+    boundsExtents: {x: 46.73111, y: 18.178291, z: 62.675888}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 15
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_0_6.unity
+    layer: Rocks
+    gx: 0
+    gz: 6
+    boundsCenter: {x: -410.0393, y: 29.062912, z: 292.77185}
+    boundsExtents: {x: 44.30249, y: 14.049667, z: 50.361694}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 17
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_2.unity
+    layer: Rocks
+    gx: 1
+    gz: 2
+    boundsCenter: {x: -338.30566, y: 44.69634, z: -207.82082}
+    boundsExtents: {x: 6.9520874, y: 4.7862053, z: 7.9920807}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 5
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_3.unity
+    layer: Rocks
+    gx: 1
+    gz: 3
+    boundsCenter: {x: -306.56787, y: 41.856964, z: -70.114876}
+    boundsExtents: {x: 62.924316, y: 22.677551, z: 52.916542}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 20
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_4.unity
+    layer: Rocks
+    gx: 1
+    gz: 4
+    boundsCenter: {x: -315.6738, y: 20.24898, z: 61.69978}
+    boundsExtents: {x: 67.49417, y: 17.6056, z: 61.30257}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 37
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_5.unity
+    layer: Rocks
+    gx: 1
+    gz: 5
+    boundsCenter: {x: -326.9712, y: 17.794891, z: 185.1731}
+    boundsExtents: {x: 45.29767, y: 13.025066, z: 64.85916}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 27
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_6.unity
+    layer: Rocks
+    gx: 1
+    gz: 6
+    boundsCenter: {x: -332.5235, y: 22.949978, z: 289.5313}
+    boundsExtents: {x: 47.22754, y: 7.9128532, z: 40.168243}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 7
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_1_7.unity
+    layer: Rocks
+    gx: 1
+    gz: 7
+    boundsCenter: {x: -297.9174, y: 47.850403, z: 423.00726}
+    boundsExtents: {x: 7.620392, y: 3.4238815, z: 6.2455444}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 8
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_1.unity
+    layer: Rocks
+    gx: 2
+    gz: 1
+    boundsCenter: {x: -182.76593, y: 84.617935, z: -335.95767}
+    boundsExtents: {x: 8.633057, y: 4.7721252, z: 4.872528}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 2
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_2.unity
+    layer: Rocks
+    gx: 2
+    gz: 2
+    boundsCenter: {x: -198.73326, y: 49.886303, z: -160.12442}
+    boundsExtents: {x: 57.031723, y: 17.883251, z: 37.788788}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 16
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_3.unity
+    layer: Rocks
+    gx: 2
+    gz: 3
+    boundsCenter: {x: -184.77716, y: 45.496014, z: -62.540222}
+    boundsExtents: {x: 61.473022, y: 20.553799, z: 63.312317}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 33
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_4.unity
+    layer: Rocks
+    gx: 2
+    gz: 4
+    boundsCenter: {x: -181.96991, y: 26.324194, z: 60.89467}
+    boundsExtents: {x: 68.14725, y: 22.886402, z: 64.59828}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 19
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_5.unity
+    layer: Rocks
+    gx: 2
+    gz: 5
+    boundsCenter: {x: -147.34232, y: 16.273298, z: 186.86371}
+    boundsExtents: {x: 28.924377, y: 12.921988, z: 66.024506}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 13
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_6.unity
+    layer: Rocks
+    gx: 2
+    gz: 6
+    boundsCenter: {x: -130.81091, y: 23.964985, z: 273.25598}
+    boundsExtents: {x: 10.373627, y: 6.7744102, z: 27.894562}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 4
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_2_7.unity
+    layer: Rocks
+    gx: 2
+    gz: 7
+    boundsCenter: {x: -132.34258, y: 39.20469, z: 388.19092}
+    boundsExtents: {x: 4.7878265, y: 4.6126556, z: 7.7509766}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 8
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_0.unity
+    layer: Rocks
+    gx: 3
+    gz: 0
+    boundsCenter: {x: -60.87749, y: 71.9381, z: -476.3214}
+    boundsExtents: {x: 51.145565, y: 23.330482, z: 37.480164}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 15
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_3.unity
+    layer: Rocks
+    gx: 3
+    gz: 3
+    boundsCenter: {x: -110.26563, y: 49.070694, z: -43.710842}
+    boundsExtents: {x: 18.20182, y: 10.211395, z: 46.26742}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 14
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_4.unity
+    layer: Rocks
+    gx: 3
+    gz: 4
+    boundsCenter: {x: -53.309128, y: 23.757988, z: 79.135315}
+    boundsExtents: {x: 58.461777, y: 15.806572, z: 54.911713}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 11
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_5.unity
+    layer: Rocks
+    gx: 3
+    gz: 5
+    boundsCenter: {x: -68.61499, y: 14.359348, z: 186.74438}
+    boundsExtents: {x: 41.608093, y: 11.639553, z: 63.30249}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 32
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_3_6.unity
+    layer: Rocks
+    gx: 3
+    gz: 6
+    boundsCenter: {x: -100.36342, y: 25.312428, z: 281.2105}
+    boundsExtents: {x: 19.137146, y: 8.8307, z: 34.469604}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 5
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_0.unity
+    layer: Rocks
+    gx: 4
+    gz: 0
+    boundsCenter: {x: 62.502045, y: 82.56274, z: -444.624}
+    boundsExtents: {x: 65.34386, y: 47.187508, z: 60.23471}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 31
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_1.unity
+    layer: Rocks
+    gx: 4
+    gz: 1
+    boundsCenter: {x: 28.459187, y: 33.463215, z: -274.14172}
+    boundsExtents: {x: 5.395958, y: 4.0280075, z: 11.336304}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 13
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_2.unity
+    layer: Rocks
+    gx: 4
+    gz: 2
+    boundsCenter: {x: 120.49652, y: 43.81869, z: -198.66165}
+    boundsExtents: {x: 8.538452, y: 12.821392, z: 46.301422}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 2
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_3.unity
+    layer: Rocks
+    gx: 4
+    gz: 3
+    boundsCenter: {x: 95.90921, y: 47.560005, z: -117.40411}
+    boundsExtents: {x: 9.407669, y: 5.8317947, z: 8.791855}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 1
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_4.unity
+    layer: Rocks
+    gx: 4
+    gz: 4
+    boundsCenter: {x: 58.46015, y: 19.529045, z: 46.958546}
+    boundsExtents: {x: 66.59776, y: 13.397095, z: 34.199017}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 10
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_6.unity
+    layer: Rocks
+    gx: 4
+    gz: 6
+    boundsCenter: {x: 111.82846, y: 47.002846, z: 317.12036}
+    boundsExtents: {x: 25.31926, y: 22.769783, z: 27.966797}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 3
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_4_7.unity
+    layer: Rocks
+    gx: 4
+    gz: 7
+    boundsCenter: {x: 37.749237, y: 70.15953, z: 495.65155}
+    boundsExtents: {x: 11.819542, y: 8.833023, z: 8.3267975}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 2
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_0.unity
+    layer: Rocks
+    gx: 5
+    gz: 0
+    boundsCenter: {x: 186.93176, y: 122.721245, z: -436.2416}
+    boundsExtents: {x: 71.36835, y: 97.64379, z: 80.01828}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 19
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_1.unity
+    layer: Rocks
+    gx: 5
+    gz: 1
+    boundsCenter: {x: 193.08298, y: 76.24824, z: -316.23682}
+    boundsExtents: {x: 64.306946, y: 59.179497, z: 75.89661}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 20
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_2.unity
+    layer: Rocks
+    gx: 5
+    gz: 2
+    boundsCenter: {x: 184.99237, y: 99.60608, z: -190.2986}
+    boundsExtents: {x: 64.51422, y: 73.35773, z: 81.222855}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 29
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_3.unity
+    layer: Rocks
+    gx: 5
+    gz: 3
+    boundsCenter: {x: 184.23076, y: 90.04525, z: -59.775566}
+    boundsExtents: {x: 61.673416, y: 65.327835, z: 69.10694}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 25
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_4.unity
+    layer: Rocks
+    gx: 5
+    gz: 4
+    boundsCenter: {x: 195.66422, y: 90.957726, z: 44.399094}
+    boundsExtents: {x: 72.2254, y: 80.261444, z: 69.50528}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 23
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_5.unity
+    layer: Rocks
+    gx: 5
+    gz: 5
+    boundsCenter: {x: 200.20564, y: 94.71822, z: 183.30606}
+    boundsExtents: {x: 66.29915, y: 65.801094, z: 85.19748}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 21
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_6.unity
+    layer: Rocks
+    gx: 5
+    gz: 6
+    boundsCenter: {x: 196.41875, y: 110.44187, z: 316.46338}
+    boundsExtents: {x: 63.40483, y: 66.92345, z: 78.88208}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 16
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_5_7.unity
+    layer: Rocks
+    gx: 5
+    gz: 7
+    boundsCenter: {x: 200.48811, y: 100.22801, z: 439.30014}
+    boundsExtents: {x: 53.067, y: 62.95302, z: 80.662506}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 13
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_0.unity
+    layer: Rocks
+    gx: 6
+    gz: 0
+    boundsCenter: {x: 311.07608, y: 118.03848, z: -432.45175}
+    boundsExtents: {x: 75.595, y: 77.48355, z: 77.3425}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 27
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_1.unity
+    layer: Rocks
+    gx: 6
+    gz: 1
+    boundsCenter: {x: 289.5583, y: 81.8242, z: -312.41138}
+    boundsExtents: {x: 59.74324, y: 56.850952, z: 69.9314}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 14
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_2.unity
+    layer: Rocks
+    gx: 6
+    gz: 2
+    boundsCenter: {x: 296.56946, y: 76.688126, z: -187.95773}
+    boundsExtents: {x: 64.20416, y: 79.21071, z: 79.73239}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 21
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_3.unity
+    layer: Rocks
+    gx: 6
+    gz: 3
+    boundsCenter: {x: 300.88177, y: 90.97779, z: -60.45143}
+    boundsExtents: {x: 61.66974, y: 78.1859, z: 75.17319}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 17
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_4.unity
+    layer: Rocks
+    gx: 6
+    gz: 4
+    boundsCenter: {x: 299.1706, y: 88.513954, z: 62.27181}
+    boundsExtents: {x: 58.217957, y: 73.79412, z: 84.86812}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 16
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_5.unity
+    layer: Rocks
+    gx: 6
+    gz: 5
+    boundsCenter: {x: 322.69153, y: 82.0914, z: 182.91956}
+    boundsExtents: {x: 76.58441, y: 67.21387, z: 77.92462}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 19
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_6.unity
+    layer: Rocks
+    gx: 6
+    gz: 6
+    boundsCenter: {x: 310.18726, y: 131.58585, z: 314.9369}
+    boundsExtents: {x: 79.253235, y: 75.27832, z: 78.32733}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 19
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_6_7.unity
+    layer: Rocks
+    gx: 6
+    gz: 7
+    boundsCenter: {x: 305.70184, y: 105.63159, z: 434.3747}
+    boundsExtents: {x: 72.42877, y: 69.22717, z: 66.47467}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 19
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_0.unity
+    layer: Rocks
+    gx: 7
+    gz: 0
+    boundsCenter: {x: 425.32532, y: 80.56271, z: -444.54114}
+    boundsExtents: {x: 56.027283, y: 41.806732, z: 60.039}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 32
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_2.unity
+    layer: Rocks
+    gx: 7
+    gz: 2
+    boundsCenter: {x: 416.3889, y: 48.952946, z: -228.6893}
+    boundsExtents: {x: 5.443207, y: 5.688511, z: 9.363686}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 10
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_3.unity
+    layer: Rocks
+    gx: 7
+    gz: 3
+    boundsCenter: {x: 432.57776, y: 50.560783, z: -24.94101}
+    boundsExtents: {x: 48.514343, y: 24.685478, z: 26.075115}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 15
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_4.unity
+    layer: Rocks
+    gx: 7
+    gz: 4
+    boundsCenter: {x: 389.9718, y: 31.544706, z: 4.0816803}
+    boundsExtents: {x: 8.522095, y: 2.6916714, z: 3.7331986}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 5
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_6.unity
+    layer: Rocks
+    gx: 7
+    gz: 6
+    boundsCenter: {x: 378.93274, y: 55.6606, z: 356.38245}
+    boundsExtents: {x: 19.390762, y: 19.07901, z: 22.31073}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 2
+  - scenePath: Assets/_Game/Scenes/Jungle_Chunks/Jungle_Chunk_Rocks_7_7.unity
+    layer: Rocks
+    gx: 7
+    gz: 7
+    boundsCenter: {x: 480.72464, y: 64.08996, z: 479.6513}
+    boundsExtents: {x: 7.9411316, y: 3.7562943, z: 7.4432373}
+    loadRadius: 350
+    unloadRadius: 425
+    alwaysLoaded: 0
+    objectCount: 4

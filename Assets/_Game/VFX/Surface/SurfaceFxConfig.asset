@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048b75c9bdf6848d9b26d60b8366f90c, type: 3}
+  m_Name: SurfaceFxConfig
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.SurfaceFxConfig
+  sizeScale: 1.3
+  intensity: 1
+  surfaceMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  climbDefaultIsRock: 1
+  walkSpeed01: 0.35
+  sprintSpeed01: 0.9
+  minStepInterval: 0.08
+  minStepSpeed01: 0.05
+  ringCount: {x: 7, y: 16}
+  ringSpeed: {x: 0.7, y: 2.4}
+  ringSize: {x: 0.26, y: 0.5}
+  ringMinImpact01: 0.12
+  rollImpactReference: 14
+  rollTrailInterval: 0.07
+  rollTrailDust: 1.6
+  shimmyInterval: 0.24
+  handBurstDelay: 0.12
+  edgeCatchHandDelay: 0.22
+  crumblePebbles: 3
+  crumbleFlecks: 6
+  crumbleDust: 1.5
+  wallRunScuffInterval: 0.16
+  wallRunScuffDust: 1.4
+  profiles:
+  - surface: 0
+    dustColor: {r: 0.4, g: 0.29, b: 0.19, a: 0.3}
+    dustWalk: 1.2
+    dustSprint: 3.2
+    dustSize: {x: 0.22, y: 0.38}
+    fleckColor: {r: 0.35, g: 0.25, b: 0.16, a: 1}
+    fleckWalk: 0.3
+    fleckSprint: 1.5
+    pebbleColor: {r: 0.35, g: 0.3, b: 0.25, a: 1}
+    pebbleWalk: 0
+    pebbleSprint: 0.3
+    grit: 0.6
+  - surface: 1
+    dustColor: {r: 0.58, g: 0.47, b: 0.34, a: 0.32}
+    dustWalk: 1.6
+    dustSprint: 4
+    dustSize: {x: 0.24, y: 0.42}
+    fleckColor: {r: 0.5, g: 0.4, b: 0.3, a: 1}
+    fleckWalk: 0.4
+    fleckSprint: 2
+    pebbleColor: {r: 0.45, g: 0.4, b: 0.34, a: 1}
+    pebbleWalk: 0
+    pebbleSprint: 0.5
+    grit: 0.6
+  - surface: 2
+    dustColor: {r: 0.34, g: 0.38, b: 0.22, a: 0.08}
+    dustWalk: 0.3
+    dustSprint: 0.9
+    dustSize: {x: 0.18, y: 0.3}
+    fleckColor: {r: 0.28, g: 0.5, b: 0.16, a: 1}
+    fleckWalk: 1.5
+    fleckSprint: 4
+    pebbleColor: {r: 0.3, g: 0.3, b: 0.2, a: 1}
+    pebbleWalk: 0
+    pebbleSprint: 0
+    grit: 0.4
+  - surface: 3
+    dustColor: {r: 0.62, g: 0.62, b: 0.6, a: 0.18}
+    dustWalk: 0.7
+    dustSprint: 1.8
+    dustSize: {x: 0.16, y: 0.3}
+    fleckColor: {r: 0.5, g: 0.5, b: 0.48, a: 1}
+    fleckWalk: 1
+    fleckSprint: 2.5
+    pebbleColor: {r: 0.45, g: 0.45, b: 0.43, a: 1}
+    pebbleWalk: 0.8
+    pebbleSprint: 2
+    grit: 1
+  - surface: 4
+    dustColor: {r: 0.5, g: 0.38, b: 0.25, a: 0.12}
+    dustWalk: 0.5
+    dustSprint: 1.2
+    dustSize: {x: 0.16, y: 0.28}
+    fleckColor: {r: 0.42, g: 0.3, b: 0.18, a: 1}
+    fleckWalk: 1
+    fleckSprint: 2
+    pebbleColor: {r: 0.4, g: 0.3, b: 0.2, a: 1}
+    pebbleWalk: 0
+    pebbleSprint: 0
+    grit: 0.5
+  - surface: 5
+    dustColor: {r: 0.65, g: 0.62, b: 0.55, a: 0.16}
+    dustWalk: 0.8
+    dustSprint: 2
+    dustSize: {x: 0.18, y: 0.32}
+    fleckColor: {r: 0.5, g: 0.48, b: 0.42, a: 1}
+    fleckWalk: 0.3
+    fleckSprint: 1
+    pebbleColor: {r: 0.45, g: 0.43, b: 0.4, a: 1}
+    pebbleWalk: 0
+    pebbleSprint: 0
+    grit: 0.8

@@ -18,4 +18,10 @@ MonoBehaviour:
   minPitch: -20
   maxPitch: 65
   startPitch: 18
+  autoRecenter: 0
+  hangExtraRadius: 1.95
+  hangTargetRaise: 1.04
+  hangMaxYawOffset: 70
+  hangYawSpeed: 180
+  hangBlendTime: 0.35
   lockCursorOnStart: 1

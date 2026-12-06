@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee4a828db39ab476493cf8098aced1be, type: 3}
+  m_Name: PlayerAudioCues
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerAudioCues
+  jumpVO: {fileID: 11400000, guid: aae94c34dfa0543a2bd443aca1102cf5, type: 2}
+  hardLandVO: {fileID: 11400000, guid: 1c6407528bb334907bf424e560acebb2, type: 2}
+  ledgeGrabVO: {fileID: 11400000, guid: e35e1d493e4784db5bf9142e297d5a90, type: 2}
+  climbUpVO: {fileID: 11400000, guid: 43c51c6f37b2c4ecdb003e142ca83f16, type: 2}
+  edgeCatchVO: {fileID: 11400000, guid: 773d34c0eb52b475aa8c6518e7bc3824, type: 2}
+  ropeReleaseVO: {fileID: 11400000, guid: 127f84fe6d3ca4687ac7bf6b10260216, type: 2}
+  wallJumpVO: {fileID: 11400000, guid: 3ded611d7be9a4c708fdb853fb2d9a10, type: 2}
+  atk1VO: {fileID: 11400000, guid: 3598af79c9fc24bd9a8ed3e3a30269f1, type: 2}
+  atk2VO: {fileID: 11400000, guid: 2d082c1f4c59c4d6d8bcc5cc64ac748f, type: 2}
+  atk3VO: {fileID: 11400000, guid: 8e12836fa94cb4a148caaf991dfe0811, type: 2}
+  barkVO: {fileID: 11400000, guid: 7b113bfcbf1844f4ebc60eb807860879, type: 2}
+  hurtLightVO: {fileID: 11400000, guid: 8e080e7e3cba04dd7ac35bdfbf3ac95e, type: 2}
+  hurtHeavyVO: {fileID: 11400000, guid: 66eea4184dab141f7bafb161074d3437, type: 2}
+  deathVO: {fileID: 11400000, guid: b851e9390a19944368a5c4c9311012be, type: 2}
+  respawnVO: {fileID: 11400000, guid: bd9b5f2db877c4084886ee6c9ab2343a, type: 2}
+  fallVO: {fileID: 11400000, guid: 60cee4cd7d9e740938ae43abe68fcfbf, type: 2}
+  landLight: {fileID: 11400000, guid: 6fd8f4543406d45ad9a800621e7c2a45, type: 2}
+  landHeavy: {fileID: 11400000, guid: 784515e0e66b445d3a917ac464952cae, type: 2}
+  roll: {fileID: 11400000, guid: 549f5fb90816e4e1d95139721984239e, type: 2}
+  vault: {fileID: 11400000, guid: d01275ff8b80d4e56b7a18f110cd44ec, type: 2}
+  wallRunLoop: {fileID: 11400000, guid: 37f8fd54203af4d50b2b7b314313f08f, type: 2}
+  wallJump: {fileID: 11400000, guid: 39c0fd62d06224a69a89410360245424, type: 2}
+  crumble: {fileID: 11400000, guid: 47fb563da7ad0461fa5f6b4f579e5223, type: 2}
+  scrape: {fileID: 11400000, guid: 3ef987dbc8b1e4c29a329aeb62783f35, type: 2}
+  climbPullup: {fileID: 11400000, guid: f913f0187d1104795b3ce8848a920e3c, type: 2}
+  stepDirt: {fileID: 11400000, guid: a1689b0f297824e1b9875046b53f8af9, type: 2}
+  stepStone: {fileID: 11400000, guid: 5882cc597169a4b848ae44b0d7a8f89f, type: 2}
+  ropeGrab: {fileID: 11400000, guid: 3df6608f42a5f45198a5c30cc3021f0a, type: 2}
+  ropeCreakLoop: {fileID: 11400000, guid: d88dfccfc19064ee8b5810a90de547b5, type: 2}
+  ropeSwingPass: {fileID: 11400000, guid: 8265a9690788d4b7f9753201c920f126, type: 2}
+  ropeRelease: {fileID: 11400000, guid: 915ad93e0779f4bcaa3b48889d71da38, type: 2}
+  swingLight: {fileID: 11400000, guid: 0429a98d0dc454f11b6682698dd504c5, type: 2}
+  swingHeavy: {fileID: 11400000, guid: 8fa9f6afd0381408d9822051e8a80d27, type: 2}
+  impactFlesh: {fileID: 11400000, guid: 993df1615234141ee821e566973e9233, type: 2}
+  impactStone: {fileID: 11400000, guid: d61aab5ce81824deba196d078c9cf9fb, type: 2}
+  deathSfx: {fileID: 11400000, guid: cac0551d8d13745f0b51d61b55fafaef, type: 2}
+  respawnSfx: {fileID: 11400000, guid: e3191104a7dac4777b6d2c6de3ab7c06, type: 2}

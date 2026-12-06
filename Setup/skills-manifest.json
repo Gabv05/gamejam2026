@@ -16,6 +16,42 @@
         ".claude/skills/find-skills/SKILL.md": "c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f"
       }
     },
+    "scenario-blender-expert": {
+      "source": "scenario-labs/skills",
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "files": {
+        ".claude/skills/scenario-blender-expert/SKILL.md": "089491d0a656b3097762a250ee2eeea590cc5e9f489c9819411277d676cf1ddd",
+        ".claude/skills/scenario-blender-expert/references/blender-5.2-deltas.md": "a62d17344b968501b46f333ddc9badb8ebdb6c8a23cc1be32c07aff0d85d909d",
+        ".claude/skills/scenario-blender-expert/references/bpy-reliability.md": "d5b138c58fc66fe6bb1709cfd1748d5ceb959bd8e7b34460e4ca9a622af698f9",
+        ".claude/skills/scenario-blender-expert/scripts/bx_audit.py": "f04532d53a337e21f26b794735747f3e949256b8583b5b32469f77c53d22eaab",
+        ".claude/skills/scenario-blender-expert/scripts/bx_gui.py": "d5c020f27d2714f7f773da30cfa190017be453a621bb45f1eccececa3a33d60c",
+        ".claude/skills/scenario-blender-expert/scripts/bx_review.py": "5b274739b2a8ed26b3fe144e0d6ed15e51aee8e52b2852b51d5f6f464e939106"
+      }
+    },
+    "scenario-blender-retopology": {
+      "source": "scenario-labs/skills",
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "files": {
+        ".claude/skills/scenario-blender-retopology/SKILL.md": "2578f4de892cd107df8aefa8892ccf1b348a1720a6ae2e9798b6ae0120362f08",
+        ".claude/skills/scenario-blender-retopology/references/critique.md": "95fa8d3c6be6e760521f904f34e3db63690c1afaad8759b31ea6922bd7ed0ad1",
+        ".claude/skills/scenario-blender-retopology/references/expert-notes.md": "3d89481d68b64c49839ecde97fc87fabce224381de493e399500892fdfcd8b31",
+        ".claude/skills/scenario-blender-retopology/references/procedures.md": "0350751a8985e3606c2287ae0f1aea3c21790f62617c190e5b4d449dc9736b97",
+        ".claude/skills/scenario-blender-retopology/references/sources.md": "cf814b8cf4ac66328681b8e2ab7ef2468ec3ddbdb25c7c8105920c915511c446",
+        ".claude/skills/scenario-blender-retopology/scripts/bx_retopo.py": "81bc2063c7c9ebe69c80b54041d1b70ce7c2fd47538a1d475cc0943f785f3266"
+      }
+    },
+    "scenario-blender-uv-baking": {
+      "source": "scenario-labs/skills",
+      "commit": "90a863e445c8db41c580fd489842c4e905474efe",
+      "files": {
+        ".claude/skills/scenario-blender-uv-baking/SKILL.md": "46896959cd9220989eae6ec253c19c8733d5dd587011ccda7f75ddd11a288a61",
+        ".claude/skills/scenario-blender-uv-baking/references/critique.md": "d056073cab49930d4029878ee04e4c33fbbd382311893e8cba8ee905f59fa5c9",
+        ".claude/skills/scenario-blender-uv-baking/references/expert-notes.md": "d3d9ee3e33a5e6ce1faff9cbb99bbf9032b5e63159e899fae9bf61f07df80b03",
+        ".claude/skills/scenario-blender-uv-baking/references/procedures.md": "e11de11d218bdad29230c87a724dc58ab17b50cb2f9c4d2d897b29d57c3a890a",
+        ".claude/skills/scenario-blender-uv-baking/references/sources.md": "0003089cb12c626b0a4fb85a49222917f4beebda7b67ad85872c1ec11f2ae7b8",
+        ".claude/skills/scenario-blender-uv-baking/scripts/bx_uvbake.py": "fea0c2ebaf3a82897e28750afdea613d96949ca0dc018db8c3f88bb023a04451"
+      }
+    },
     "scenario-unity-animation": {
       "source": "scenario-labs/skills",
       "commit": "90a863e445c8db41c580fd489842c4e905474efe",

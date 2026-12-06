@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: VolumetricFog_Jungle
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
+  components:
+  - {fileID: 9120907206346168748}
+--- !u!114 &9120907206346168748
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 424007b407aea49548e48837782ed6b3, type: 3}
+  m_Name: VolumetricFogSettings
+  m_EditorClassIdentifier: GameJam.VFX.VolumetricFog::GameJam.VFX.VolumetricFog.VolumetricFogSettings
+  active: 1
+  density:
+    m_OverrideState: 1
+    m_Value: 0.0045
+  baseHeight:
+    m_OverrideState: 1
+    m_Value: 45
+  heightFalloff:
+    m_OverrideState: 1
+    m_Value: 0.03
+  distanceStart:
+    m_OverrideState: 1
+    m_Value: 2
+  maxDistance:
+    m_OverrideState: 1
+    m_Value: 80
+  farFogScale:
+    m_OverrideState: 1
+    m_Value: 1
+  maxOpacity:
+    m_OverrideState: 1
+    m_Value: 0.96
+  albedo:
+    m_OverrideState: 1
+    m_Value: {r: 0.74, g: 0.85, b: 0.72, a: 1}
+  ambientColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.52, g: 0.62, b: 0.52, a: 1}
+  mainLightIntensity:
+    m_OverrideState: 1
+    m_Value: 1
+  anisotropy:
+    m_OverrideState: 1
+    m_Value: 0.55
+  mainLightShadows:
+    m_OverrideState: 1
+    m_Value: 1
+  farSunVisibility:
+    m_OverrideState: 1
+    m_Value: 0.3
+  steps:
+    m_OverrideState: 1
+    m_Value: 24
+  resolution:
+    m_OverrideState: 1
+    m_Value: 2
+  bilateralBlur:
+    m_OverrideState: 1
+    m_Value: 1

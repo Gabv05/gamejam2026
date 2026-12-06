@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2829846385283215197
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1391282487313611126, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1730794723951305676, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_Name
+      value: JungleCliff_3_LODFar
+      objectReference: {fileID: 0}
+    - target: {fileID: 6130748899557772807, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_FadeMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6130748899557772807, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LODs.Array.data[0].fadeTransitionWidth
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6130748899557772807, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LODs.Array.data[1].fadeTransitionWidth
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6130748899557772807, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LODs.Array.data[2].fadeTransitionWidth
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6130748899557772807, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}
+      propertyPath: m_LODs.Array.data[2].screenRelativeHeight
+      value: 0.02
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7bf4eb74ccbd40bf9d3e873f78f658b9, type: 3}

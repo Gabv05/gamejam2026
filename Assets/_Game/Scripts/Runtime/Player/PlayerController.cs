@@ -49,6 +49,12 @@ namespace GameJam
         public float VerticalVelocity => IsGrounded ? 0f : verticalVelocity;
         public Vector3 HorizontalVelocity => horizontalVelocity;
         public Transform Visual => visual;
+        /// <summary>
+        /// JAM-043: uniform size of the character relative to the 1.0 it was authored at (the Visual child's world scale, 1.3 now).
+        /// Metre tunables on the prefab are stored already multiplied by this; the few values computed in code (animator speed,
+        /// wall-run probe heights, assist probe origin) read it here so there is one source of truth.
+        /// </summary>
+        public float CharacterScale => visual != null ? Mathf.Max(0.01f, visual.lossyScale.y) : 1f;
 
         /// <summary>Normal = this component moves the player; otherwise a module (ledge climb, roll) owns movement.</summary>
         public PlayerControlMode Mode { get; private set; }

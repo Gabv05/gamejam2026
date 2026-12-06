@@ -50,4 +50,4 @@ MonoBehaviour:
   snapMode: 3
   snapMaxAngle: 180
   snapDuration: 0.08
-  snapMinMoveSpeed: 0.5
+  snapMinMoveSpeed: 0.65
