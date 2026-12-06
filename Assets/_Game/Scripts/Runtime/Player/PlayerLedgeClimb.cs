@@ -177,6 +177,13 @@ namespace GameJam
         [SerializeField] bool edgeCatchEnabled = true;
         [Tooltip("The drop below the edge (lip to the surface the player would land on) must be at least this, metres. Smaller drops just step down. Checked with a 5 cm tolerance.")]
         [SerializeField, Min(0f)] float edgeCatchMinDrop = 2f;
+        [Tooltip("JAM-078: the drop must also be at least hangHeight plus this (m), otherwise the hang pose would put the feet inside the ground and she would loop between climbing and re-catching. Effective minimum = max(edgeCatchMinDrop, hangHeight + this).")]
+        [SerializeField, Min(0f)] float edgeCatchDropMargin = 0.4f;
+        [Tooltip("JAM-078: a lip lower than a normal ledge (only reachable by the relaxed falling grab) is refused unless the ground below it is at least hangHeight plus this (m) away.")]
+        [SerializeField, Min(0f)] float lowLipGroundMargin = 0.3f;
+        [Tooltip("JAM-078: seconds after letting go of, or climbing onto, a ledge during which that same ledge (within the radius) cannot be grabbed or edge-caught again.")]
+        [SerializeField, Min(0f)] float sameLedgeRegrabLock = 1.5f;
+        [SerializeField, Min(0.1f)] float sameLedgeRadius = 1.2f;
         [Tooltip("Horizontal take-off speed (m/s) above which the player left the edge on purpose (sprint leap) and is not caught. Walk is 4, sprint 7.")]
         [SerializeField, Min(0f)] float edgeCatchMaxSpeed = 6f;
         [Tooltip("Seconds after the controller reports not grounded during which a catch may still happen (the controller's own ground-loss grace of about 0.05 s comes first).")]
@@ -492,6 +499,11 @@ namespace GameJam
             }
             if (!hangFree) { reason = "hang spot blocked"; return false; }
 
+            // JAM-078: a lip lower than a normal ledge (only reachable by the relaxed falling grab) with ground inside hang reach below it is not grabbed.
+            if (phase == Phase.Idle && h < minLedgeHeight - 0.001f && RaycastFirst(new Vector3(hang.x, topY - 0.15f, hang.z), Vector3.down, 40f, out RaycastHit below)
+                && topY - below.point.y < hangHeight + lowLipGroundMargin)
+            { reason = "ground within hang reach below a low lip"; return false; }
+
             info = new LedgeInfo { top = edge, wallNormal = n, heightAboveFeet = h, hangRoot = hang, landingRoot = landing, wallCollider = faceCollider, topCollider = lip.collider, canClimb = canClimb };
             reason = canClimb ? "ok" : "ok (hang only)";
             return true;
@@ -677,7 +689,7 @@ namespace GameJam
         /// <summary>Missed a jump and fell short of a low ledge: a hop lifts the player onto it. Only while falling.</summary>
         bool TryAssistHop()
         {
-            if (!assistEnabled || controller.VerticalVelocity > -1f || airTimer < 0.12f) return false; // really falling, not just clipping an edge
+            if (!assistEnabled || !edgeJumpedSinceGround || controller.VerticalVelocity > -1f || airTimer < 0.12f) return false; // JAM-078: only after a jump, never after walking off a top // really falling, not just clipping an edge
             var mv = controller.MoveInput;
             if (mv == null || mv.ReadValue<Vector2>().magnitude < 0.3f) return false;   // only when pushing toward the ledge
             Vector3 feet = transform.position;
@@ -705,6 +717,18 @@ namespace GameJam
             return true;
         }
 
+        Vector3 leftTop;
+        float leftTime = -99f;
+
+        void RememberLeft() { leftTop = ledge.top; leftTime = Time.time; }
+
+        bool RecentlyLeft(LedgeInfo i)
+        {
+            if (Time.time - leftTime > sameLedgeRegrabLock) return false;
+            Vector3 d = i.top - leftTop; d.y = 0f;
+            return d.magnitude < sameLedgeRadius && Mathf.Abs(i.top.y - leftTop.y) < 0.5f;
+        }
+
         bool TryGrab()
         {
             Vector3 feet = transform.position;
@@ -713,6 +737,7 @@ namespace GameJam
                 LastRejectReason = reason;
                 return false;
             }
+            if (RecentlyLeft(found)) { LastRejectReason = "same ledge just left"; return false; }
             if (!controller.BeginExternalControl(PlayerControlMode.Hanging)) return false;
 
             ledge = found;
@@ -976,6 +1001,7 @@ namespace GameJam
 
         void LetGo()
         {
+            RememberLeft();
             StopShimmy();
             RestoreRadius();
             Vector3 push = ledge.wallNormal * letGoPushSpeed;
@@ -1106,7 +1132,8 @@ namespace GameJam
             // 3. The drop below the edge: beside the wall (where the hanging body would fall) and under the player.
             float drop = Mathf.Min(DropBelow(face.point + n * 0.3f, lip.y), DropBelow(pos, lip.y));
             LastEdgeDrop = drop;
-            if (drop + 0.05f < edgeCatchMinDrop) return EdgeReject($"drop {drop:F2} m below the minimum", true);
+            float minDrop = Mathf.Max(edgeCatchMinDrop, hangHeight + edgeCatchDropMargin); // JAM-078: ground within hang reach never catches
+            if (drop + 0.05f < minDrop) return EdgeReject($"drop {drop:F2} m below the minimum {minDrop:F2}", true);
 
             // 4. Validate with the ordinary ledge probe from the hang position (soles hangHeight under the top, facing the wall).
             Vector3 feet = face.point + n * (hangOffsetFromWall + 0.1f);
@@ -1114,6 +1141,7 @@ namespace GameJam
             float refY = lip.y - hangHeight - 0.2f; // stands in for "where the player last stood": 2 m under the top, inside the height band
             if (!TryFindLedge(feet, -n, refY, out LedgeInfo info, out string why)) return EdgeReject("ledge: " + why, true);
 
+            if (RecentlyLeft(info)) return EdgeReject("same ledge just left", true);
             return BeginEdgeCatch(info, refY);
         }
 
@@ -1254,6 +1282,7 @@ namespace GameJam
             controller.EndExternalControl(true, Vector3.zero);
             phase = Phase.Idle;
             cooldown = cooldownAfterClimb;
+            RememberLeft();
             controller.RaiseClimbedUp();
         }
     }
