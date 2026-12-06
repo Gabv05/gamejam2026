@@ -161,7 +161,7 @@ namespace GameJam
             controller.RollStarted += OnRollStarted;
             controller.VaultStarted += OnVaultStarted;
             if (ledge != null) ledge.EdgeCatchStarted += OnEdgeCatch;
-            if (rope != null) { rope.RopeGrabbed += OnRopeGrab; rope.RopeCaught += OnRopeGrab; rope.RopeReleased += OnRopeRelease; }
+            if (rope != null) { rope.RopeGrabbed += OnRopeGrab; rope.RopeCaught += OnRopeGrab; rope.RopeReleased += OnRopeRelease; rope.ClimbCycle += OnRopeClimbCycle; }
             if (wallRun != null) { wallRun.WallRunStarted += OnWallRunStarted; wallRun.WallRunEnded += OnWallRunEnded; wallRun.WallJumped += OnWallJumped; }
             if (melee != null) melee.SwingStarted += OnSwingStarted;
             subscribed = true;
@@ -188,7 +188,7 @@ namespace GameJam
                     controller.RollStarted -= OnRollStarted; controller.VaultStarted -= OnVaultStarted;
                 }
                 if (ledge != null) ledge.EdgeCatchStarted -= OnEdgeCatch;
-                if (rope != null) { rope.RopeGrabbed -= OnRopeGrab; rope.RopeCaught -= OnRopeGrab; rope.RopeReleased -= OnRopeRelease; }
+                if (rope != null) { rope.RopeGrabbed -= OnRopeGrab; rope.RopeCaught -= OnRopeGrab; rope.RopeReleased -= OnRopeRelease; rope.ClimbCycle -= OnRopeClimbCycle; }
                 if (wallRun != null) { wallRun.WallRunStarted -= OnWallRunStarted; wallRun.WallRunEnded -= OnWallRunEnded; wallRun.WallJumped -= OnWallJumped; }
                 if (melee != null) melee.SwingStarted -= OnSwingStarted;
                 subscribed = false;
@@ -307,7 +307,7 @@ namespace GameJam
                 prevY = y; prevDy = 0f;
                 return;
             }
-            float speed = rope.SwingSpeed;
+            float speed = Mathf.Max(rope.SwingSpeed, Mathf.Abs(rope.ClimbSpeed01) * 0.7f); // climbing creaks the rope too
             SoundCue creakCue = Cue(c => c.ropeCreakLoop);
             if (creakCue != null)
             {
@@ -421,6 +421,9 @@ namespace GameJam
             ConsiderLongFall();
         }
 
+        // JAM-059: each hand-over-hand cycle grips the rope again (the existing grab cue, softer than a catch).
+        void OnRopeClimbCycle(RopeAnchor anchor) => Play(Cue(c => c.ropeGrab), 0.45f);
+
         void OnRopeRelease(RopeAnchor anchor, Vector3 velocity)
         {
             creak.target = 0f; creak.fadeRate = 14f;
@@ -480,6 +483,9 @@ namespace GameJam
             Play(Cue(c => c.respawnSfx));
             Play(Cue(c => c.respawnVO));
         }
+
+        /// <summary>The short annoyed line (fallVO, "Ugh...") for a splash or a missed jump. The cue's own cooldown drops it when one just played.</summary>
+        public void PlayAnnoyed() => Play(Cue(c => c.fallVO));
 
         /// <summary>A fight bark ("Back off!" / "Is that all you've got?").</summary>
         public void PlayBark() => Play(Cue(c => c.barkVO));

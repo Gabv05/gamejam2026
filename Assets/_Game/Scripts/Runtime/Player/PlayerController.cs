@@ -85,6 +85,7 @@ namespace GameJam
         public float LastImpactSpeed { get; private set; }
         public PlayerMovementConfig Config => config;
         public InputAction MoveInput => moveAction != null ? moveAction.action : null;
+        public InputAction SprintInput => sprintAction != null ? sprintAction.action : null;
         public InputAction JumpInput => jumpAction != null ? jumpAction.action : null;
 
         // Set by PlayerAnimatorDriver: whether the controller has a root-motion clip for the module.

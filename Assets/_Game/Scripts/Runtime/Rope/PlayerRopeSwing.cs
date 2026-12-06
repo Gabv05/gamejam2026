@@ -12,6 +12,9 @@ namespace GameJam
     /// relative to the character's facing along the swing (never the camera). A wall or ceiling contact damps the swing; floor contact under the arc ends it safely on the ground.
     /// Release: Jump (a fresh press) launches along the tangent x releaseBoost plus a small up kick through ApplyAirImpulse. If another rope is within reach at that moment the
     /// momentum transfers straight to it. After a release, holding Jump near the next rope catches it; the momentum carries in the controller's velocity.
+    /// JAM-059: aimed swing (the swing plane turns toward the camera's flattened forward at config.aimTurnRate; W pumps in time toward the aim, S brakes; release launches toward the aim),
+    /// rope climbing (W/S slide the grip along the rope while the swing is calm; angular momentum is conserved when the length changes; at the top a top out onto a ledge,
+    /// at the bottom she steps off or lets go) and an optional predicted landing arc (<see cref="RopeAimIndicator"/>).
     /// Restart (Teleport), disable and destroy clear the swing, the momentum store and the rope. Ropes are found with FindObjectsByType on enable (no statics); call RefreshRopes after spawning ropes.
     /// </summary>
     [DisallowMultipleComponent]
@@ -45,12 +48,37 @@ namespace GameJam
         public Vector3 Facing => facing;
         public RopeSwingConfig Config => config;
 
+        // ---- JAM-059 state contract ---------------------------------------------------------------
+        /// <summary>W/S are sliding the grip along the rope (the swing is calm enough and the rope is climbable).</summary>
+        public bool IsClimbing { get; private set; }
+        /// <summary>-1 (climbing down) to +1 (climbing up), smoothed; 0 hanging. Drives the RopeClimbSpeed animator parameter.</summary>
+        public float ClimbSpeed01 { get; private set; }
+        /// <summary>Distance from the anchor to the grip (m).</summary>
+        public float GripDistance => momentum.Length;
+        /// <summary>The top out onto a ledge is playing (the body follows a scripted path; hands are off the rope).</summary>
+        public bool IsToppingOut { get; private set; }
+        /// <summary>Length of the RopeTopOut clip in seconds, reported by the animator driver (0 = use config.topOutDuration).</summary>
+        public float TopOutClipLength { get; set; }
+        /// <summary>Camera aim (flattened forward) used this frame.</summary>
+        public Vector3 Aim => aim;
+        /// <summary>Runtime toggle for the predicted landing arc (starts from config.showAimIndicator).</summary>
+        public bool AimIndicatorEnabled { get; set; }
+        /// <summary>Why the last top out was refused ("" when none).</summary>
+        public string LastTopOutReason { get; private set; } = "";
+        public Vector3 LastTopOutTarget { get; private set; }
+
         /// <summary>First catch of a chain (from a jump or fall).</summary>
         public event Action<RopeAnchor> RopeGrabbed;
         /// <summary>Let go; arguments are the rope and the launch velocity.</summary>
         public event Action<RopeAnchor, Vector3> RopeReleased;
         /// <summary>Caught another rope shortly after a release or by transfer: momentum carried.</summary>
         public event Action<RopeAnchor> RopeCaught;
+        /// <summary>One hand-over-hand cycle of climbing (config.climbCycleMetres): the creak and grab cues.</summary>
+        public event Action<RopeAnchor> ClimbCycle;
+        /// <summary>The top out started (animator: RopeTopOut).</summary>
+        public event Action<RopeAnchor> TopOutStarted;
+        /// <summary>The top out finished and she stands on the ledge.</summary>
+        public event Action<RopeAnchor> ToppedOut;
 
         PlayerController controller;
         readonly RopeMomentum momentum = new RopeMomentum();
@@ -64,6 +92,20 @@ namespace GameJam
         bool subscribed;
         bool configured;
         RopeAnchor[] found = Array.Empty<RopeAnchor>();
+
+        // JAM-059
+        Vector3 aim = Vector3.forward;
+        float climbVelocity;
+        float climbMetres;
+        bool climbArmed;
+        float topHold, bottomHold;
+        bool topOutRefused, topOutLetGoDone;
+        float topOutTime, topOutDuration;
+        Vector3 topOutStart, topOutRoot;
+        Quaternion topOutStartRot, topOutFace;
+        RopeAimIndicator indicator;
+        readonly RaycastHit[] rayHits = new RaycastHit[8];
+        readonly Collider[] overlapHits = new Collider[8];
 
         void Awake() => controller = GetComponent<PlayerController>();
 
@@ -79,8 +121,10 @@ namespace GameJam
             }
             controller.Teleported += OnTeleported;
             subscribed = true;
+            AimIndicatorEnabled = config.showAimIndicator;
             ClearState();
             RefreshRopes();
+            if (indicator == null && !TryGetComponent(out indicator)) indicator = gameObject.AddComponent<RopeAimIndicator>();
         }
 
         void OnDisable() => Cleanup();
@@ -119,6 +163,11 @@ namespace GameJam
             chainTimer = 0f;
             leanVelocity = 0f;
             speedVelocity = 0f;
+            IsClimbing = false;
+            ClimbSpeed01 = 0f;
+            IsToppingOut = false;
+            climbVelocity = 0f; climbMetres = 0f; climbArmed = false;
+            topHold = 0f; bottomHold = 0f; topOutRefused = false; topOutTime = 0f;
         }
 
         /// <summary>Re-scans the loaded scenes for ropes (call after spawning ropes at run time).</summary>
@@ -161,6 +210,7 @@ namespace GameJam
             if (IsSwinging)
             {
                 if (controller.Mode != PlayerControlMode.RopeSwinging) ClearState(); // something else ended it (Teleport already did)
+                else if (IsToppingOut) TickTopOut(dt);
                 else TickSwing(dt, jump);
                 return;
             }
@@ -224,7 +274,8 @@ namespace GameJam
             SwingTime = 0f;
             blendTimer = config.grabBlendTime;
             SwingLean = 0f; SwingSpeed = 0f; leanVelocity = 0f; speedVelocity = 0f;
-            rope.SetHeld(momentum.BobDirection, 0f, Vector3.zero, momentum.Length + config.ropeTailBelowGrip);
+            ResetClimbState();
+            rope.SetHeld(momentum.BobDirection, 0f, Vector3.zero, DrawLength(rope));
             if (chain) RopeCaught?.Invoke(rope); else RopeGrabbed?.Invoke(rope);
             return true;
         }
@@ -237,6 +288,16 @@ namespace GameJam
 
         // ---- Swing ----------------------------------------------------------------------------
 
+        void ResetClimbState()
+        {
+            IsClimbing = false; ClimbSpeed01 = 0f; climbVelocity = 0f; climbMetres = 0f; climbArmed = false;
+            topHold = 0f; bottomHold = 0f; topOutRefused = false; LastTopOutReason = "";
+            aim = controller.CameraForwardFlat();
+        }
+
+        /// <summary>A climbable rope is drawn full length (it continues below the hands); a swing-only rope ends at the hands.</summary>
+        float DrawLength(RopeAnchor rope) => rope.Climbable ? rope.Length : momentum.Length + config.ropeTailBelowGrip;
+
         void TickSwing(float dt, InputAction jump)
         {
             if (CurrentRope == null || !CurrentRope.isActiveAndEnabled)
@@ -245,41 +306,104 @@ namespace GameJam
                 return;
             }
             SwingTime += dt;
+            RopeAnchor rope = CurrentRope;
+            bool settled = blendTimer <= 0f;
+            aim = controller.CameraForwardFlat();
 
-            // Pump: movement keys relative to the facing along the swing, never the camera.
+            // Input. W/S: climb while the rope is calm (and climbable), otherwise pump (W) and brake (S). Shift+W always pumps. A/D are unused while swinging.
+            Vector2 input = Vector2.zero;
+            InputAction move = controller.MoveInput;
+            if (settled && move != null) input = move.ReadValue<Vector2>();
+            float dz = config.inputDeadzone;
+            float fwd = input.y;
+            bool shift = controller.SprintInput != null && controller.SprintInput.IsPressed();
+            float gripSpeed = momentum.TangentVelocity.magnitude;
+            bool wasClimbing = IsClimbing;
+            bool calm = gripSpeed < (wasClimbing ? config.climbKeepSpeed : config.climbEngageSpeed);
+            if (Mathf.Abs(fwd) <= dz && calm) climbArmed = true;     // a key held through the catch or the braking does not start a climb until it is released once
+            else if (!calm && !wasClimbing) climbArmed = false;
+            bool wantClimb = rope.Climbable && !shift && calm && (climbArmed || wasClimbing) && Mathf.Abs(fwd) > dz;
+            IsClimbing = wantClimb;
+
+            // Aimed swing: the plane turns toward the camera's flattened forward.
+            if (settled && config.aimSwing && rope.Swingable) momentum.TurnPlaneToward(aim, config.aimTurnRate * dt);
+            if (config.planeSteerDegPerSec > 0f && settled && move != null && rope.Swingable)
+            {
+                float steer = input.x;
+                if (Mathf.Abs(steer) > dz)
+                    momentum.SteerPlane(steer * config.planeSteerDegPerSec * dt * (Vector3.Dot(facing, momentum.PlaneForward) >= 0f ? 1f : -1f));
+            }
+
+            // Climb: slide the grip along the rope. Angular momentum about the anchor is conserved by SetLength; the swing is damped while climbing.
+            float climbTarget = wantClimb ? Mathf.Sign(fwd) * Mathf.Clamp01((Mathf.Abs(fwd) - dz) / (1f - dz)) : 0f;
+            ClimbSpeed01 = Mathf.SmoothDamp(ClimbSpeed01, climbTarget, ref climbVelocity, config.climbSmoothing, float.PositiveInfinity, dt);
+            if (Mathf.Abs(ClimbSpeed01) < 0.001f) ClimbSpeed01 = 0f;
+            float len = momentum.Length;
+            float minLen = rope.TopStopDistance;
+            float maxLen = Mathf.Max(minLen, rope.Length - config.bottomMargin);
+            if (ClimbSpeed01 != 0f)
+            {
+                float want = len + ClimbSpeed01 * (ClimbSpeed01 > 0f ? config.climbSpeed : config.climbDownSpeed) * dt;
+                float newLen = Mathf.Clamp(want, Mathf.Min(minLen, len), Mathf.Max(maxLen, len)); // never snaps a grab made past the usual range
+                if (Mathf.Abs(newLen - len) > 1e-6f)
+                {
+                    momentum.SetLength(newLen);
+                    climbMetres += Mathf.Abs(newLen - len);
+                    while (climbMetres >= config.climbCycleMetres) { climbMetres -= config.climbCycleMetres; ClimbCycle?.Invoke(rope); }
+                }
+                len = momentum.Length;
+            }
+            if (wantClimb) momentum.Brake(dt, config.climbSwingDamping);
+            bool atTop = len <= minLen + 0.03f;
+            bool atBottom = len >= maxLen - 0.03f;
+            if (!atTop) { topHold = 0f; topOutRefused = false; }
+            if (!atBottom) bottomHold = 0f;
+            if (wantClimb && fwd > 0f && atTop && !topOutRefused)
+            {
+                topHold += dt;
+                if (topHold >= config.topOutHold)
+                {
+                    if (TryBeginTopOut(rope)) return;
+                    topOutRefused = true; // probed once; climb down and up again to retry
+                }
+            }
+            else if (wantClimb && fwd < 0f && atBottom)
+            {
+                bottomHold += dt;
+                if (bottomHold >= config.bottomLetGoHold) { LeaveAtBottom(); return; }
+            }
+
+            // Swing: pump (W, in time with the motion, toward the aim) and brake (S). A rope that cannot swing just settles.
             float pump = 0f;
             Vector3 pumpDir = Vector3.zero;
-            InputAction move = controller.MoveInput;
-            if (blendTimer <= 0f && move != null)
+            if (!rope.Swingable)
             {
-                Vector2 input = move.ReadValue<Vector2>();
-                float mag = input.magnitude;
-                if (mag > config.inputDeadzone)
+                momentum.Brake(dt, 8f);
+            }
+            else if (!wantClimb && settled)
+            {
+                if (fwd > dz)
                 {
-                    float strength = Mathf.Clamp01((mag - config.inputDeadzone) / (1f - config.inputDeadzone));
-                    Vector3 right = Vector3.Cross(Vector3.up, facing);
-                    Vector3 wish = (facing * input.y + right * input.x).normalized;
-                    Vector3 inTan = Vector3.ProjectOnPlane(wish, momentum.BobDirection);
+                    float strength = Mathf.Clamp01((fwd - dz) / (1f - dz));
+                    Vector3 inTan = Vector3.ProjectOnPlane(aim, momentum.BobDirection);
                     Vector3 vTan = momentum.TangentVelocity;
                     float speed = vTan.magnitude;
                     if (speed > config.pumpMinSpeed)
                     {
-                        // Only pushes in time with the swing count: the input must line up with the motion.
+                        // Only pushes in time with the swing count: the aim must line up with the motion.
                         pumpDir = vTan / speed;
                         pump = Mathf.Clamp01(Vector3.Dot(inTan, pumpDir)) * strength;
                     }
                     else if (inTan.sqrMagnitude > 0.01f)
                     {
-                        pumpDir = inTan.normalized; // from rest a key starts the swing its own way
+                        pumpDir = inTan.normalized; // from rest, Shift+W (or W on a rope that cannot climb) starts the swing toward the aim
                         pump = strength * Mathf.Clamp01(inTan.magnitude);
                     }
                 }
-            }
-            if (config.planeSteerDegPerSec > 0f && blendTimer <= 0f && move != null)
-            {
-                float steer = move.ReadValue<Vector2>().x;
-                if (Mathf.Abs(steer) > config.inputDeadzone)
-                    momentum.SteerPlane(steer * config.planeSteerDegPerSec * dt * (Vector3.Dot(facing, momentum.PlaneForward) >= 0f ? 1f : -1f));
+                else if (fwd < -dz)
+                {
+                    momentum.Brake(dt, config.brakeDamping * Mathf.Clamp01((-fwd - dz) / (1f - dz)));
+                }
             }
             momentum.Step(dt, pump, pumpDir);
 
@@ -293,7 +417,7 @@ namespace GameJam
 
             // Turn first, then seat the body so the grip point (rotated by the new facing) sits on the rope at the bob.
             UpdateFacingAndOutputs(dt);
-            Vector3 anchor = CurrentRope.AnchorPosition;
+            Vector3 anchor = rope.AnchorPosition;
             Vector3 grip = GripOffset(transform.rotation);
             Vector3 targetRoot = anchor + momentum.BobOffset - grip;
             Vector3 before = transform.position;
@@ -314,7 +438,7 @@ namespace GameJam
             }
 
             float speed01 = momentum.MaxTangentSpeed > 0.01f ? Mathf.Clamp01(momentum.TangentVelocity.magnitude / momentum.MaxTangentSpeed) : 0f;
-            CurrentRope.SetHeld(momentum.BobDirection, speed01, momentum.TangentVelocity, momentum.Length + config.ropeTailBelowGrip);
+            rope.SetHeld(momentum.BobDirection, speed01, momentum.TangentVelocity, DrawLength(rope));
         }
 
         void UpdateFacingAndOutputs(float dt)
@@ -330,6 +454,13 @@ namespace GameJam
                 facing = Vector3.RotateTowards(facing, axis, config.facingTurnSpeed * Mathf.Deg2Rad * dt, 0f);
                 facing.y = 0f;
                 facing = facing.sqrMagnitude > 1e-6f ? facing.normalized : axis;
+            }
+            else if (config.aimSwing)
+            {
+                // Hanging or climbing: she faces where the camera looks (the rope face, usually), so turning the camera turns her round the rope.
+                facing = Vector3.RotateTowards(facing, aim, config.facingTurnSpeed * 0.5f * Mathf.Deg2Rad * dt, 0f);
+                facing.y = 0f;
+                facing = facing.sqrMagnitude > 1e-6f ? facing.normalized : aim;
             }
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(facing, Vector3.up), config.facingTurnSpeed * dt);
 
@@ -358,18 +489,47 @@ namespace GameJam
             cooldownTimer = config.releaseCooldown;
             SwingTime = 0f;
             blendTimer = config.grabBlendTime;
-            next.SetHeld(momentum.BobDirection, 0f, Vector3.zero, momentum.Length + config.ropeTailBelowGrip);
+            ResetClimbState();
+            next.SetHeld(momentum.BobDirection, 0f, Vector3.zero, DrawLength(next));
             RopeCaught?.Invoke(next);
             return true;
         }
 
-        /// <summary>Lets go of the rope now (Jump does this). With <paramref name="launch"/> the tangent velocity is boosted and kicked up; otherwise it is passed on unchanged.</summary>
+        /// <summary>
+        /// Launch velocity a release would give right now (JAM-059; also what the aim arc draws). Launch: tangent x releaseBoost plus the up kick, with the horizontal part
+        /// turned toward the camera aim when the swing moves within about 100 degrees of it; a nearly still hang does a backflip dismount away from the way she faces.
+        /// Not a launch: the plain tangent velocity.
+        /// </summary>
+        public Vector3 PredictRelease(bool launch)
+        {
+            Vector3 v = momentum.ReleaseVelocity();
+            if (!launch) return v;
+            Vector3 h = new Vector3(v.x, 0f, v.z);
+            float hs = h.magnitude;
+            float vy = v.y * config.releaseBoost;
+            if (hs < config.dismountBelowSpeed)
+            {
+                h = -FlatOrForward(transform.forward) * config.dismountSpeed;
+            }
+            else
+            {
+                h *= config.releaseBoost;
+                hs *= config.releaseBoost;
+                Vector3 dir = h / hs;
+                Vector3 a = aim.sqrMagnitude > 0.5f ? aim : dir;
+                if (Vector3.Dot(dir, a) > -0.17f && config.releaseAimBlend > 0f) // within ~100 degrees of the aim: fly where she is looking
+                    dir = Vector3.Slerp(dir, a, config.releaseAimBlend).normalized;
+                h = dir * hs;
+            }
+            return new Vector3(h.x, vy + config.releaseUpKick, h.z);
+        }
+
+        /// <summary>Lets go of the rope now (Jump does this). With <paramref name="launch"/> the tangent velocity is boosted, aimed and kicked up; otherwise it is passed on unchanged.</summary>
         public void Release(bool launch)
         {
             if (!IsSwinging || controller.Mode != PlayerControlMode.RopeSwinging) { ClearState(); return; }
-            Vector3 v = momentum.ReleaseVelocity();
-            if (launch) v *= config.releaseBoost;
-            float up = v.y + (launch ? config.releaseUpKick : 0f);
+            Vector3 v = PredictRelease(launch);
+            float up = launch ? v.y : momentum.ReleaseVelocity().y;
             Vector3 horizontal = new Vector3(v.x, 0f, v.z);
             RopeAnchor rope = CurrentRope;
 
@@ -380,12 +540,193 @@ namespace GameJam
             IsSwinging = false;
             CurrentRope = null;
             momentum.Reset();
-            SwingLean = 0f; SwingSpeed = 0f;
+            SwingLean = 0f; SwingSpeed = 0f; IsClimbing = false; ClimbSpeed01 = 0f;
 
             controller.EndExternalControl(false, horizontal);
             controller.ApplyAirImpulse(up, horizontal, config.releaseHoldSeconds, true);
             LastReleaseVelocity = new Vector3(horizontal.x, up, horizontal.z);
             RopeReleased?.Invoke(rope, LastReleaseVelocity);
+        }
+
+        // ---- Bottom of the rope ------------------------------------------------------------------
+
+        void LeaveAtBottom()
+        {
+            bottomHold = 0f;
+            // Ground close under the soles: step off and stand. Otherwise let go and drop (the player's own colliders do not count).
+            Vector3 origin = transform.position + Vector3.up * 0.1f;
+            int n = Physics.RaycastNonAlloc(origin, Vector3.down, rayHits, config.stepOffHeight + 0.1f, config.obstructionLayers, QueryTriggerInteraction.Ignore);
+            bool ground = false;
+            for (int i = 0; i < n && !ground; i++) ground = !rayHits[i].collider.transform.IsChildOf(transform);
+            if (ground) EndOnFloor(Vector3.zero);
+            else Release(false);
+        }
+
+        // ---- Top out -----------------------------------------------------------------------------
+
+        bool TryBeginTopOut(RopeAnchor rope)
+        {
+            if (!TryResolveTopOut(rope, out Vector3 root, out Quaternion face)) return false;
+            IsToppingOut = true;
+            IsClimbing = false;
+            ClimbSpeed01 = 0f; climbVelocity = 0f;
+            topOutTime = 0f;
+            topOutDuration = TopOutClipLength > 0.2f ? TopOutClipLength : config.topOutDuration;
+            topOutStart = transform.position;
+            topOutStartRot = transform.rotation;
+            topOutRoot = root;
+            topOutFace = face;
+            LastTopOutTarget = root;
+            topOutLetGoDone = false;      // she keeps the rope until config.topOutLetGo (the clip lets go at frame 26), then it is released and hidden
+            TopOutStarted?.Invoke(rope);
+            return true;
+        }
+
+        void TickTopOut(float dt)
+        {
+            topOutTime += dt;
+            float s = Mathf.Clamp01(topOutTime / Mathf.Max(0.2f, topOutDuration));
+            // Up first (until the soles are level with the ledge), then forward over the lip.
+            float up = Smooth(Mathf.Clamp01(s / 0.65f));
+            float forward = Smooth(Mathf.Clamp01((s - 0.6f) / 0.4f));
+            Vector3 total = topOutRoot - topOutStart;
+            Vector3 flat = new Vector3(total.x, 0f, total.z);
+            Vector3 want = topOutStart + Vector3.up * (total.y * up) + flat * forward;
+            controller.ExternalMove(want - transform.position);
+            transform.rotation = Quaternion.Slerp(topOutStartRot, topOutFace, Smooth(Mathf.Clamp01(s / 0.5f)));
+            if (!topOutLetGoDone && s >= config.topOutLetGo && CurrentRope != null)
+            {
+                topOutLetGoDone = true;
+                CurrentRope.SetReleased();
+                CurrentRope.SetVisualHidden(true);
+                lastReleased = CurrentRope;
+                cooldownTimer = config.releaseCooldown;
+            }
+            if (s < 1f) return;
+
+            // Reconcile: collision is approximate, the probed standing spot is the truth.
+            Vector3 residual = topOutRoot - transform.position;
+            if (residual.sqrMagnitude > 1e-6f) controller.ExternalMove(residual);
+            if ((topOutRoot - transform.position).sqrMagnitude > 0.03f * 0.03f) controller.SnapTo(topOutRoot, topOutFace);
+            transform.rotation = topOutFace;
+            RopeAnchor rope = CurrentRope;
+            if (rope != null) rope.ResetToRest(); // shows it again, hanging at rest
+            IsToppingOut = false;
+            IsSwinging = false;
+            CurrentRope = null;
+            momentum.Reset();
+            SwingLean = 0f; SwingSpeed = 0f; IsClimbing = false; ClimbSpeed01 = 0f;
+            chainTimer = 0f;
+            controller.EndExternalControl(true, Vector3.zero);
+            ToppedOut?.Invoke(rope);
+        }
+
+        static float Smooth(float x) => x * x * (3f - 2f * x);
+
+        /// <summary>
+        /// Standing spot (player root) and facing for a top out from <paramref name="rope"/>. Target mode takes the designer's transform; Auto probes around the anchor:
+        /// ground within [anchor - topOutMaxBelowAnchor, anchor + topOutAboveAnchor], flat enough, with standing room, nearest first, preferring the cliff side
+        /// (RopeAnchor.TopOutDirection, else the direction of the nearest wall beside the rope at hand height). Sets <see cref="LastTopOutReason"/>.
+        /// </summary>
+        public bool TryResolveTopOut(RopeAnchor rope, out Vector3 root, out Quaternion face)
+        {
+            root = default; face = Quaternion.identity;
+            LastTopOutReason = "";
+            if (rope == null || rope.TopOutMode == RopeTopOutMode.None) { LastTopOutReason = "top out off"; return false; }
+            Vector3 anchor = rope.AnchorPosition;
+            if (rope.TopOutMode == RopeTopOutMode.Target)
+            {
+                if (rope.TopOutTarget == null) { LastTopOutReason = "mode Target without a target"; return false; }
+                root = rope.TopOutTarget.position;
+                face = Quaternion.LookRotation(FlatOrForward(rope.TopOutTarget.forward), Vector3.up);
+                return true;
+            }
+
+            Vector3 hint = new Vector3(rope.TopOutDirection.x, 0f, rope.TopOutDirection.z);
+            if (hint.sqrMagnitude < 1e-4f)
+            {
+                // Cliff side: the nearest wall beside the rope at hand height.
+                Vector3 hand = new Vector3(anchor.x, anchor.y - rope.TopStopDistance, anchor.z);
+                float bestWall = 1.4f;
+                for (int i = 0; i < 16; i++)
+                {
+                    Vector3 d = Quaternion.AngleAxis(i * 22.5f, Vector3.up) * Vector3.forward;
+                    if (RaycastIgnoringPlayer(hand, d, bestWall, out float dist) && dist < bestWall) { bestWall = dist; hint = d; }
+                }
+            }
+            hint = hint.sqrMagnitude > 1e-4f ? hint.normalized : Vector3.zero;
+
+            // Direction order: the hint first and its neighbours, else the ring starting at north.
+            Vector3 baseDir = hint.sqrMagnitude > 0f ? hint : Vector3.forward;
+            float minY = anchor.y - config.topOutMaxBelowAnchor;
+            float maxY = anchor.y + config.topOutAboveAnchor;
+            float startY = maxY + 0.6f;
+            float rootY = transform.position.y;
+            float r = config.topOutRadius;
+            float[] ring = { 0f, 22.5f, -22.5f, 45f, -45f, 67.5f, -67.5f, 90f, -90f, 112.5f, -112.5f, 135f, -135f, 157.5f, -157.5f, 180f };
+            float[] distances = { 0.5f, 0.9f, 1.3f, 1.8f, 2.3f, 3f };
+            string worst = "no ground within reach";
+            for (int di = 0; di < distances.Length; di++)
+            {
+                float dist = distances[di];
+                if (dist > config.topOutReach) break;
+                for (int ri = 0; ri < ring.Length; ri++)
+                {
+                    if (hint.sqrMagnitude <= 0f && ri > 15) break;
+                    Vector3 dir = Quaternion.AngleAxis(ring[ri], Vector3.up) * baseDir;
+                    Vector3 p = anchor + dir * dist;
+                    Vector3 from = new Vector3(p.x, startY, p.z);
+                    if (!RaycastGround(from, startY - minY + 0.2f, out RaycastHit hit)) continue;
+                    if (hit.normal.y < 0.7f) { worst = "ground too steep"; continue; }
+                    if (hit.point.y < minY || hit.point.y > maxY) { worst = "ground out of range"; continue; }
+                    if (hit.point.y < rootY + 0.3f) { worst = "ground not above her feet"; continue; }
+                    Vector3 stand = hit.point;
+                    if (OverlapsWorld(stand + Vector3.up * (r + 0.1f), stand + Vector3.up * (config.topOutHeadroom - r), r)) { worst = "no standing room"; continue; }
+                    root = stand;
+                    // Face away from the rope (over the ledge); with a hint, along it.
+                    Vector3 away = new Vector3(stand.x - anchor.x, 0f, stand.z - anchor.z);
+                    if (hint.sqrMagnitude > 0f && away.magnitude < 0.3f) away = hint;
+                    face = Quaternion.LookRotation(FlatOrForward(away.sqrMagnitude > 1e-4f ? away : dir), Vector3.up);
+                    return true;
+                }
+            }
+            LastTopOutReason = worst;
+            return false;
+        }
+
+        bool RaycastGround(Vector3 from, float length, out RaycastHit best)
+        {
+            best = default;
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, rayHits, length, config.obstructionLayers, QueryTriggerInteraction.Ignore);
+            float bestD = float.MaxValue;
+            bool any = false;
+            for (int i = 0; i < n; i++)
+            {
+                if (rayHits[i].collider.transform.IsChildOf(transform) || rayHits[i].distance >= bestD) continue;
+                best = rayHits[i]; bestD = rayHits[i].distance; any = true;
+            }
+            return any;
+        }
+
+        bool RaycastIgnoringPlayer(Vector3 from, Vector3 dir, float length, out float distance)
+        {
+            distance = float.MaxValue;
+            int n = Physics.RaycastNonAlloc(from, dir, rayHits, length, config.obstructionLayers, QueryTriggerInteraction.Ignore);
+            bool any = false;
+            for (int i = 0; i < n; i++)
+            {
+                if (rayHits[i].collider.transform.IsChildOf(transform) || rayHits[i].distance >= distance) continue;
+                distance = rayHits[i].distance; any = true;
+            }
+            return any;
+        }
+
+        bool OverlapsWorld(Vector3 bottom, Vector3 top, float radius)
+        {
+            int n = Physics.OverlapCapsuleNonAlloc(bottom, top, radius, overlapHits, config.obstructionLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!overlapHits[i].transform.IsChildOf(transform)) return true;
+            return false;
         }
 
         void EndOnFloor(Vector3 tangent)
@@ -402,7 +743,7 @@ namespace GameJam
             IsSwinging = false;
             CurrentRope = null;
             momentum.Reset();
-            SwingLean = 0f; SwingSpeed = 0f;
+            SwingLean = 0f; SwingSpeed = 0f; IsClimbing = false; ClimbSpeed01 = 0f;
             controller.EndExternalControl(true, horizontal);
             RopeReleased?.Invoke(rope, horizontal);
         }

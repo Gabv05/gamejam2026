@@ -21,6 +21,8 @@ namespace GameJam
         [SerializeField] Vector3 rightWrist = new Vector3(0.0298f, 0.0173f, -0.0704f);
         [Tooltip("Fraction of the measured arm length the shoulder may reach (the humanoid arm-stretch allowance and bone bend make it slightly different from 1).")]
         [SerializeField, Range(0.8f, 1.1f)] float armReachScale = 1f;
+        [Tooltip("JAM-059: IK weight while she climbs (W/S). 1 pins both hands to the grip as it slides (right for the one-pose placeholder clips). Lower it (about 0.3 to 0.5) once the hand-over-hand clips arrive so their alternating hands show.")]
+        [SerializeField, Range(0f, 1f)] float climbWeight = 0.4f;
         [Header("Blend")]
         [SerializeField, Min(0.01f)] float blendInTime = 0.08f;
         [SerializeField, Min(0.01f)] float blendOutTime = 0.08f;
@@ -51,7 +53,7 @@ namespace GameJam
         {
             if (layerIndex != 0 || animator == null || rope == null) return;
             float dt = Time.deltaTime;
-            bool hold = applyIK && rope.IsSwinging && rope.CurrentRope != null;
+            bool hold = applyIK && rope.IsSwinging && rope.CurrentRope != null && !rope.IsToppingOut; // the grip point (Momentum.BobOffset) moves with the climb, so the targets slide with it
             if (hold)
             {
                 Vector3 anchor = rope.CurrentRope.AnchorPosition;
@@ -64,7 +66,7 @@ namespace GameJam
                 LeftTarget = pr + right * leftWrist.x + up * leftWrist.y + fwd * leftWrist.z;
                 RightTarget = pr + right * rightWrist.x + up * rightWrist.y + fwd * rightWrist.z;
             }
-            float target = hold ? 1f : 0f;
+            float target = hold ? (rope.IsClimbing || Mathf.Abs(rope.ClimbSpeed01) > 0.05f ? climbWeight : 1f) : 0f;
             Weight = Mathf.MoveTowards(Weight, target, dt / (target > Weight ? blendInTime : blendOutTime));
             if (Weight <= 0f) return;
             // The swing blends lean the body a few cm out of reach of the top hand (an arm cannot stretch to the target). Shift the whole body by the shortfall.

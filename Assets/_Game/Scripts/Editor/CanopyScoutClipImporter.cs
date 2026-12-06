@@ -19,7 +19,11 @@ namespace GameJam.Editor
         /// Y (Original) and XZ (Centre of Mass) are baked, net translation is 0.</summary>
         public enum Kind { Loop, OneShotRootMotion, OneShotInPlace, RootMotionFull, TurnInPlace,
             /// <summary>JAM-050/051 combat-stance strafe: loops (Loop Time + Loop Pose), root rotation baked (Original), Y baked (Original), XZ NOT baked (Centre of Mass): the clip's travel is its authored speed.</summary>
-            LoopRootMotion }
+            LoopRootMotion,
+            /// <summary>JAM-059/060 rope climb up and down: loops, rotation and XZ baked (in place on the rope), Y NOT baked (the clip's hip rise stays as the climb), all three Based Upon Original.</summary>
+            LoopRootY,
+            /// <summary>JAM-059/060 rope top out: one shot, rotation baked, Y and XZ both left in the clip (root delta up 1.927 m, forward 0.682 m, unscaled); Original everywhere. PlayerRopeSwing moves the body itself, so the root motion is not applied.</summary>
+            OneShotRootAll }
 
         // clip role (also the FBX suffix and the imported clip name), kind. Batch 1 only; later batches append here.
         public static readonly (string name, Kind kind)[] Clips =
@@ -28,6 +32,8 @@ namespace GameJam.Editor
             // JAM-022 rope clips (in place, no root motion)
             ("RopeGrab", Kind.OneShotInPlace), ("RopeHang", Kind.Loop), ("RopeSwingForward", Kind.Loop), ("RopeSwingBack", Kind.Loop),
             ("RopeRelease", Kind.OneShotInPlace), ("RopeReachAir", Kind.Loop), ("RopeCatch", Kind.OneShotInPlace),
+            // JAM-059/060 rope climbing (in place; the grip slides along the rope under script control, and PlayerRopeSwing moves her over the ledge for the top out)
+            ("RopeClimbIdle", Kind.Loop), ("RopeClimbUp", Kind.LoopRootY), ("RopeClimbDown", Kind.LoopRootY), ("RopeClimbTopOut", Kind.OneShotRootAll),
             // JAM-019 Batch 2 (in place; hip rise stays in the clip, Y baked so the scripted jump does not add it twice)
             ("JumpStart", Kind.OneShotInPlace), ("JumpLeap", Kind.OneShotInPlace), ("Fall", Kind.Loop), ("FallLeap", Kind.Loop), ("Land", Kind.OneShotInPlace),
             // JAM-019 Batch 3 (ledge set; ClimbUp keeps XZ and Y root motion for PlayerLedgeClimb)
@@ -67,7 +73,51 @@ namespace GameJam.Editor
         public static readonly string[] HitDeathRoles = { "HitFront", "HitBack", "HitLeft", "HitRight", "HitHeavy", "DeathForward", "DeathBackward" };
 
         // Clips whose authored yaw and XZ are kept (Based Upon: Original): Body Orientation would end the baked turn facing away from the wall.
-        public static readonly string[] OriginalOrientation = { "LedgeCatchTurn" };
+        public static readonly string[] OriginalOrientation = { "LedgeCatchTurn", "RopeClimbIdle", "RopeClimbUp", "RopeClimbDown", "RopeClimbTopOut" };
+
+        /// <summary>JAM-060 rope climb clips: the modeller set their import flags in the .meta files. <see cref="Apply"/> only compares and (when a flag differs) rewrites the clip flags for these; avatar and human description are left alone, so a re-run is byte-identical.</summary>
+        public static readonly string[] RopeClimbRoles = { "RopeClimbIdle", "RopeClimbUp", "RopeClimbDown", "RopeClimbTopOut" };
+
+        [MenuItem("GameJam/Player/Import CanopyScout Rope Climb Clips only (flags check)")]
+        public static void ApplyRopeClimbMenu() => Debug.Log(Apply(true, null, RopeClimbRoles));
+
+        static void SetClipFlags(ref ModelImporterClipAnimation clip, string role, Kind kind)
+        {
+            bool loop = kind == Kind.Loop || kind == Kind.LoopRootMotion || kind == Kind.LoopRootY;
+            clip.loopTime = loop;
+            clip.loop = loop;
+            clip.loopPose = loop;
+            clip.wrapMode = loop ? WrapMode.Loop : WrapMode.Once;
+            clip.lockRootRotation = kind != Kind.TurnInPlace;
+            clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0 || kind == Kind.LoopRootMotion;
+            clip.lockRootHeightY = kind != Kind.RootMotionFull && kind != Kind.LoopRootY && kind != Kind.OneShotRootAll;
+            clip.keepOriginalPositionY = true;
+            clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull && kind != Kind.LoopRootMotion && kind != Kind.OneShotRootAll;
+            clip.keepOriginalPositionXZ = System.Array.IndexOf(OriginalOrientation, role) >= 0;
+            clip.heightFromFeet = false;
+            clip.cycleOffset = 0f;
+        }
+
+        static bool SameFlags(ModelImporterClipAnimation a, ModelImporterClipAnimation b) =>
+            a.loopTime == b.loopTime && a.loop == b.loop && a.loopPose == b.loopPose && a.wrapMode == b.wrapMode && a.lockRootRotation == b.lockRootRotation
+            && a.keepOriginalOrientation == b.keepOriginalOrientation && a.lockRootHeightY == b.lockRootHeightY && a.keepOriginalPositionY == b.keepOriginalPositionY
+            && a.lockRootPositionXZ == b.lockRootPositionXZ && a.keepOriginalPositionXZ == b.keepOriginalPositionXZ && a.heightFromFeet == b.heightFromFeet
+            && Mathf.Approximately(a.cycleOffset, b.cycleOffset) && a.name == b.name;
+
+        static string ApplyFlagsOnly(string role, Kind kind)
+        {
+            var imp = AssetImporter.GetAtPath(FbxPath(role)) as ModelImporter;
+            if (imp == null) return $"{role}: no importer";
+            var existing = imp.clipAnimations;
+            if (existing.Length != 1) return $"{role}: expected 1 authored clip, found {existing.Length}; left alone";
+            var want = existing[0];
+            want.name = role;
+            SetClipFlags(ref want, role, kind);
+            if (SameFlags(existing[0], want)) return $"{role}: {kind} flags already match (not touched)";
+            imp.clipAnimations = new[] { want };
+            imp.SaveAndReimport();
+            return $"{role}: {kind} flags rewritten";
+        }
 
         public static string FbxPath(string role) => Folder + "CanopyScout_" + role + ".fbx";
 
@@ -100,6 +150,7 @@ namespace GameJam.Editor
             {
                 if (only.HasValue && kind != only.Value) continue;
                 if (onlyRoles != null && System.Array.IndexOf(onlyRoles, role) < 0) continue;
+                if (System.Array.IndexOf(RopeClimbRoles, role) >= 0) { report.AppendLine(ApplyFlagsOnly(role, kind)); continue; }
                 var path = FbxPath(role);
                 var imp = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (imp == null) { report.AppendLine($"{role}: no importer at {path}"); continue; }
@@ -141,7 +192,7 @@ namespace GameJam.Editor
                 if (defaults.Length == 0) { report.AppendLine($"{role}: no clips found after humanoid import"); continue; }
                 var clip = defaults[0];
                 clip.name = role;
-                bool loop = kind == Kind.Loop || kind == Kind.LoopRootMotion;
+                bool loop = kind == Kind.Loop || kind == Kind.LoopRootMotion || kind == Kind.LoopRootY;
                 clip.loopTime = loop;
                 clip.loop = loop;
                 clip.loopPose = loop;        // Loop Pose: closes the seam if the authored first and last frames differ slightly
@@ -150,9 +201,9 @@ namespace GameJam.Editor
                 // The roll bakes rotation and Y only: XZ stays as root motion, which PlayerAnimatorDriver forwards to the controller.
                 clip.lockRootRotation = kind != Kind.TurnInPlace; // turns keep the yaw as root rotation (read through Animator.deltaRotation)
                 clip.keepOriginalOrientation = System.Array.IndexOf(OriginalOrientation, role) >= 0 || kind == Kind.LoopRootMotion;
-                clip.lockRootHeightY = kind != Kind.RootMotionFull;
+                clip.lockRootHeightY = kind != Kind.RootMotionFull && kind != Kind.LoopRootY && kind != Kind.OneShotRootAll;
                 clip.keepOriginalPositionY = true;
-                clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull && kind != Kind.LoopRootMotion;
+                clip.lockRootPositionXZ = kind != Kind.OneShotRootMotion && kind != Kind.RootMotionFull && kind != Kind.LoopRootMotion && kind != Kind.OneShotRootAll;
                 clip.keepOriginalPositionXZ = System.Array.IndexOf(OriginalOrientation, role) >= 0; // the catch clip's XZ is authored against the root path (Original)
                 clip.heightFromFeet = false;
                 clip.cycleOffset = 0f;

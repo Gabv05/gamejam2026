@@ -51,6 +51,12 @@ namespace GameJam
         [SerializeField] string ropeGrabTrigger = "RopeGrab";
         [SerializeField] string ropeReleaseTrigger = "RopeRelease";
         [SerializeField] string ropeCatchTrigger = "RopeCatch";
+        [Header("Rope climb parameters (JAM-059)")]
+        [SerializeField] string ropeClimbingParameter = "RopeClimbing";
+        [SerializeField] string ropeClimbSpeedParameter = "RopeClimbSpeed";
+        [SerializeField] string ropeTopOutTrigger = "RopeTopOut";
+        [Tooltip("Imported clip whose length becomes the top out duration (0 until the modeller's clip is bound: PlayerRopeSwing uses RopeSwingConfig.topOutDuration).")]
+        [SerializeField] string ropeTopOutClipName = "RopeClimbTopOut";
         [Header("Wall run parameters (JAM-027; skipped when PlayerWallRun is absent)")]
         [SerializeField] string wallRunningParameter = "WallRunning";
         [SerializeField] string wallSideParameter = "WallSide";
@@ -124,6 +130,7 @@ namespace GameJam
 
         int speedHash, groundedHash, verticalHash, leapHash, hangingHash, climbingHash, rollingHash;
         int ropeSwingingHash, swingLeanHash, swingSpeedHash, ropeGrabHash, ropeReleaseHash, ropeCatchHash;
+        int ropeClimbingHash, ropeClimbSpeedHash, ropeTopOutHash;
         PlayerRopeSwing rope;
         int wallRunningHash, wallSideHash, wallRunStartHash, wallJumpHash;
         PlayerWallRun wallRun;
@@ -179,6 +186,9 @@ namespace GameJam
             ropeGrabHash = Animator.StringToHash(ropeGrabTrigger);
             ropeReleaseHash = Animator.StringToHash(ropeReleaseTrigger);
             ropeCatchHash = Animator.StringToHash(ropeCatchTrigger);
+            ropeClimbingHash = Animator.StringToHash(ropeClimbingParameter);
+            ropeClimbSpeedHash = Animator.StringToHash(ropeClimbSpeedParameter);
+            ropeTopOutHash = Animator.StringToHash(ropeTopOutTrigger);
             wallRunningHash = Animator.StringToHash(wallRunningParameter);
             wallSideHash = Animator.StringToHash(wallSideParameter);
             wallRunStartHash = Animator.StringToHash(wallRunStartTrigger);
@@ -253,6 +263,7 @@ namespace GameJam
                 rope.RopeGrabbed += OnRopeGrabbed;
                 rope.RopeCaught += OnRopeCaught;
                 rope.RopeReleased += OnRopeReleased;
+                rope.TopOutStarted += OnRopeTopOutStarted;
             }
             if (wallRun != null)
             {
@@ -299,6 +310,7 @@ namespace GameJam
                     rope.RopeGrabbed -= OnRopeGrabbed;
                     rope.RopeCaught -= OnRopeCaught;
                     rope.RopeReleased -= OnRopeReleased;
+                    rope.TopOutStarted -= OnRopeTopOutStarted;
                 }
                 if (wallRun != null)
                 {
@@ -354,6 +366,7 @@ namespace GameJam
             {
                 Check(ropeSwingingHash, ropeSwingingParameter); Check(swingLeanHash, swingLeanParameter); Check(swingSpeedHash, swingSpeedParameter);
                 Check(ropeGrabHash, ropeGrabTrigger); Check(ropeReleaseHash, ropeReleaseTrigger); Check(ropeCatchHash, ropeCatchTrigger);
+                Check(ropeClimbingHash, ropeClimbingParameter); Check(ropeClimbSpeedHash, ropeClimbSpeedParameter); Check(ropeTopOutHash, ropeTopOutTrigger);
             }
             if (wallRun != null)
             {
@@ -380,7 +393,7 @@ namespace GameJam
 
         void ReportClips()
         {
-            float climb = 0f, roll = 0f, vault = 0f, catchTurn = 0f;
+            float climb = 0f, roll = 0f, vault = 0f, catchTurn = 0f, topOut = 0f;
             foreach (var clip in animator.runtimeAnimatorController.animationClips)
             {
                 if (clip == null) continue;
@@ -388,10 +401,12 @@ namespace GameJam
                 else if (clip.name == rollClipName) roll = clip.length;
                 else if (clip.name == vaultClipName) vault = clip.length;
                 else if (clip.name == catchTurnClipName) catchTurn = clip.length;
+                else if (clip.name == ropeTopOutClipName) topOut = clip.length;
                 else if (melee != null) CheckKnifeClip(clip);
             }
             // 0 = no real LedgeCatchTurn clip (or no trigger): PlayerLedgeClimb then turns the body itself and the LedgeGrab clip plays.
             if (edgeCatch != null) edgeCatch.CatchClipLength = Has(catchTurnHash) ? catchTurn : 0f;
+            if (rope != null) rope.TopOutClipLength = Has(ropeTopOutHash) ? topOut : 0f;
             controller.ClimbClipLength = climb;
             controller.RollClipLength = roll;
             controller.VaultClipLength = vault;
@@ -451,6 +466,10 @@ namespace GameJam
             {
                 if (Has(swingLeanHash)) animator.SetFloat(swingLeanHash, rope.IsSwinging ? rope.SwingLean : 0f);
                 if (Has(swingSpeedHash)) animator.SetFloat(swingSpeedHash, rope.IsSwinging ? rope.SwingSpeed : 0f);
+                // JAM-059: -1 down, 0 hanging, +1 up. The climbing flag also holds while she hangs calm on a climbable rope, so the RopeClimb tree (idle child) takes over from the swing blend.
+                bool onClimbRope = rope.IsSwinging && !rope.IsToppingOut && rope.CurrentRope != null && rope.CurrentRope.Climbable && (rope.IsClimbing || rope.SwingSpeed < 0.12f);
+                if (Has(ropeClimbingHash)) animator.SetBool(ropeClimbingHash, onClimbRope && (rope.IsClimbing || Mathf.Abs(rope.ClimbSpeed01) > 0.02f));
+                if (Has(ropeClimbSpeedHash)) animator.SetFloat(ropeClimbSpeedHash, rope.IsSwinging ? rope.ClimbSpeed01 : 0f);
             }
             if (Has(wallRunningHash)) animator.SetBool(wallRunningHash, controller.IsWallRunning);
             if (wallRun != null && wallRun.IsRunning && Has(wallSideHash)) animator.SetFloat(wallSideHash, wallRun.Side); // holds its last value after the run (only the entry reads it)
@@ -600,6 +619,12 @@ namespace GameJam
             Fire(ropeCatchHash);
         }
 
+        void OnRopeTopOutStarted(RopeAnchor r)
+        {
+            Clear(jumpHash); Clear(landHash); Clear(rollHash); Clear(ropeReleaseHash); Clear(ropeGrabHash); Clear(ropeCatchHash);
+            Fire(ropeTopOutHash);
+        }
+
         void OnRopeReleased(RopeAnchor r, Vector3 velocity)
         {
             Clear(jumpHash); Clear(landHash); Clear(ropeGrabHash); Clear(ropeCatchHash);
@@ -656,7 +681,9 @@ namespace GameJam
         {
             if (animator == null) return;
             Clear(jumpHash); Clear(landHash); Clear(grabHash); Clear(climbHash); Clear(rollHash); Clear(dropHash); Clear(catchTurnHash);
-            Clear(ropeGrabHash); Clear(ropeReleaseHash); Clear(ropeCatchHash);
+            Clear(ropeGrabHash); Clear(ropeReleaseHash); Clear(ropeCatchHash); Clear(ropeTopOutHash);
+            if (Has(ropeClimbingHash)) animator.SetBool(ropeClimbingHash, false);
+            if (Has(ropeClimbSpeedHash)) animator.SetFloat(ropeClimbSpeedHash, 0f);
             Clear(wallRunStartHash); Clear(wallJumpHash); Clear(attackHash);
             if (Has(attackingHash)) animator.SetBool(attackingHash, false);
             if (Has(comboStepHash)) animator.SetInteger(comboStepHash, 0);
@@ -700,7 +727,7 @@ namespace GameJam
             if (animator == null) return;
             // Whatever was pending (jump, land, ledge, rope, swing, hit) must not fire after the death state is entered.
             Clear(jumpHash); Clear(landHash); Clear(grabHash); Clear(climbHash); Clear(rollHash); Clear(dropHash); Clear(catchTurnHash); Clear(vaultHash);
-            Clear(ropeGrabHash); Clear(ropeReleaseHash); Clear(ropeCatchHash); Clear(wallRunStartHash); Clear(wallJumpHash); Clear(attackHash);
+            Clear(ropeGrabHash); Clear(ropeReleaseHash); Clear(ropeCatchHash); Clear(ropeTopOutHash); Clear(wallRunStartHash); Clear(wallJumpHash); Clear(attackHash);
             Clear(hitHash); Clear(hitUpperHash); Clear(hitHeavyHash);
             if (Has(attackingHash)) animator.SetBool(attackingHash, false);
             if (Has(hitDirHash)) animator.SetInteger(hitDirHash, (int)d.Direction);

@@ -220,6 +220,46 @@ namespace GameJam
             PlaneNormal = Vector3.zero;
         }
 
+        /// <summary>
+        /// Climbing (JAM-059): changes the anchor-to-grip distance. Angular momentum about the anchor (r^2 * w) is conserved, so shortening the
+        /// pendulum spins it faster and lengthening it slows it; the energy caps then apply at the new length. No-op when detached.
+        /// </summary>
+        public void SetLength(float newLength)
+        {
+            if (!IsAttached) return;
+            newLength = Mathf.Max(0.05f, newLength);
+            if (Mathf.Abs(newLength - Length) < 1e-6f) return;
+            float k = (Length * Length) / (newLength * newLength);
+            Length = newLength;
+            AngularVelocity *= k;
+            ApplyCaps();
+        }
+
+        /// <summary>Extra exponential drag on the angular velocity, 1/s (the S brake, climbing damping).</summary>
+        public void Brake(float dt, float rate)
+        {
+            if (!IsAttached || rate <= 0f || dt <= 0f) return;
+            AngularVelocity *= Mathf.Exp(-rate * dt);
+        }
+
+        /// <summary>
+        /// Aimed swing (JAM-059): turns the swing plane about the vertical toward <paramref name="targetForward"/> (horizontal, either sense of the plane line
+        /// counts: it takes whichever is nearer so the plane never turns more than 90 degrees), by at most <paramref name="maxDegrees"/>. Returns the degrees turned.
+        /// </summary>
+        public float TurnPlaneToward(Vector3 targetForward, float maxDegrees)
+        {
+            if (!IsAttached || maxDegrees <= 0f) return 0f;
+            Vector3 t = new Vector3(targetForward.x, 0f, targetForward.z);
+            if (t.sqrMagnitude < 1e-6f || PlaneForward.sqrMagnitude < 0.5f) return 0f;
+            t.Normalize();
+            if (Vector3.Dot(t, PlaneForward) < 0f) t = -t;
+            float angle = Vector3.SignedAngle(PlaneForward, t, Vector3.up);
+            float step = Mathf.Clamp(angle, -maxDegrees, maxDegrees);
+            if (Mathf.Abs(step) < 1e-4f) return 0f;
+            SteerPlane(step);
+            return step;
+        }
+
         /// <summary>Re-seats the bob after a collision moved the body: new direction, angular velocity kept perpendicular to it.</summary>
         public void SetBobDirection(Vector3 direction)
         {

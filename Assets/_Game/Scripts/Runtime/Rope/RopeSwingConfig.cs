@@ -28,6 +28,63 @@ namespace GameJam
         [Tooltip("JAM-036 (optional): degrees per second that A/D turns the swing plane to steer toward the next rope. 0 = off.")]
         [Min(0f)] public float planeSteerDegPerSec = 0f;
 
+        [Header("Aimed swing (JAM-059)")]
+        [Tooltip("The swing plane turns toward the camera's flattened forward while swinging. Off = the plane set at the grab stays (old behaviour).")]
+        public bool aimSwing = true;
+        [Tooltip("Degrees per second the swing plane turns toward the camera aim.")]
+        [Min(0f)] public float aimTurnRate = 110f;
+        [Tooltip("S brakes the swing: extra exponential drag on the angular velocity, 1/s, at full input.")]
+        [Min(0f)] public float brakeDamping = 2.5f;
+        [Tooltip("Release: the horizontal launch is turned toward the aim when the swing moves within about 100 degrees of it (0 = keep the tangent, 1 = fully the aim).")]
+        [Range(0f, 1f)] public float releaseAimBlend = 1f;
+        [Tooltip("Below this horizontal release speed (m/s) the release is a backflip dismount away from the rope instead of an aimed launch.")]
+        [Min(0f)] public float dismountBelowSpeed = 1f;
+        [Tooltip("Horizontal speed of the backflip dismount (m/s), away from the way she faces.")]
+        [Min(0f)] public float dismountSpeed = 2.5f;
+        [Tooltip("Show a predicted landing arc (dotted line) while swinging. Runtime toggle: PlayerRopeSwing.AimIndicatorEnabled.")]
+        public bool showAimIndicator = true;
+        [Tooltip("Seconds of flight the aim arc shows.")]
+        [Min(0.2f)] public float aimArcSeconds = 1.6f;
+        [Tooltip("Optional unlit material for the arc. Empty: a URP Unlit (or Sprites/Default) material is made at run time. Assign one so the shader is kept in builds.")]
+        public Material aimArcMaterial;
+
+        [Header("Climbing (JAM-059)")]
+        [Tooltip("Metres per second climbing UP at full W. Matched to CanopyScout_RopeClimbUp: 0.80 m/s (0.8 m per 1.0 s cycle, unscaled rig) x 1.3 CharacterScale = 1.04.")]
+        [Min(0.1f)] public float climbSpeed = 1.04f;
+        [Tooltip("Metres per second climbing DOWN at full S. Matched to CanopyScout_RopeClimbDown: 0.60 m/s (0.72 m per 1.2 s cycle) x 1.3 = 0.78.")]
+        [Min(0.1f)] public float climbDownSpeed = 0.78f;
+        [Tooltip("Metres climbed per hand grip (about half a clip cycle: up 0.8 x 1.3 / 2 = 0.52, down 0.72 x 1.3 / 2 = 0.47; assumed two hand moves per cycle, check against the clip): raises PlayerRopeSwing.ClimbCycle (creak and grab cues).")]
+        [Min(0.1f)] public float climbCycleMetres = 0.5f;
+        [Tooltip("Seconds to ease the climb in and out (also drives the RopeClimbSpeed animator parameter).")]
+        [Min(0.01f)] public float climbSmoothing = 0.15f;
+        [Tooltip("W/S climb only while the grip moves slower than this (m/s). Faster than this, W pumps and S brakes (and Shift+W always pumps).")]
+        [Min(0f)] public float climbEngageSpeed = 1.5f;
+        [Tooltip("Once climbing, W/S keep climbing until the grip exceeds this speed (m/s).")]
+        [Min(0f)] public float climbKeepSpeed = 3f;
+        [Tooltip("While W/S climb, the swing is damped at this rate (1/s) so the rope settles instead of swaying.")]
+        [Min(0f)] public float climbSwingDamping = 3f;
+        [Tooltip("The rope end is not reachable: the grip stops this far above the free end (m).")]
+        [Min(0f)] public float bottomMargin = 0.35f;
+        [Tooltip("Seconds W must be held at the top before the top out starts.")]
+        [Min(0f)] public float topOutHold = 0.15f;
+        [Tooltip("Seconds S must be held at the bottom before she lets go or steps off.")]
+        [Min(0f)] public float bottomLetGoHold = 0.25f;
+        [Tooltip("At the bottom, ground within this distance below the soles means she steps off and stands; otherwise she lets go and drops (m).")]
+        [Min(0f)] public float stepOffHeight = 0.8f;
+        [Tooltip("Top out duration (s) when the animator driver reports no RopeClimbTopOut clip length (the clip is 2.0 s; the driver normally supplies it).")]
+        [Min(0.2f)] public float topOutDuration = 2.0f;
+        [Tooltip("Normalised top out time at which she lets go of the rope (clip frame 26 of 60 = 0.43): the rope is released and hidden from then on so it does not pass through her body.")]
+        [Range(0f, 1f)] public float topOutLetGo = 0.43f;
+        [Tooltip("Auto top out probe: farthest horizontal reach from the anchor (m).")]
+        [Min(0.3f)] public float topOutReach = 2.6f;
+        [Tooltip("Auto top out probe: the standing spot may be at most this far below the anchor (m), and at most topOutAboveAnchor above it.")]
+        [Min(0f)] public float topOutMaxBelowAnchor = 2.4f;
+        [Min(0f)] public float topOutAboveAnchor = 0.4f;
+        [Tooltip("Auto top out probe: free height needed above the standing spot (m).")]
+        [Min(0.5f)] public float topOutHeadroom = 1.8f;
+        [Tooltip("Auto top out probe: standing capsule radius (m).")]
+        [Min(0.1f)] public float topOutRadius = 0.35f;
+
         [Header("Catch")]
         [Tooltip("The hands must be within this distance of the rope line to catch it (metres). A RopeAnchor can override it.")]
         [Min(0.1f)] public float catchRadius = 1.2f;

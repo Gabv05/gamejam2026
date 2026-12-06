@@ -225,6 +225,28 @@ namespace GameJam
             FinishRespawn();
         }
 
+        /// <summary>
+        /// JAM-059: sends the player to the active respawn point (last checkpoint, else the scene's PlayerSpawn) without the death sequence: water, gap falls.
+        /// Every module is cleared by the Teleport. A dead player completes the normal respawn instead. Health is restored only when <paramref name="restoreHealth"/>.
+        /// </summary>
+        public void RespawnAtCheckpoint(bool restoreHealth = false)
+        {
+            if (!isActiveAndEnabled || controller == null) return;
+            if (IsDead) { Respawn(); return; }
+            ResolveRespawnPose(out Vector3 position, out float yaw);
+            internalTeleport = true;
+            controller.Teleport(position, yaw);
+            internalTeleport = false;
+            staggerTimer = 0f;
+            fallSpeed = 0f;
+            invulnerableTimer = Mathf.Max(invulnerableTimer, 0.5f);
+            if (restoreHealth && Current < maxHealth) { Current = maxHealth; HealthChanged?.Invoke(Current, maxHealth); }
+        }
+
+        /// <summary>True when a checkpoint has been set since the last <see cref="ClearCheckpoint"/>.</summary>
+        public bool HasCheckpoint => hasCheckpoint;
+        public Vector3 CheckpointPosition => checkpointPosition;
+
         /// <summary>Remembers where the next respawn happens (a checkpoint trigger calls this).</summary>
         public void SetCheckpoint(Vector3 position, float yawDegrees)
         {

@@ -2,6 +2,17 @@ using UnityEngine;
 
 namespace GameJam
 {
+    /// <summary>How the top of a climbable rope hands the player over to the ground (JAM-059).</summary>
+    public enum RopeTopOutMode
+    {
+        /// <summary>Probe around the anchor for standing room (prefers the cliff side). No room: she stops below the anchor.</summary>
+        Auto,
+        /// <summary>Use <see cref="RopeAnchor.TopOutTarget"/> (its position is the standing spot, its forward the facing).</summary>
+        Target,
+        /// <summary>Never top out; she stops at the minimum distance below the anchor.</summary>
+        None
+    }
+
     /// <summary>
     /// A rope in the level (JAM-021): a fixed anchor point, a length and a rest direction straight down. No Rigidbody and no rope physics.
     /// The player catches it when the hands are within the catch radius of the rope line (and inside the grab range); while it is held the
@@ -24,6 +35,19 @@ namespace GameJam
         [Tooltip("Optional. Only used to draw the catch radius gizmo at the shared value; the player's own config decides the catch.")]
         [SerializeField] RopeSwingConfig config;
 
+        [Header("Behaviour (JAM-059)")]
+        [Tooltip("W/S climb this rope.")]
+        [SerializeField] bool climbable = true;
+        [Tooltip("The rope can be swung (pumped, released with momentum). Off: it only holds and climbs (a cliff rope that should not pendulum).")]
+        [SerializeField] bool swingable = true;
+        [Tooltip("Closest the grip can climb to the anchor (m).")]
+        [SerializeField, Min(0.3f)] float topStopDistance = 1.1f;
+        [SerializeField] RopeTopOutMode topOutMode = RopeTopOutMode.Auto;
+        [Tooltip("Mode Target: standing spot (position) and facing (forward) on the ledge.")]
+        [SerializeField] Transform topOutTarget;
+        [Tooltip("Mode Auto: horizontal direction toward the ledge or cliff top (world space). Zero = look for a wall beside the rope and probe past it, then any direction.")]
+        [SerializeField] Vector3 topOutDirection = Vector3.zero;
+
         [Header("Visual")]
         [Tooltip("Preferred visual: skinned bone chain (verlet). When set and ready it replaces the LineRenderer.")]
         [SerializeField] RopeBendVisual bendVisual;
@@ -37,6 +61,13 @@ namespace GameJam
         [Tooltip("Seconds to ease the visual from rest to the held swing.")]
         [SerializeField, Min(0.01f)] float catchBlendTime = 0.15f;
 
+        public bool Climbable => climbable;
+        public bool Swingable => swingable;
+        /// <summary>Closest distance from the anchor the grip may climb to.</summary>
+        public float TopStopDistance => Mathf.Min(topStopDistance, Mathf.Max(0.3f, length - 0.3f));
+        public RopeTopOutMode TopOutMode => topOutMode;
+        public Transform TopOutTarget => topOutTarget;
+        public Vector3 TopOutDirection => topOutDirection;
         public Vector3 AnchorPosition => (anchorPoint != null ? anchorPoint : transform).position;
         public float Length => length;
         public float GrabMinDistance => Mathf.Min(grabMinDistance, length);
@@ -91,9 +122,22 @@ namespace GameJam
             heldSpeed01 = 0f;
         }
 
+        Renderer[] renderers;
+        bool hidden;
+
+        /// <summary>Hides or shows the rope's renderers (the top out lets go and the rope would pass through her body).</summary>
+        public void SetVisualHidden(bool value)
+        {
+            if (value == hidden) return;
+            hidden = value;
+            if (renderers == null) renderers = GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++) if (renderers[i] != null) renderers[i].enabled = !value;
+        }
+
         /// <summary>Immediate reset to rest (restart, teleport, disable).</summary>
         public void ResetToRest()
         {
+            SetVisualHidden(false);
             IsHeld = false;
             heldSpeed01 = 0f;
             visualDir = Vector3.down;
@@ -112,7 +156,7 @@ namespace GameJam
             else UpdateLine();
         }
 
-        void OnDisable() => IsHeld = false;
+        void OnDisable() { IsHeld = false; SetVisualHidden(false); }
 
         bool BendReady => bendVisual != null && bendVisual.IsReady;
 
@@ -179,6 +223,12 @@ namespace GameJam
             float radius = CatchRadius(config != null ? config.catchRadius : 1.2f);
             Gizmos.DrawWireSphere(RestEnd, radius);
             Gizmos.DrawWireSphere(a + Vector3.down * (GrabMinDistance + (length - GrabMinDistance) * 0.5f), radius);
+            if (climbable)
+            {
+                Gizmos.color = new Color(1f, 0.55f, 0.1f, 0.9f);
+                Gizmos.DrawWireCube(a + Vector3.down * TopStopDistance, new Vector3(0.25f, 0.04f, 0.25f)); // highest the grip climbs
+                if (topOutMode == RopeTopOutMode.Target && topOutTarget != null) Gizmos.DrawLine(a, topOutTarget.position);
+            }
         }
     }
 }

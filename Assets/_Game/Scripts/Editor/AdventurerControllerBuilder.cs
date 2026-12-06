@@ -40,6 +40,8 @@ namespace GameJam.Editor
             ("LedgeGrab", "LedgeGrab"), ("LedgeHang", "LedgeHang"), ("LedgeShimmyLeft", "LedgeShimmyLeft"), ("LedgeShimmyRight", "LedgeShimmyRight"), ("ClimbUp", "ClimbUp"), ("LedgeDrop", "LedgeDrop"), ("Vault", "Vault"),
             ("RopeGrab", "RopeGrab"), ("RopeHang", "RopeHang"), ("RopeRelease", "RopeRelease"), ("RopeReachAir", "RopeReachAir"), ("RopeCatch", "RopeCatch"),
             ("RopeSwing:-1.0", "RopeSwingBack"), ("RopeSwing:1.0", "RopeSwingForward"),
+            // JAM-059/060 rope climbing (absent FBX: the slots stay on RopeHang placeholders with a playback speed, TopOut on ClimbUp)
+            ("RopeClimb:-1.0", "RopeClimbDown"), ("RopeClimb:0.0", "RopeClimbIdle"), ("RopeClimb:1.0", "RopeClimbUp"), ("RopeTopOut", "RopeClimbTopOut"),
             // JAM-027/028 wall run clips (in place; imported by CanopyScoutClipImporter)
             ("WallRunLeft", "WallRunLeft"), ("WallRunRight", "WallRunRight"), ("WallJumpLeft", "WallJumpLeft"), ("WallJumpRight", "WallJumpRight"),
             // JAM-033 knife melee (in place, played on the UpperBody / Grip layers; absent FBX: the slash states borrow LedgeGrab until the modeller delivers)
@@ -88,7 +90,7 @@ namespace GameJam.Editor
                     if (cs.state.name == "Strafe") continue; // JAM-051: the 2D strafe tree is rebuilt from the StrafeXxx clips (a 2D child has no 1D threshold to key on)
                     if (cs.state.motion is BlendTree bt)
                     {
-                        string prefix = cs.state.name == RopeSwingState ? "RopeSwing:" : "Loco:";
+                        string prefix = cs.state.name == RopeSwingState ? "RopeSwing:" : cs.state.name == RopeClimbState ? "RopeClimb:" : "Loco:";
                         foreach (var c in bt.children)
                             if (c.motion != null) kept[prefix + c.threshold.ToString("F1")] = c.motion;
                     }
@@ -142,6 +144,9 @@ namespace GameJam.Editor
             controller.AddParameter("RopeGrab", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("RopeRelease", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("RopeCatch", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("RopeClimbing", AnimatorControllerParameterType.Bool);  // JAM-059: hanging on a climbable rope (idle child) or climbing it
+            controller.AddParameter("RopeClimbSpeed", AnimatorControllerParameterType.Float); // -1 down .. 0 hang .. +1 up
+            controller.AddParameter("RopeTopOut", AnimatorControllerParameterType.Trigger);  // JAM-059: climbing over the ledge at the anchor
             // Wall run (JAM-027): PlayerAnimatorDriver feeds these from PlayerWallRun.
             controller.AddParameter("WallRunning", AnimatorControllerParameterType.Bool);  // authority for leaving the WallRun states
             controller.AddParameter("WallSide", AnimatorControllerParameterType.Float);    // -1 wall on the left, +1 wall on the right (read at entry)
@@ -552,6 +557,9 @@ namespace GameJam.Editor
         // RopeSwing blend tree children RopeSwingBack (SwingLean -1), RopeHang (0, shares the RopeHang state clip), RopeSwingForward (+1).
         // Until the modeller's clips (JAM-022) exist the slots borrow the ledge/jump clips of the same controller (placeholders, not the final look).
         public const string RopeSwingState = "RopeSwing";
+        public const string RopeClimbState = "RopeClimb";
+        // JAM-059 placeholders until JAM-060's clips arrive: up and down play RopeHang at these speeds, idle plays RopeHang, TopOut plays ClimbUp. Change and rebuild.
+        public const float RopeClimbUpPlaceholderSpeed = 1.8f, RopeClimbDownPlaceholderSpeed = 1.4f;
         static readonly (string slot, string borrow)[] RopeStateSlots =
         {
             ("RopeGrab", "LedgeGrab"), ("RopeHang", "LedgeHang"), ("RopeRelease", "JumpLeap"), ("RopeReachAir", "FallLeap"), ("RopeCatch", "LedgeGrab")
@@ -566,7 +574,23 @@ namespace GameJam.Editor
             var release = sm.AddState("RopeRelease", new Vector3(1560, -160));
             var catchS = sm.AddState("RopeCatch", new Vector3(1560, -60));
             var reach = sm.AddState("RopeReachAir", new Vector3(1820, -160));
-            foreach (var st in new[] { grab, hang, swing, release, catchS, reach }) st.writeDefaultValues = true;
+            var climb = sm.AddState(RopeClimbState, new Vector3(1300, 140));
+            var topOut = sm.AddState("RopeTopOut", new Vector3(1560, 140));
+            foreach (var st in new[] { grab, hang, swing, release, catchS, reach, climb, topOut }) st.writeDefaultValues = true;
+
+            var climbTree = new BlendTree
+            {
+                name = "RopeClimbBlend",
+                blendType = BlendTreeType.Simple1D,
+                blendParameter = "RopeClimbSpeed",
+                useAutomaticThresholds = false,
+                hideFlags = HideFlags.HideInHierarchy
+            };
+            AssetDatabase.AddObjectToAsset(climbTree, controller);
+            climbTree.AddChild(null, -1f); // RopeClimbDown
+            climbTree.AddChild(null, 0f);  // RopeClimbIdle
+            climbTree.AddChild(null, 1f);  // RopeClimbUp
+            climb.motion = climbTree;
 
             var tree = new BlendTree
             {
@@ -583,7 +607,7 @@ namespace GameJam.Editor
             swing.motion = tree;
 
             // Any state: the driver raises these on the frame of a catch or let-go. Any-state transitions are checked before the state's own exits.
-            foreach (var (trigger, target, duration) in new[] { ("RopeGrab", grab, 0.1f), ("RopeCatch", catchS, 0.1f), ("RopeRelease", release, 0.08f) })
+            foreach (var (trigger, target, duration) in new[] { ("RopeGrab", grab, 0.1f), ("RopeCatch", catchS, 0.1f), ("RopeRelease", release, 0.08f), ("RopeTopOut", topOut, 0.12f) })
             {
                 var any = sm.AddAnyStateTransition(target);
                 any.hasExitTime = false; any.hasFixedDuration = true; any.duration = duration; any.canTransitionToSelf = false;
@@ -591,6 +615,12 @@ namespace GameJam.Editor
                 any.AddCondition(AnimatorConditionMode.If, 0f, trigger);
             }
 
+            // JAM-059: on a climbable rope the hang pose is the climb tree's idle child. These come before the hang/swing exits so they win the tie.
+            var climbing = ("RopeClimbing", AnimatorConditionMode.If, 0f);
+            var notClimbing = ("RopeClimbing", AnimatorConditionMode.IfNot, 0f);
+            foreach (var s2 in new[] { grab, catchS, hang, swing }) Transition(s2, climb, false, 0f, 0.15f, climbing);
+            Transition(climb, swing, false, 0f, 0.2f, notClimbing, ("SwingSpeed", AnimatorConditionMode.Greater, 0.06f));
+            Transition(climb, hang, false, 0f, 0.2f, notClimbing);
             Transition(grab, hang, true, 0.9f, 0.1f);
             Transition(catchS, hang, true, 0.9f, 0.1f);
             Transition(hang, swing, false, 0f, 0.15f, ("SwingSpeed", AnimatorConditionMode.Greater, 0.12f));
@@ -601,12 +631,15 @@ namespace GameJam.Editor
             var grounded = ("Grounded", AnimatorConditionMode.If, 0f);
             var notGrounded = ("Grounded", AnimatorConditionMode.IfNot, 0f);
             var moving = ("Speed", AnimatorConditionMode.Greater, 0.1f);
-            foreach (var s in new[] { grab, hang, swing, catchS })
+            foreach (var s in new[] { grab, hang, swing, catchS, climb, topOut })
             {
                 Transition(s, loco, false, 0f, 0.1f, notRoping, grounded, moving);
                 Transition(s, idle, false, 0f, 0.1f, notRoping, grounded);
                 Transition(s, fallLeap, false, 0f, 0.1f, notRoping, notGrounded);
             }
+
+            // The Original-basis climb clips leave the body about 6.6 cm behind the root (x CharacterScale): hide the pop into Idle/Loco with a longer exit blend.
+            foreach (var t in topOut.transitions) t.duration = 0.2f;
 
             // Release plays out, then the air pose; a touchdown during it behaves like any other air state.
             Transition(release, roll, false, 0f, 0.05f, ("Roll", AnimatorConditionMode.If, 0f));
@@ -810,6 +843,24 @@ namespace GameJam.Editor
                 st.motion = Resolve(slot, borrow);
                 if (st.motion != null) filled++;
             }
+            // JAM-059 climb tree and top out: a real clip when the modeller's FBX is bound, else RopeHang (up/down at a playback speed) and ClimbUp.
+            var topOutState = Find("RopeTopOut");
+            if (topOutState != null) { topOutState.motion = Resolve("RopeTopOut", "ClimbUp"); if (topOutState.motion != null) filled++; }
+            var climbState = Find(RopeClimbState);
+            if (climbState != null && climbState.motion is BlendTree climbTree)
+            {
+                Motion hangMotion = Find("RopeHang")?.motion;
+                var cc = climbTree.children;
+                string[] keys = { "RopeClimb:-1.0", "RopeClimb:0.0", "RopeClimb:1.0" };
+                float[] placeholderSpeed = { RopeClimbDownPlaceholderSpeed, 1f, RopeClimbUpPlaceholderSpeed };
+                for (int i = 0; i < 3; i++)
+                {
+                    cc[i].motion = Resolve(keys[i], "RopeHang");
+                    cc[i].timeScale = cc[i].motion != null && cc[i].motion == hangMotion ? placeholderSpeed[i] : 1f;
+                    if (cc[i].motion != null) filled++;
+                }
+                climbTree.children = cc;
+            }
             var swing = Find(RopeSwingState);
             if (swing != null && swing.motion is BlendTree tree)
             {
@@ -823,7 +874,7 @@ namespace GameJam.Editor
             return filled;
         }
 
-        /// <summary>Swaps a rope motion slot (RopeGrab, RopeHang, RopeRelease, RopeReachAir, RopeCatch, RopeSwingBack, RopeSwingForward) for a real clip, keeping everything else.</summary>
+        /// <summary>Swaps a rope motion slot (RopeGrab, RopeHang, RopeRelease, RopeReachAir, RopeCatch, RopeSwingBack, RopeSwingForward, RopeClimbDown, RopeClimbIdle, RopeClimbUp, RopeTopOut) for a real clip, keeping everything else.</summary>
         public static string SetRopeClip(string controllerPath, string slot, AnimationClip clip)
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
@@ -832,6 +883,15 @@ namespace GameJam.Editor
             foreach (var cs in sm.states)
             {
                 if (cs.state.name == slot) { cs.state.motion = clip; if (slot == "RopeHang") SyncSwingNeutral(sm, clip); EditorUtility.SetDirty(controller); AssetDatabase.SaveAssets(); return "set state " + slot; }
+                if (cs.state.name == RopeClimbState && cs.state.motion is BlendTree cbt && (slot == "RopeClimbDown" || slot == "RopeClimbIdle" || slot == "RopeClimbUp"))
+                {
+                    var cch = cbt.children;
+                    int idx = slot == "RopeClimbDown" ? 0 : slot == "RopeClimbIdle" ? 1 : 2;
+                    cch[idx].motion = clip; cch[idx].timeScale = 1f;
+                    cbt.children = cch;
+                    EditorUtility.SetDirty(controller); AssetDatabase.SaveAssets();
+                    return "set climb child " + slot;
+                }
                 if (cs.state.name == RopeSwingState && cs.state.motion is BlendTree bt && (slot == "RopeSwingBack" || slot == "RopeSwingForward"))
                 {
                     var children = bt.children;
