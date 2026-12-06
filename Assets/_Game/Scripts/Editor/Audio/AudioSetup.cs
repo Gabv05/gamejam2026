@@ -228,7 +228,7 @@ namespace GameJam.Editor
                 Vo("ledgeGrabVO", "VO_LedgeGrab", 0.6f, 0, V("LEDGEGRAB_01")),
                 Vo("climbUpVO", "VO_ClimbUp", 0.6f, 0, V("CLIMBUP_01")),
                 Vo("edgeCatchVO", "VO_EdgeCatch", 1f, 1, V("EDGECATCH_01")),
-                Vo("ropeReleaseVO", "VO_RopeRelease", 0.6f, 0, V("ROPEREL_01")),
+                // ropeReleaseVO intentionally unset: "Whoo!" (VO_ROPEREL_01) rejected by Lewis 2026-12-06 (JAM-063); the clip file and Cue_VO_RopeRelease stay, SFX_ROPE_RELEASE still plays.
                 Vo("wallJumpVO", "VO_WallJump", 0.5f, 0, V("WALLJUMP_01")),
                 Vo("atk1VO", "VO_Atk1", 0.15f, 0, V("ATK1_01")),
                 Vo("atk2VO", "VO_Atk2", 0.15f, 0, V("ATK2_01")),

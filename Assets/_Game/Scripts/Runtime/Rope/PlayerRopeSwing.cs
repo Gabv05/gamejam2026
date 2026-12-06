@@ -124,7 +124,8 @@ namespace GameJam
             AimIndicatorEnabled = config.showAimIndicator;
             ClearState();
             RefreshRopes();
-            if (indicator == null && !TryGetComponent(out indicator)) indicator = gameObject.AddComponent<RopeAimIndicator>();
+            // JAM-063: the aim arc is off (Lewis 2026-12-06). It is only created when config.showAimIndicator is turned on again.
+            if (config.showAimIndicator && indicator == null && !TryGetComponent(out indicator)) indicator = gameObject.AddComponent<RopeAimIndicator>();
         }
 
         void OnDisable() => Cleanup();
@@ -310,7 +311,7 @@ namespace GameJam
             bool settled = blendTimer <= 0f;
             aim = controller.CameraForwardFlat();
 
-            // Input. W/S: climb while the rope is calm (and climbable), otherwise pump (W) and brake (S). Shift+W always pumps. A/D are unused while swinging.
+            // Input. W/S: climb while the rope is calm (and climbable), otherwise pump (W forward swing, S back swing, timed with the motion). Shift+W/S always pumps. A/D are unused while swinging.
             Vector2 input = Vector2.zero;
             InputAction move = controller.MoveInput;
             if (settled && move != null) input = move.ReadValue<Vector2>();
@@ -382,28 +383,27 @@ namespace GameJam
             }
             else if (!wantClimb && settled)
             {
-                if (fwd > dz)
+                if (Mathf.Abs(fwd) > dz)
                 {
-                    float strength = Mathf.Clamp01((fwd - dz) / (1f - dz));
-                    Vector3 inTan = Vector3.ProjectOnPlane(aim, momentum.BobDirection);
+                    // Classic pendulum pump (JAM-063): W pushes toward the aim, S pushes away from it, and a push only counts while the swing is moving the same way.
+                    // Hold W through the forward swing and S through the back swing (or alternate) to build amplitude both ways.
+                    float strength = Mathf.Clamp01((Mathf.Abs(fwd) - dz) / (1f - dz));
+                    Vector3 wish = aim * Mathf.Sign(fwd);
+                    Vector3 inTan = Vector3.ProjectOnPlane(wish, momentum.BobDirection);
                     Vector3 vTan = momentum.TangentVelocity;
                     float speed = vTan.magnitude;
                     if (speed > config.pumpMinSpeed)
                     {
-                        // Only pushes in time with the swing count: the aim must line up with the motion.
                         pumpDir = vTan / speed;
                         pump = Mathf.Clamp01(Vector3.Dot(inTan, pumpDir)) * strength;
                     }
                     else if (inTan.sqrMagnitude > 0.01f)
                     {
-                        pumpDir = inTan.normalized; // from rest, Shift+W (or W on a rope that cannot climb) starts the swing toward the aim
+                        pumpDir = inTan.normalized; // from rest W starts the swing toward the aim, S away from it
                         pump = strength * Mathf.Clamp01(inTan.magnitude);
                     }
                 }
-                else if (fwd < -dz)
-                {
-                    momentum.Brake(dt, config.brakeDamping * Mathf.Clamp01((-fwd - dz) / (1f - dz)));
-                }
+                else momentum.Brake(dt, config.idleDamping); // no input: the swing dies away slowly
             }
             momentum.Step(dt, pump, pumpDir);
 
@@ -497,7 +497,7 @@ namespace GameJam
 
         /// <summary>
         /// Launch velocity a release would give right now (JAM-059; also what the aim arc draws). Launch: tangent x releaseBoost plus the up kick, with the horizontal part
-        /// turned toward the camera aim when the swing moves within about 100 degrees of it; a nearly still hang does a backflip dismount away from the way she faces.
+        /// turned toward the camera aim when the swing moves within about 100 degrees of it; a nearly still hang does a backflip dismount away from the way she faces. JAM-063: the horizontal speed is the real tangent speed at the release moment (releaseBoost 1), no normalisation.
         /// Not a launch: the plain tangent velocity.
         /// </summary>
         public Vector3 PredictRelease(bool launch)

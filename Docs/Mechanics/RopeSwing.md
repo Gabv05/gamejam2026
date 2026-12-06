@@ -50,9 +50,9 @@ Status: code applied, compiled, not play-tested (Lewis tests). Owner: gameplay s
 ### Controls (rope)
 | Input | Calm hang on a climbable rope | Swinging (grip faster than 1.5 m/s) or non-climbable rope |
 |---|---|---|
-| W | climb up (top out at the top) | pump in time with the swing, toward the camera aim |
-| S | climb down (step off / let go at the bottom) | brake (extra drag, `brakeDamping`) |
-| Shift + W | pump from rest (start a swing toward the aim) | pump |
+| W | climb up (top out at the top) | pump on the forward swing (toward the camera aim), timed with the motion |
+| S | climb down (step off / let go at the bottom) | pump on the back swing (away from the aim), timed with the motion; no brake: with no W/S the swing dies away slowly (`idleDamping`) |
+| Shift + W / S | pump from rest (start a swing toward / away from the aim) | pump |
 | A / D | unused (optional plane steer `planeSteerDegPerSec`, off) | unused |
 | Mouse / camera | she turns to face the aim; the swing plane turns toward it | the plane turns toward it at `aimTurnRate`, the release is aimed |
 | Jump (fresh press) | backflip dismount away from the way she faces (`dismountSpeed` 2.5 m/s) | release: tangent x `releaseBoost`, horizontal part turned toward the aim when within about 100 degrees of it; a rope in reach takes the momentum instead (chain) |
@@ -83,3 +83,11 @@ Per rope (RopeAnchor): `climbable` (default on), `swingable` (default on; off = 
 4. Swing a chain rope: turn the camera while swinging and the swing turns with it; W pumps toward the aim, S brakes; Jump flies toward the aim; the arc matches where she lands; she can still catch the next rope.
 5. Fall into the water volume: splash, annoyed line, back at the last checkpoint after about 0.8 s, no rope held, no stuck animator state.
 6. Console clean.
+
+
+### JAM-063 (2026-12-06): swing feel
+- Whoo VO removed: `ropeReleaseVO` is unassigned in PlayerAudioCues.asset and AudioSetup no longer assigns it (the clip VO_ROPEREL_01.wav and Cue_VO_RopeRelease stay). The ROPE_RELEASE whoosh still plays.
+- Pump both ways: W pumps while the swing moves toward the aim, S while it moves away; hold W through the forward swing and S through the back swing. `brakeDamping` is gone; `idleDamping` 0.12/s slowly damps a swing with no W/S input. Camera aim still turns the plane. Cap `maxSwingAngle` 75.
+- Release: the real tangent velocity (`releaseBoost` 1.0, horizontal part turned toward the aim), plus `releaseUpKick` 1.71 m/s up. No other clamp (air momentum is kept through the flight). Dismount backflip below 1 m/s stays.
+- The aim arc is off (`showAimIndicator` false, RopeAimIndicator is no longer added at run time; the class stays).
+- A rope that W/S would climb (default `climbable` on) does not pump from rest with W/S: use Shift+W/S, or set `climbable` off on swing-only ropes such as the river rope.

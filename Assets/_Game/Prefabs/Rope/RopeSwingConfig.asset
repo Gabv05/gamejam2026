@@ -21,6 +21,33 @@ MonoBehaviour:
   inputDeadzone: 0.1
   planeDamping: 10
   planeSteerDegPerSec: 0
+  aimSwing: 1
+  aimTurnRate: 110
+  idleDamping: 0.12
+  releaseAimBlend: 1
+  dismountBelowSpeed: 1
+  dismountSpeed: 2.5
+  showAimIndicator: 0
+  aimArcSeconds: 1.6
+  aimArcMaterial: {fileID: 0}
+  climbSpeed: 1.04
+  climbDownSpeed: 0.78
+  climbCycleMetres: 0.5
+  climbSmoothing: 0.15
+  climbEngageSpeed: 1.5
+  climbKeepSpeed: 3
+  climbSwingDamping: 3
+  bottomMargin: 0.35
+  topOutHold: 0.15
+  bottomLetGoHold: 0.25
+  stepOffHeight: 0.8
+  topOutDuration: 2
+  topOutLetGo: 0.43
+  topOutReach: 2.6
+  topOutMaxBelowAnchor: 2.4
+  topOutAboveAnchor: 0.4
+  topOutHeadroom: 1.8
+  topOutRadius: 0.35
   catchRadius: 1.56
   gripHeight: 2.275
   gripLocal: {x: 0.052, y: 2.5181, z: 0.0923}
@@ -34,7 +61,7 @@ MonoBehaviour:
   obstructionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  releaseBoost: 1.1
+  releaseBoost: 1
   releaseUpKick: 1.7103
   releaseHoldSeconds: 0.15
   minSwingTime: 0.2

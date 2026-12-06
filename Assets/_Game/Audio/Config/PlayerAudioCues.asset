@@ -17,7 +17,7 @@ MonoBehaviour:
   ledgeGrabVO: {fileID: 11400000, guid: e35e1d493e4784db5bf9142e297d5a90, type: 2}
   climbUpVO: {fileID: 11400000, guid: 43c51c6f37b2c4ecdb003e142ca83f16, type: 2}
   edgeCatchVO: {fileID: 11400000, guid: 773d34c0eb52b475aa8c6518e7bc3824, type: 2}
-  ropeReleaseVO: {fileID: 11400000, guid: 127f84fe6d3ca4687ac7bf6b10260216, type: 2}
+  ropeReleaseVO: {fileID: 0}
   wallJumpVO: {fileID: 11400000, guid: 3ded611d7be9a4c708fdb853fb2d9a10, type: 2}
   atk1VO: {fileID: 11400000, guid: 3598af79c9fc24bd9a8ed3e3a30269f1, type: 2}
   atk2VO: {fileID: 11400000, guid: 2d082c1f4c59c4d6d8bcc5cc64ac748f, type: 2}

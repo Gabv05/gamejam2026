@@ -33,16 +33,16 @@ namespace GameJam
         public bool aimSwing = true;
         [Tooltip("Degrees per second the swing plane turns toward the camera aim.")]
         [Min(0f)] public float aimTurnRate = 110f;
-        [Tooltip("S brakes the swing: extra exponential drag on the angular velocity, 1/s, at full input.")]
-        [Min(0f)] public float brakeDamping = 2.5f;
+        [Tooltip("JAM-063: with no W/S input the swing dies away at this extra exponential rate, 1/s (0 = only airDamping). Keep it small: it must not eat a big swing between pumps.")]
+        [Min(0f)] public float idleDamping = 0.12f;
         [Tooltip("Release: the horizontal launch is turned toward the aim when the swing moves within about 100 degrees of it (0 = keep the tangent, 1 = fully the aim).")]
         [Range(0f, 1f)] public float releaseAimBlend = 1f;
         [Tooltip("Below this horizontal release speed (m/s) the release is a backflip dismount away from the rope instead of an aimed launch.")]
         [Min(0f)] public float dismountBelowSpeed = 1f;
         [Tooltip("Horizontal speed of the backflip dismount (m/s), away from the way she faces.")]
         [Min(0f)] public float dismountSpeed = 2.5f;
-        [Tooltip("Show a predicted landing arc (dotted line) while swinging. Runtime toggle: PlayerRopeSwing.AimIndicatorEnabled.")]
-        public bool showAimIndicator = true;
+        [Tooltip("Show a predicted landing arc while swinging. OFF (JAM-063, Lewis 2026-12-06): when off, RopeAimIndicator is never added to the player.")]
+        public bool showAimIndicator = false;
         [Tooltip("Seconds of flight the aim arc shows.")]
         [Min(0.2f)] public float aimArcSeconds = 1.6f;
         [Tooltip("Optional unlit material for the arc. Empty: a URP Unlit (or Sprites/Default) material is made at run time. Assign one so the shader is kept in builds.")]
