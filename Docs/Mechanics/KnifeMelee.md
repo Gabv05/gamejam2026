@@ -59,3 +59,8 @@ Clips (modeller, in place, `Assets/_Game/Art/Animations/CanopyScout/CanopyScout_
 2. One input action (left click); no hold or charge.
 3. Damage is out of scope: events and an empty hook only.
 4. No camera or time effects (hit stop) in v1.
+
+## JAM-068: single-swing recovery
+
+Cause: the combat stance (PlayerController.Stance) lingered `combatStanceLinger` = 3 s after every swing: strafe pose, body locked to the camera, speed capped to the strafe run speed, sprint ignored, no turn-in-place. The swing itself was fine (KnifeSlash1 0.467 s, hit 0.167 to 0.267 s, 0.2 s tail, 0.12 s exit blend, upper body only, legs free).
+Fix: linger now 0.35 s (code default and Player.prefab), and a Sprint press while moving ends the linger at once. Combo chain unchanged (comboOpen 0.267, comboClose 0.4, buffer 0.25). Swing end to full locomotion: before about 0.2 + 0.12 + 3.0 = 3.3 s of restricted movement, after about 0.35 s.

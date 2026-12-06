@@ -45,7 +45,7 @@ PARTS = {}
 CUR = {"t": None}
 def acc(part):
     k = (CUR["t"], part)
-    if k not in PARTS: PARTS[k] = {"v": [], "f": [], "m": [], "uv": [], "smooth": []}
+    if k not in PARTS: PARTS[k] = {"v": [], "f": [], "m": [], "uv": [], "smooth": [], "bid": []}
     return PARTS[k]
 
 def uv_for(co, n, mat, bounds):
@@ -58,15 +58,20 @@ def uv_for(co, n, mat, bounds):
     if ax == 0: return (co[1] / s, co[2] / s)
     return (co[0] / s, co[2] / s)
 
-def add_bm(bm, mat, part="S", top_mat=None, smooth=False):
-    a = acc(part); base = len(a["v"])
+BOXES = []  # (temple, part, bid, min, max) of axis-aligned boxes: used to cull fully covered faces
+BID = [0]
+def add_bm(bm, mat, part="S", top_mat=None, smooth=False, aabb=None):
+    a = acc(part); base = len(a["v"]); BID[0] += 1; bid = BID[0]
+    if aabb: BOXES.append((CUR["t"], part, bid, aabb[0], aabb[1]))
     bmin = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
     bmax = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
+    if bm.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)  # never ship an inside-out part
+    bm.normal_update()
     for v in bm.verts: a["v"].append(tuple(v.co))
     bm.verts.index_update()
     for f in bm.faces:
         m = top_mat if (top_mat and f.normal.z > 0.7) else mat
-        a["f"].append([v.index + base for v in f.verts]); a["m"].append(m); a["smooth"].append(smooth)
+        a["f"].append([v.index + base for v in f.verts]); a["m"].append(m); a["smooth"].append(smooth); a["bid"].append(bid)
         a["uv"].append([uv_for(l.vert.co, f.normal, m, (bmin, bmax)) for l in f.loops])
     bm.free()
 
@@ -84,7 +89,7 @@ def box(x0, x1, y0, y1, z0, z1, mat="Limestone", part="S", bev=0.06, top=None, r
             print("bevel failed", e)
     if rot: bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Euler(rot).to_matrix())
     bmesh.ops.translate(bm, verts=bm.verts, vec=Vector(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)))
-    add_bm(bm, mat, part, top)
+    add_bm(bm, mat, part, top, aabb=None if rot else ((x0, y0, z0), (x1, y1, z1)))
 
 def boxc(cx, cy, cz, sx, sy, sz, mat, part="V", bev=0.04, rot=None):
     box(cx - sx / 2, cx + sx / 2, cy - sy / 2, cy + sy / 2, cz - sz / 2, cz + sz / 2, mat, part, bev, rot=rot)
@@ -122,7 +127,7 @@ def rubble(cx, cy, z, n=5, spread=1.2):
         boxc(cx + random.uniform(-spread, spread), cy + random.uniform(-spread, spread), z + s * 0.35, s, s * random.uniform(0.6, 1.3), s * 0.7,
              "Mossy", "V", 0.05, rot=(random.uniform(-0.4, 0.4), random.uniform(-0.4, 0.4), random.uniform(0, 3.1)))
 
-def stairs(x0, x1, y0, y1, zlo, zhi, part_ramp=True, mat="Mossy"):
+def stairs(x0, x1, y0, y1, zlo, zhi, part_ramp=True, mat="Mossy", stringers=True):
     """Flight along +Y from (y0, zlo) up to (y1, zhi). Visual steps + one collision ramp."""
     rise = zhi - zlo; n = max(1, int(round(abs(rise) / 0.3))); run = (y1 - y0) / n
     for i in range(n):
@@ -134,7 +139,7 @@ def stairs(x0, x1, y0, y1, zlo, zhi, part_ramp=True, mat="Mossy"):
         for f in ((0, 1, 2, 3), (7, 6, 1, 0), (3, 2, 5, 4), (0, 3, 4, 7), (1, 6, 5, 2), (4, 5, 6, 7)): bm.faces.new([v[i] for i in f])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add_bm(bm, "Mossy", "C")
     # side stringers
-    for xa, xb in ((x0 - 0.5, x0), (x1, x1 + 0.5)):
+    for xa, xb in (((x0 - 0.5, x0), (x1, x1 + 0.5)) if stringers else ()):
         box(xa, xb, y0, y1, zlo - 0.5, zhi + 0.3, "Mossy", "S", 0.05)
 
 def stairs_down(x0, x1, y0, y1, zhi, zlo):
@@ -176,7 +181,7 @@ def segments(a, b, gaps):
 
 # ---------------------------------------------------------------- room
 def room(x0, x1, y0, y1, fz, ceil, walls="SNWE", doors=(), sky=(), base=None, dress="SNWE", pil=5.0,
-         floor=True, pits=(), wallmat="Limestone", runwall="", plinth=True, beams=4.0, frieze=True):
+         floor=True, pits=(), wallmat="Limestone", runwall="", plinth=True, beams=4.0, frieze=True, floor_holes=(), pitwalls=True):
     """Interior rect x0..x1, y0..y1. Walls 1 m thick outside it. doors: (side, a, b, zb, zt) absolute.
     pits: (xa, xb, ya, yb, bottom_z). base: wall bottom z."""
     if base is None: base = min([fz - 1] + [p[4] - 1 for p in pits])
@@ -195,7 +200,7 @@ def room(x0, x1, y0, y1, fz, ceil, walls="SNWE", doors=(), sky=(), base=None, dr
         else:
             xx = (x0 - 1, x0) if s == "W" else (x1, x1 + 1)
             gaps = [(d[1], d[2]) for d in dd[s]]
-            for a, b in segments(ey0, ey1, gaps): box(xx[0], xx[1], a, b, base, ceil, mat)
+            for a, b in segments(y0, y1, gaps): box(xx[0], xx[1], a, b, base, ceil, mat)  # S/N walls own the corners
             for d in dd[s]:
                 box(xx[0], xx[1], d[1], d[2], d[4], ceil, mat); box(xx[0], xx[1], d[1], d[2], base, d[3], mat)
                 doorframe(s, d, xx)
@@ -212,11 +217,12 @@ def room(x0, x1, y0, y1, fz, ceil, walls="SNWE", doors=(), sky=(), base=None, dr
             y = y0 + i * (y1 - y0) / (n + 1)
             box(x0, x1, y - 0.45, y + 0.45, ceil - 0.8, ceil, "Trim", "S", 0.05)
     if floor:
-        for r in subtract((x0, x1, y0, y1), [p[:4] for p in pits]):
+        for r in subtract((x0, x1, y0, y1), [p[:4] for p in pits] + list(floor_holes)):
             box(r[0], r[1], r[2], r[3], fz - 1, fz, "Floor", "S", 0.03)
     for p in pits:
         xa, xb, ya, yb, bz = p
         box(xa, xb, ya, yb, bz - 1, bz, "Foundation", "S", 0.03)
+        if not pitwalls: continue
         if xa > x0 + 1e-3: box(xa - 1, xa, ya, yb, bz, fz - 1, "Foundation")
         if xb < x1 - 1e-3: box(xb, xb + 1, ya, yb, bz, fz - 1, "Foundation")
         if ya > y0 + 1e-3: box(xa, xb, ya - 1, ya, bz, fz - 1, "Foundation")
@@ -229,14 +235,14 @@ def room(x0, x1, y0, y1, fz, ceil, walls="SNWE", doors=(), sky=(), base=None, dr
 def doorframe(s, d, span):
     _, a, b, zb, zt = d
     t0, t1 = span
-    for (lo, hi) in ((a - 0.7, a), (b, b + 0.7)):
+    for (lo, hi) in ((a - 0.7, a + 0.05), (b - 0.05, b + 0.7)):
         if s in "SN": box(lo, hi, t0 - 0.3, t1 + 0.3, zb, zt + 0.1, "Mossy", "S", 0.06)
         else: box(t0 - 0.3, t1 + 0.3, lo, hi, zb, zt + 0.1, "Mossy", "S", 0.06)
-    if s in "SN": box(a - 0.9, b + 0.9, t0 - 0.35, t1 + 0.35, zt, zt + 0.9, "Trim", "S", 0.06)
-    else: box(t0 - 0.35, t1 + 0.35, a - 0.9, b + 0.9, zt, zt + 0.9, "Trim", "S", 0.06)
+    if s in "SN": box(a - 0.9, b + 0.9, t0 - 0.35, t1 + 0.35, zt + 0.02, zt + 0.9, "Trim", "S", 0.06)
+    else: box(t0 - 0.35, t1 + 0.35, a - 0.9, b + 0.9, zt + 0.02, zt + 0.9, "Trim", "S", 0.06)
 
 def dress_wall(s, x0, x1, y0, y1, fz, ceil, doors, pits, pil, plinth, frieze):
-    along = (x0, x1) if s in "SN" else (y0, y1)
+    along = (x0, x1) if s in "SN" else (y0 + 0.21, y1 - 0.21)
     gaps = [(d[1] - 0.7, d[2] + 0.7) for d in doors]
     def B(a, b, d0, d1, z0, z1, mat, bev=0.05):  # a..b along wall, d0..d1 depth from inner face
         if s == "S": box(a, b, y0 + d0, y0 + d1, z0, z1, mat, "S", bev)
@@ -258,7 +264,7 @@ def dress_wall(s, x0, x1, y0, y1, fz, ceil, doors, pits, pil, plinth, frieze):
         L = b - a; n = int(L // pil)
         for i in range(1, n + 1):
             c = a + i * L / (n + 1)
-            p = over_pit(c - 0.5, c + 0.5); zb = p[4] if p else fz
+            p = over_pit(c - 0.5, c + 0.5); zb = p[4] - 0.5 if p else fz - 0.5
             B(c - 0.5, c + 0.5, 0, 0.35, zb, fr0, "Mossy", 0.07)
     if frieze:
         fg = [(d[1] - 0.9, d[2] + 0.9) for d in doors if d[4] + 0.9 > fr0]
@@ -271,8 +277,8 @@ def dart_bay(s, x_or_y, a, fz):
     d0 = x + sgn * 0.0; d1 = x + sgn * 0.25
     lo, hi = min(d0, d1), max(d0, d1)
     box(lo, hi, a, a + 4, fz + 0.5, fz + 3.6, "Limestone", "S", 0.05)
-    for yy in (a - 0.4, a + 4): box(lo - 0.05, hi + 0.05, yy, yy + 0.4, fz, fz + 4.0, "Mossy", "S", 0.05)
-    box(lo - 0.05, hi + 0.05, a - 0.4, a + 4.4, fz + 3.6, fz + 4.0, "Mossy", "S", 0.05)
+    for yy in (a - 0.4, a + 4): box(lo - 0.05, hi + 0.05, yy, yy + 0.4, fz - 0.3, fz + 3.6, "Mossy", "S", 0.05)
+    box(lo - 0.08, hi + 0.08, a - 0.5, a + 4.5, fz + 3.6, fz + 4.0, "Mossy", "S", 0.05)
     hx = hi + 0.01 if s == "W" else lo - 0.02
     for r in range(2):
         for c in range(4):
@@ -286,7 +292,7 @@ def niche(s, x_or_y, a, fz, with_pot=True):
     """Wall niche frame on E/W wall (protruding frame with dark back, pot on sill)."""
     x = x_or_y; sgn = -1 if s == "E" else 1
     lo, hi = sorted((x, x + sgn * 0.5))
-    box(lo, hi, a, a + 0.5, fz + 0.8, fz + 3.2, "Mossy"); box(lo, hi, a + 2.5, a + 3.0, fz + 0.8, fz + 3.2, "Mossy")
+    box(lo, hi, a, a + 0.5, fz + 1.2, fz + 3.2, "Mossy"); box(lo, hi, a + 2.5, a + 3.0, fz + 1.2, fz + 3.2, "Mossy")
     box(lo, hi, a, a + 3.0, fz + 3.2, fz + 3.7, "Trim"); box(lo, hi, a, a + 3.0, fz + 0.5, fz + 1.2, "Mossy")
     bk = (x + sgn * 0.01, x + sgn * 0.03); box(min(bk), max(bk), a + 0.5, a + 2.5, fz + 1.2, fz + 3.2, "Foundation", "V", 0.0)
     if with_pot: pot((lo + hi) / 2 + sgn * 0.1, a + 1.5, fz + 1.2, 0.9)
@@ -315,8 +321,8 @@ def rope_beam(x0, x1, y, z, ring_x=0.0):
     r = 0.38; t = 0.08
     box(ring_x - r, ring_x + r, y - t, y + t, z - 0.6 - t, z - 0.6 + t, "Iron", "V", 0.02)
     box(ring_x - r, ring_x + r, y - t, y + t, z - 0.6 - 2 * r - t, z - 0.6 - 2 * r + t, "Iron", "V", 0.02)
-    box(ring_x - r - t, ring_x - r + t, y - t, y + t, z - 0.6 - 2 * r, z - 0.6, "Iron", "V", 0.02)
-    box(ring_x + r - t, ring_x + r + t, y - t, y + t, z - 0.6 - 2 * r, z - 0.6, "Iron", "V", 0.02)
+    box(ring_x - r - t, ring_x - r + t, y - t * 0.8, y + t * 0.8, z - 0.6 - 2 * r + t, z - 0.6 - t, "Iron", "V", 0.02)
+    box(ring_x + r - t, ring_x + r + t, y - t * 0.8, y + t * 0.8, z - 0.6 - 2 * r + t, z - 0.6 - t, "Iron", "V", 0.02)
     return (ring_x, y, z - 0.6 - 2 * r)
 
 def glow_card(s, d, span, inset=0.6):
@@ -330,7 +336,7 @@ def gate_panel(cx, y, zb, w=4.0, h=5.0):
     box(cx - w / 2, cx + w / 2, y - 0.3, y, zb, zb + h, "Limestone", "S", 0.05)
     box(cx - 0.8, cx + 0.8, y - 0.4, y - 0.3, zb + 1.7, zb + 3.3, "Trim", "S", 0.03)
     box(cx - 1.6, cx + 1.6, y - 0.36, y - 0.3, zb + 2.35, zb + 2.65, "Trim", "S", 0.02)
-    box(cx - 0.15, cx + 0.15, y - 0.36, y - 0.3, zb + 0.3, zb + h - 0.3, "Foundation", "V", 0.0)
+    box(cx - 0.15, cx + 0.15, y - 0.34, y - 0.3, zb + 0.3, zb + h - 0.3, "Foundation", "V", 0.0)
 
 # ---------------------------------------------------------------- markers
 MARK = []
@@ -347,13 +353,13 @@ def build_small():
     # Entry hall with landing + stairs down; side alcove door on E
     room(-4, 4, -12, 16, 0, 9, walls="SNWE",
          doors=[("S", -2, 2, 3, 7.5), ("N", -2, 2, 0, 4.5), ("E", 4, 8, 0, 4.5)],
-         sky=[(-1.5, 1.5, 9, 12)], pil=5.0, dress="WE", plinth=True)
+         sky=[(-1.5, 1.5, 9, 12)], pil=5.0, dress="WE", plinth=True, floor_holes=[(-4, 4, -12, -6)])
     box(-4, 4, -12, -6, -1, 3, "Foundation", "S", 0.04, top="Floor")                  # landing (z 3)
-    stairs_down(-4, 4, -6, 0, 3, 0)
+    stairs_down(-4.3, 4.3, -6, 0, 3, 0)
     d = ("S", -2, 2, 3, 7.5); glow_card("S", d, (-13, -12))
     trig("EXIT_BACK", -2, 2, -13.4, -12.2, 3, 6)
     mark("SPAWN", (0, -9.5, 3.0), fwd=(0, 1))
-    niche("W", -4, 2, 0); niche("W", -4, 9, 0); niche("E", 4, 10.5, 0, with_pot=False)
+    niche("W", -4, 2.85, 0); niche("W", -4, 7.5, 0); niche("E", 4, 8.8, 0, with_pot=False)
     pot(-2.8, 14.5, 0, 0.8); rubble(2.8, 14, 0, 6, 0.8); rubble(-3, 1.5, 0, 4, 0.6)
     # Side alcove (x 5..14)
     room(5, 14, 1, 11, 0, 7, walls="SNE", doors=[], sky=[], dress="SNE", pil=4.5)
@@ -376,8 +382,8 @@ def build_small():
     mark("CHECK_1", (0, 34.6, 0), fwd=(0, 1))
     mark("LIGHT_4", (0, 41, 6))
     # Shrine room (y 50..64): steps, altar, gate = exit
-    room(-4, 4, 50, 64, 0, 9, walls="NWE", sky=[(-1.5, 1.5, 56, 60)], dress="WE", pil=4.5)
-    stairs(-4, 4, 55, 57.4, 0, 0.9)
+    room(-4, 4, 50, 64, 0, 9, walls="NWE", sky=[(-1.5, 1.5, 56, 60)], dress="WE", pil=4.5, floor_holes=[(-4, 4, 57.4, 64)])
+    stairs(-4, 4, 55, 57.4, 0, 0.9, stringers=False)
     box(-4, 4, 57.4, 64, -1, 0.9, "Mossy", "S", 0.04, top="Floor")
     altar(0, 59.3, 0.9, 2.6, 1.3, 1.1)
     gate_panel(0, 64, 0.9, 4.0, 5.0)
@@ -400,7 +406,7 @@ def build_medium():
             box(px - 0.9, px + 0.9, py - 0.9, py + 0.9, 0.6, 7.6, "Limestone", "S", 0.08)
             box(px - 0.95, px + 0.95, py - 0.95, py + 0.95, 5.6, 6.6, "Trim", "S", 0.05)
             box(px - 1.15, px + 1.15, py - 1.15, py + 1.15, 7.6, 8.4, "Mossy")
-            box(px - 1.25, px + 1.25, py - 1.25, py + 1.25, 8.4, 10, "Mossy")
+            box(px - 1.25, px + 1.25, py - 1.25, py + 1.25, 8.4, 10.5, "Mossy")
     pot(-6, 14.6, 0, 1.1); pot(-5.1, 15, 0, 0.7); rubble(6, 0.5, 0, 5, 0.7)
     mark("LIGHT_1", (0, 7.5, 8))
     # Wall-run corridor (x -4..4, y 17..41): spike pit y 21..30, smooth run wall on E
@@ -413,7 +419,7 @@ def build_medium():
     # Rope hall (x -8..8, y 42..70): chasm y 46..58 crossed by a rope from the beam (rope placed later)
     room(-8, 8, 42, 70, 0, 16, walls="SNWE", doors=[("S", -2.5, 2.5, 0, 5), ("N", -2, 2, 0, 5)],
          pits=[(-8, 8, 46, 58, -12)], sky=[(-2, 2, 49, 55)], dress="WE", pil=5.0, beams=0)
-    a = rope_beam(-8, 8, 52.0, 14.0)
+    a = rope_beam(-8.3, 8.3, 52.0, 14.0)
     mark("ROPE_1", a)
     trig("HAZARD_Chasm", -8, 8, 46, 58, -12, -4)
     mark("CHECK_2", (0, 44.0, 0), fwd=(0, 1))
@@ -435,12 +441,14 @@ def build_large():
     for y in (6, 14, 20):
         for x in (-2.2, 2.2): vault_block(x, y, 0, 1.4, 1.6, 1.4)
     # dais tiers
-    box(-14, 14, 30, 44, -2.5, 2.5, "Limestone", "S", 0.06, top="Mossy")
-    box(-9, 9, 34, 44, 2.5, 5.0, "Limestone", "S", 0.06, top="Mossy")
-    box(-4, 4, 38, 44, 5.0, 7.5, "Limestone", "S", 0.06, top="Floor")
-    for z, x0, x1, y in ((0.0, -14, 14, 30), (2.5, -9, 9, 34), (5.0, -4, 4, 38)):
-        box(x0, x1, y - 0.15, y, z + 1.0, z + 1.8, "Trim", "S", 0.03)
-    stairs(-3, 3, 26, 30, 0, 2.5); stairs(-3, 3, 30, 34, 2.5, 5.0); stairs(-3, 3, 34, 38, 5.0, 7.5)
+    for sx in (-1, 1):                                                                # tiers, split by the stair
+        lo, hi = (-14.3, -3.5) if sx < 0 else (3.5, 14.3); box(lo, hi, 30, 44, -2.5, 2.5, "Limestone", "S", 0.06, top="Mossy")
+        lo, hi = (-9, -3.5) if sx < 0 else (3.5, 9); box(lo, hi, 34, 44, 2.5, 5.0, "Limestone", "S", 0.06, top="Mossy")
+        lo, hi = (-4, -3.5) if sx < 0 else (3.5, 4); box(lo, hi, 38, 44, 5.0, 7.5, "Limestone", "S", 0.06, top="Mossy")
+        for z, x0, x1, y in ((0.0, -14, -3.5, 30), (2.5, -9, -3.5, 34), (5.0, -4, -3.5, 38)):
+            a0, a1 = (x0, x1) if sx < 0 else (-x1, -x0); box(a0, a1, y - 0.15, y, z + 1.0, z + 1.8, "Trim", "S", 0.03)
+    box(-3, 3, 38, 44, -2.5, 7.5, "Limestone", "S", 0.06, top="Floor")                # top landing
+    stairs(-3, 3, 26, 38, 0, 7.5)
     for sx in (-1, 1):                                                                # twin flanking stairs
         stairs(min(sx * 8, sx * 11), max(sx * 8, sx * 11), 22, 30, -2.5, 2.5)
     # dais shrines (decor masses)
@@ -452,10 +460,10 @@ def build_large():
     mark("LIGHT_1", (0, 10, 16)); mark("LIGHT_2", (0, 32, 14))
     # Ledge shimmy hall (x -8..8, y 45..69): terraces at 7.5, pit to -10, ledge on W wall top 10.4
     room(-8, 8, 45, 69, 7.5, 22, walls="WE", pits=[(-8, 8, 49, 61, -10)], dress="E", pil=4.0, beams=6.0,
-         floor=False, base=-11)
+         floor=False, base=-11, pitwalls=False)
     box(-8, 8, 45, 49, -11, 7.5, "Foundation", "S", 0.05, top="Floor")
     box(-8, 8, 61, 69, -11, 7.5, "Foundation", "S", 0.05, top="Floor")
-    box(-8, 8, 48.85, 49, 6.2, 7.2, "Trim", "S", 0.02); box(-8, 8, 61, 61.15, 6.2, 7.2, "Trim", "S", 0.02)
+    box(-7.98, 7.98, 49, 49.15, 6.2, 7.2, "Trim", "S", 0.02); box(-7.98, 7.98, 60.85, 61, 6.2, 7.2, "Trim", "S", 0.02)
     box(-8, -7.45, 47.5, 62.5, 10.0, 10.4, "Mossy", "S", 0.04)                          # grab ledge
     box(-8, -7.6, 47.5, 62.5, 9.6, 10.0, "Trim", "S", 0.02)                             # carved under-band
     box(-8, -7.7, 47.5, 62.5, 13.6, 14.2, "Trim", "S", 0.02)                             # frieze above (out of reach)
@@ -468,8 +476,8 @@ def build_large():
          floor=True, plinth=False)
     box(-4, 4, 82, 90, -10, 7.5, "Limestone", "S", 0.08, top="Floor")                   # pillar platform
     box(-4.2, 4.2, 81.8, 90.2, 5.5, 6.6, "Trim", "S", 0.04)
-    box(-12, 12, 73.85, 74, 6.2, 7.2, "Trim", "S", 0.02); box(-12, 12, 98, 98.15, 6.2, 7.2, "Trim", "S", 0.02)
-    a1 = rope_beam(-12, 12, 78.0, 23.0); a2 = rope_beam(-12, 12, 94.0, 23.0)
+    box(-11.98, 11.98, 74, 74.15, 6.2, 7.2, "Trim", "S", 0.02); box(-11.98, 11.98, 97.85, 98, 6.2, 7.2, "Trim", "S", 0.02)
+    a1 = rope_beam(-12.3, 12.3, 78.0, 23.0); a2 = rope_beam(-12.3, 12.3, 94.0, 23.0)
     mark("ROPE_1", a1); mark("ROPE_2", a2)
     trig("HAZARD_Gallery", -12, 12, 74, 98, -10, 3)
     mark("CHECK_2", (0, 72.0, 7.5), fwd=(0, 1)); mark("CHECK_3", (0, 86.0, 7.5), fwd=(0, 1))
@@ -483,7 +491,6 @@ def build_doorway():
     CUR["t"] = "Doorway"
     # Origin = ground at the centre of the front face; opening faces -Y (toward the player)
     box(-3.6, 3.6, -1.6, 0.2, -0.4, 0.0, "Mossy")                                      # threshold step
-    box(-2.0, 2.0, -0.2, 0.2, -0.4, 0.0, "Floor", "S", 0.02)
     for x0, x1 in ((-3.5, -2.0), (2.0, 3.5)):
         box(x0, x1, -1.2, 0.0, 0, 5.2, "Limestone", "S", 0.08)
         box(x0 - 0.15, x1 + 0.15, -1.35, 0.15, 0, 0.6, "Mossy")
@@ -493,6 +500,31 @@ def build_doorway():
     box(-2.0, 2.0, -0.05, 0.0, 0, 5.2, "DoorGlow", "G", 0.0)
     trig("ENTER", -2.0, 2.0, -1.4, 0.2, 0, 3.0)
     mark("RETURN", (0, -4.0, 0), fwd=(0, -1))
+
+def cull_covered(t, part, a, eps=0.012):
+    """Delete faces whose whole area sits against the inside of another solid box (never visible, and the
+    source of hidden coplanar z-fighting). Struct faces are only culled by Struct boxes so the collider
+    keeps every surface it needs; Visual faces may be culled by any box."""
+    boxes = [b for b in BOXES if b[0] == t and (b[1] == "S" or part == "V")]
+    keep = []
+    for fi, f in enumerate(a["f"]):
+        co = [Vector(a["v"][i]) for i in f]
+        c = sum(co, Vector()) / len(co)
+        n = (co[1] - co[0]).cross(co[2] - co[1])
+        if n.length < 1e-9: keep.append(fi); continue
+        n.normalize()
+        pts = [p + (c - p) * 0.02 + n * eps for p in co] + [c + n * eps]
+        lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+        hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+        own = a["bid"][fi]; covered = False
+        for (_, _, bid, bmin, bmax) in boxes:
+            if bid == own: continue
+            if bmin[0] - 1e-4 <= lo.x and hi.x <= bmax[0] + 1e-4 and bmin[1] - 1e-4 <= lo.y and hi.y <= bmax[1] + 1e-4 and bmin[2] - 1e-4 <= lo.z and hi.z <= bmax[2] + 1e-4:
+                covered = True; break
+        if not covered: keep.append(fi)
+    CULLED[(t, part)] = len(a["f"]) - len(keep)
+    for k in ("f", "m", "uv", "smooth", "bid"): a[k] = [a[k][i] for i in keep]
+CULLED = {}
 
 # ================================================================ assemble
 def finalize():
@@ -505,8 +537,10 @@ def finalize():
         counts = {}
         for (tt, part), a in PARTS.items():
             if tt != t: continue
+            if part in "SV": cull_covered(t, part, a)
             nm = rootname + "_" + {"S": "Struct", "V": "Visual", "C": "Col", "G": "Glow"}[part]
-            me = bpy.data.meshes.new(nm); me.from_pydata(a["v"], [], a["f"])
+            usedv = sorted({i for f in a["f"] for i in f}); rm = {o: n for n, o in enumerate(usedv)}
+            me = bpy.data.meshes.new(nm); me.from_pydata([a["v"][i] for i in usedv], [], [[rm[i] for i in f] for f in a["f"]])
             used = sorted(set(a["m"]), key=MATS.index)
             for mn in used: me.materials.append(get_mat(mn))
             me.polygons.foreach_set("material_index", [used.index(m) for m in a["m"]])
@@ -519,7 +553,7 @@ def finalize():
             counts[nm] = {"tris": sum(len(p.vertices) - 2 for p in me.polygons), "verts": len(me.vertices), "mats": used}
         for (tt, name, co, size) in MARK:
             if tt != t: continue
-            e = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(e); e.parent = root
+            e = bpy.data.objects.new(f"{t}_{name}", None); bpy.context.scene.collection.objects.link(e); e.parent = root; e["ti_marker"] = 1
             e.location = co
             if size: e.empty_display_type = "CUBE"; e.scale = size
             else: e.empty_display_type = "SINGLE_ARROW" if name.endswith("_Fwd") else "PLAIN_AXES"; e.empty_display_size = 0.5
@@ -527,10 +561,11 @@ def finalize():
     return out
 
 for o in list(bpy.data.objects):
-    if o.name.startswith(("TI_", "SM_TempleDoorway")): bpy.data.objects.remove(o, do_unlink=True)
+    if o.name.startswith(("TI_Small", "TI_Medium", "TI_Large", "SM_TempleDoorway")) or (o.type == "EMPTY" and o.get("ti_marker")):
+        bpy.data.objects.remove(o, do_unlink=True)
 for m in list(bpy.data.meshes):
     if m.users == 0: bpy.data.meshes.remove(m)
-PARTS.clear(); MARK.clear()
+PARTS.clear(); MARK.clear(); BOXES.clear(); BID[0] = 0; CULLED.clear()
 build_small(); build_medium(); build_large(); build_doorway()
 RESULT = finalize()
 # lay the temples side by side for viewing (export resets roots to the origin)

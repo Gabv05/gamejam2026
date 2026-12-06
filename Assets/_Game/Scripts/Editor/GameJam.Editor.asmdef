@@ -4,6 +4,7 @@
     "references": [
         "GameJam.Runtime",
         "Unity.InputSystem",
+        "UnityEngine.UI",
         "Unity.Cinemachine",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"

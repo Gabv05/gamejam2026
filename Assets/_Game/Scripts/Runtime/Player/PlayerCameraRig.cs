@@ -22,6 +22,7 @@ namespace GameJam
         Vector3 baseTargetOffset;
         float hangBlend;
         bool wantCursorLocked;
+        bool lockedBeforeMenu;
         bool ready;
 
         void OnEnable()
@@ -76,7 +77,7 @@ namespace GameJam
 
         void Update()
         {
-            if (!ready) return;
+            if (!ready || MenuOpen) return; // a menu owns the cursor and the look input (JAM-069)
 
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
@@ -125,6 +126,19 @@ namespace GameJam
             float move = Mathf.Min(excess, config.hangYawSpeed * Time.unscaledDeltaTime);
             h.Value = h.ClampValue(h.Value - Mathf.Sign(diff) * move);
             orbital.HorizontalAxis = h;
+        }
+
+        /// <summary>A UI menu is open: the cursor is free, look input and the Esc/click toggle are ignored.</summary>
+        public bool MenuOpen { get; private set; }
+
+        /// <summary>Opening remembers the lock state and frees the cursor; closing restores it (JAM-069 pause menu).</summary>
+        public void SetMenuOpen(bool open)
+        {
+            if (open == MenuOpen) return;
+            MenuOpen = open;
+            if (!ready) return;
+            if (open) { lockedBeforeMenu = wantCursorLocked; SetCursorLocked(false); }
+            else SetCursorLocked(lockedBeforeMenu || config.lockCursorOnStart);
         }
 
         void SetCursorLocked(bool locked)

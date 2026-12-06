@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameJam.Runtime::GameJam.PlayerController
   combatStanceEnabled: 1
   aimAction: {fileID: 989478959872718329, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  combatStanceLinger: 3
+  combatStanceLinger: 0.35
   stanceTurnSpeed: 540
   strafeSpeedWalk: 1.5
   strafeSpeedRun: 4

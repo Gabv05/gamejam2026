@@ -19,8 +19,8 @@ namespace GameJam
         [SerializeField] bool combatStanceEnabled = true;
         [Tooltip("Optional Player/Aim action (right mouse button, gamepad left trigger). Held = combat stance.")]
         [SerializeField] InputActionReference aimAction;
-        [Tooltip("Seconds the stance stays on after the last knife swing.")]
-        [SerializeField, Min(0f)] float combatStanceLinger = 3f;
+        [Tooltip("Seconds the stance stays on after the last knife swing (JAM-068: 0.35; was 3 s, which read as a long cooldown after one swing). A Sprint press while moving ends it at once.")]
+        [SerializeField, Min(0f)] float combatStanceLinger = 0.35f;
         [Tooltip("Degrees per second the body turns to face the camera in stance.")]
         [SerializeField, Min(1f)] float stanceTurnSpeed = 540f;
         [Tooltip("Strafe walk speed (m/s at character scale 1; the clips travel at 1.5). Used with the Walk modifier. Multiplied by CharacterScale.")]
@@ -52,6 +52,9 @@ namespace GameJam
             if (meleeRef != null && meleeRef.IsSwinging) stanceTimer = combatStanceLinger;
             else if (stanceTimer > 0f) stanceTimer -= dt;
             bool aimHeld = aimAction != null && aimAction.action != null && aimAction.action.IsPressed();
+            // JAM-068: sprinting off cancels the lingering stance (not an aim hold, not mid-swing).
+            if (!aimHeld && stanceTimer > 0f && !(meleeRef != null && meleeRef.IsSwinging) && sprintAction != null && sprintAction.action.IsPressed()
+                && moveAction != null && moveAction.action.ReadValue<Vector2>().sqrMagnitude > 0.25f) stanceTimer = 0f;
             InCombatStance = combatStanceEnabled && StanceClipsAvailable && Mode == PlayerControlMode.Normal && (aimHeld || stanceTimer > 0f);
         }
 
