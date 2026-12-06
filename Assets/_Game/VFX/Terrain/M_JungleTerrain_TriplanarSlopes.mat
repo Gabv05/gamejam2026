@@ -97,7 +97,7 @@ Material:
     - _RockLayer: 3
     - _RockSlopeEnd: 60
     - _RockSlopeStart: 42
-    - _RockStrength: 0
+    - _RockStrength: 0.6
     - _Smoothness0: 0.5
     - _Smoothness1: 0.5
     - _Smoothness2: 0.5
