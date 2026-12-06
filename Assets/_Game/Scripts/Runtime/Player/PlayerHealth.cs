@@ -35,6 +35,14 @@ namespace GameJam
         [Tooltip("A hit of at least this much damage (or any hit with knockback) plays the heavy reaction.")]
         [SerializeField, Min(0f)] float heavyThreshold = 30f;
 
+        [Header("Passive regeneration (JAM-089)")]
+        [Tooltip("Master switch. Off = health only comes back from Heal, a respawn or a checkpoint restart.")]
+        [SerializeField] bool regenEnabled = true;
+        [Tooltip("Seconds without an accepted hit before health starts to come back.")]
+        [SerializeField, Min(0f)] float regenDelay = 5f;
+        [Tooltip("Health per second while regenerating (8 = 100 in about 12.5 s). Applied in steps of 0.1 s so the HUD updates 10 times a second.")]
+        [SerializeField, Min(0f)] float regenPerSecond = 8f;
+
         [Header("Reactions")]
         [Tooltip("Light hit: seconds jump, turn and melee are held (the clips are interruptible from frame 8, 0.27 s).")]
         [SerializeField, Min(0f)] float lightStunSeconds = 0.27f;
@@ -95,6 +103,10 @@ namespace GameJam
         PlayerAudio audioOut;
         PlayerMelee melee;
 
+        const float RegenStep = 0.1f;
+        float sinceDamage;
+        float regenAccum;
+
         float invulnerableTimer;
         float staggerTimer;
         float respawnTimer;
@@ -149,6 +161,7 @@ namespace GameJam
             IsDead = false;
             DeathBackward = false;
             invulnerableTimer = staggerTimer = respawnTimer = 0f;
+            sinceDamage = regenAccum = 0f;
             barkTimer = -1f;
             fallSpeed = 0f;
             LastReaction = HitReaction.None;
@@ -165,6 +178,7 @@ namespace GameJam
             HitDirection dir = DirectionTo(sourcePosition, out float angle, out Vector3 flat);
             bool heavy = knockback || amount >= heavyThreshold;
             Current = Mathf.Max(0f, Current - amount);
+            MarkDamaged();
             invulnerableTimer = invulnerableAfterHit;
             HealthChanged?.Invoke(Current, maxHealth);
 
@@ -395,12 +409,35 @@ namespace GameJam
             return angle > 0f ? HitDirection.Right : HitDirection.Left;
         }
 
+        // ---- Passive regeneration (JAM-089) -------------------------------------------------------
+
+        /// <summary>An accepted hit (or a kill): the regeneration delay starts again.</summary>
+        void MarkDamaged() { sinceDamage = 0f; regenAccum = 0f; }
+
+        /// <summary>
+        /// Advances passive regeneration by <paramref name="dt"/> seconds (Update calls it). Nothing happens while dead, at full health or with
+        /// <c>regenEnabled</c> off. After <c>regenDelay</c> seconds without a hit, health rises by <c>regenPerSecond</c>, applied every 0.1 s, never above max,
+        /// and <see cref="HealthChanged"/> is raised once per step (no per-frame event). Allocation free.
+        /// </summary>
+        public void TickRegen(float dt)
+        {
+            if (!regenEnabled || IsDead || Current >= maxHealth) { regenAccum = 0f; return; }
+            sinceDamage += dt;
+            if (sinceDamage < regenDelay) return;
+            regenAccum += dt;
+            if (regenAccum < RegenStep) return;
+            Current = Mathf.Min(maxHealth, Current + regenPerSecond * regenAccum);
+            regenAccum = 0f;
+            HealthChanged?.Invoke(Current, maxHealth);
+        }
+
         // ---- Per frame --------------------------------------------------------------------------
 
         void Update()
         {
             float dt = Time.deltaTime;
             if (invulnerableTimer > 0f) invulnerableTimer -= dt;
+            TickRegen(dt);
 
             if (barkTimer >= 0f)
             {

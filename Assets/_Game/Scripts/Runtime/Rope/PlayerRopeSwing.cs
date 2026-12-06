@@ -232,8 +232,13 @@ namespace GameJam
                 else TickSwing(dt, jump);
                 return;
             }
-            if (assistRope != null) TickAssist(dt);
-            if (controller.Mode == PlayerControlMode.Normal && !controller.IsGrounded) TryCatch(jump);
+            bool ropeUnlocked = AbilityState.Has(Ability.Rope);   // JAM-080: a locked rope is never caught, assisted toward or climbed
+            if (assistRope != null)
+            {
+                if (ropeUnlocked) TickAssist(dt);
+                else EndAssist(false);
+            }
+            if (ropeUnlocked && controller.Mode == PlayerControlMode.Normal && !controller.IsGrounded) TryCatch(jump);
         }
 
         // ---- Air grab assist (JAM-065) --------------------------------------------------------
@@ -241,7 +246,7 @@ namespace GameJam
         void OnJumped()
         {
             assistRope = null;
-            if (!configured || !config.airAssist || controller.Mode != PlayerControlMode.Normal) return;
+            if (!configured || !config.airAssist || controller.Mode != PlayerControlMode.Normal || !AbilityState.Has(Ability.Rope)) return;
             Vector3 v = controller.HorizontalVelocity;
             float speed = v.magnitude;
             bool fast = speed >= config.assistMinSpeed;
@@ -360,7 +365,7 @@ namespace GameJam
         }
 
         /// <summary>Catches <paramref name="rope"/> from wherever the player is (tests, cutscenes). Returns false when control cannot be taken.</summary>
-        public bool TryAttach(RopeAnchor rope) => configured && !IsSwinging && rope != null && Attach(rope, true);
+        public bool TryAttach(RopeAnchor rope) => configured && AbilityState.Has(Ability.Rope) && !IsSwinging && rope != null && Attach(rope, true);
 
         bool Attach(RopeAnchor rope, bool forced)
         {

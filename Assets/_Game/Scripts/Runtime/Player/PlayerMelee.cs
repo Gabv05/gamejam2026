@@ -67,6 +67,11 @@ namespace GameJam
         public event Action<MeleeSwing> OnHitWindowEnd;
 
         int swingId;
+        readonly Collider[] overlap = new Collider[64];
+        readonly IDamageable[] hitThisSwing = new IDamageable[16];
+        int hitCount;
+        int hitSwingId = -1;
+        PlayerAudio audioOut;
         bool chainQueued;
         float restartClickTime = Never;
         float airborneTime;
@@ -86,6 +91,7 @@ namespace GameJam
             ready = Validate();
             if (!ready) { enabled = false; return; }
 
+            if (audioOut == null) audioOut = GetComponent<PlayerAudio>();
             attackAction.action.Enable();
             controller.Teleported += OnTeleported;
             subscribed = true;
@@ -173,7 +179,7 @@ namespace GameJam
             ApplyMultiplier(IsSwinging && controller.IsGrounded ? config.groundMoveMultiplier : 1f);
         }
 
-        bool ModeAllows() => controller != null && controller.Mode == PlayerControlMode.Normal && !controller.InHitStun; // JAM-051: no swings during a hit reaction
+        bool ModeAllows() => controller != null && AbilityState.Has(Ability.Knife) && controller.Mode == PlayerControlMode.Normal && !controller.InHitStun; // JAM-051: no swings during a hit reaction
 
         void OnClick()
         {
@@ -224,10 +230,48 @@ namespace GameJam
         }
 
         /// <summary>
-        /// Per-frame hook while the hit window is open. Empty on purpose: there are no enemies yet. A damage system sweeps from the previous to the current
-        /// <c>KnifeHolder.Tip</c> position (a capsule or overlap sphere), de-duplicating by <see cref="MeleeSwing.Id"/>, or just uses <see cref="OnHitWindowStart"/>/<see cref="OnHitWindowEnd"/>.
+        /// JAM-080: per-frame while the hit window is open. One overlap sphere of <see cref="KnifeConfig.reach"/> at chest height, filtered to a forward cone
+        /// (<see cref="KnifeConfig.arcDegrees"/>), damages every <see cref="IDamageable"/> other than the player once per swing (de-duplicated by the swing id,
+        /// a target that refuses the hit, for example during its invulnerability, is tried again later in the same window). No allocation: buffers are fields.
         /// </summary>
-        void DoHitCheck(MeleeSwing swing) { }
+        void DoHitCheck(MeleeSwing swing)
+        {
+            if (swing.Id != hitSwingId) { hitSwingId = swing.Id; hitCount = 0; }
+            Vector3 origin = transform.position + Vector3.up * config.originHeight;
+            Vector3 fwd = transform.forward; fwd.y = 0f;
+            fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
+            float cosHalf = Mathf.Cos(config.arcDegrees * 0.5f * Mathf.Deg2Rad);
+            float damage = config.DamageFor(swing.Step);
+            bool knockback = config.knockbackOnLastSwing && swing.Step >= 3;
+
+            int n = Physics.OverlapSphereNonAlloc(origin, config.reach, overlap, config.hitMask, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = overlap[i];
+                overlap[i] = null;
+                if (c == null || c.transform.IsChildOf(transform)) continue;   // never the player
+                IDamageable target = c.GetComponentInParent<IDamageable>();
+                if (target == null || target.IsDead || AlreadyHit(target)) continue;
+
+                // Nearest point of the target to the origin; CharacterController (an awake golem), non-convex meshes and terrain cannot answer ClosestPoint, so use their bounds.
+                bool noClosest = c is CharacterController || c is TerrainCollider || (c is MeshCollider m && !m.convex); // ClosestPoint is only defined for box, sphere, capsule and convex mesh
+                Vector3 p = noClosest ? c.bounds.ClosestPoint(origin) : c.ClosestPoint(origin);
+                Vector3 to = p - origin;
+                if (to.sqrMagnitude > config.reach * config.reach) continue;
+                to.y = 0f;
+                if (to.sqrMagnitude > 1e-4f && Vector3.Dot(to.normalized, fwd) < cosHalf) continue;
+
+                if (!target.TakeDamage(damage, transform.position, knockback)) continue;
+                if (hitCount < hitThisSwing.Length) hitThisSwing[hitCount++] = target;
+                if (hitCount == 1 && audioOut != null) audioOut.PlayImpact(true);   // flesh cue, once per swing
+            }
+        }
+
+        bool AlreadyHit(IDamageable target)
+        {
+            for (int i = 0; i < hitCount; i++) if (ReferenceEquals(hitThisSwing[i], target)) return true;
+            return false;
+        }
 
         // ---- Swing lifecycle --------------------------------------------------------------------
 
@@ -274,6 +318,7 @@ namespace GameJam
             HitWindowOpen = false;
             chainQueued = false;
             restartClickTime = Never;
+            hitCount = 0;
             airborneTime = 0f;
             snapRemaining = 0f;
         }

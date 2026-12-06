@@ -93,7 +93,8 @@ namespace GameJam
         void LateUpdate()
         {
             if (knife == null) return;
-            bool busy = hideWhileHandsBusy && controller != null && (controller.IsHanging || controller.IsClimbing || controller.IsRopeSwinging);
+            // JAM-080: hidden until the knife ability is unlocked (the grip pose follows IsGripping).
+            bool busy = !AbilityState.Has(Ability.Knife) || (hideWhileHandsBusy && controller != null && (controller.IsHanging || controller.IsClimbing || controller.IsRopeSwinging));
             if (knife.activeSelf == busy) knife.SetActive(!busy);
         }
 
@@ -131,6 +132,7 @@ namespace GameJam
             if (stripColliders)
                 foreach (var c in knife.GetComponentsInChildren<Collider>(true)) c.enabled = false;
             tip = knife.transform.Find("Tip");
+            if (!AbilityState.Has(Ability.Knife)) knife.SetActive(false);   // JAM-080: not visible even for the first frame
         }
 
         void Unbind()

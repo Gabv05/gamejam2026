@@ -42,6 +42,20 @@ namespace GameJam
             new Step { duration = 0.65f, hitStart = 0.18f, hitEnd = 0.34f, comboOpen = 0f, comboClose = 0f }
         };
 
+        [Header("Damage (JAM-080): one forward overlap per swing, every IDamageable hit once per swing during the hit window")]
+        [Tooltip("Damage of swing 1, 2 and 3 (the last entry is reused if the array is shorter).")]
+        public float[] damagePerSwing = { 34f, 34f, 40f };
+        [Tooltip("Metres from the hit origin (character at 1.3x scale). The target's nearest surface point must be inside this distance.")]
+        [Min(0.1f)] public float reach = 1.8f;
+        [Tooltip("Total width of the cone in front of the player, degrees (180 = a half circle, 360 = all round).")]
+        [Range(10f, 360f)] public float arcDegrees = 120f;
+        [Tooltip("Height of the hit origin above the player's feet, metres (chest height at 1.3x scale).")]
+        [Min(0f)] public float originHeight = 1.2f;
+        [Tooltip("Layers the overlap looks at. The player's own colliders are always skipped.")]
+        public LayerMask hitMask = ~0;
+        [Tooltip("Swing 3 asks the target for the heavy knockback reaction.")]
+        public bool knockbackOnLastSwing = true;
+
         [Header("Input")]
         [Tooltip("A click this long before the combo window opens (or during the recovery of the last swing) is kept and fires when allowed.")]
         [Min(0f)] public float inputBuffer = 0.25f;
@@ -62,6 +76,13 @@ namespace GameJam
         [Min(0f)] public float snapDuration = 0.08f;
         [Tooltip("Horizontal speed (m/s) at or above which MoveElseCamera uses the movement direction instead of the camera forward.")]
         [Min(0f)] public float snapMinMoveSpeed = 0.5f;
+
+        /// <summary>Damage of swing 1..3 (clamped to the array; 0 when the array is empty).</summary>
+        public float DamageFor(int step)
+        {
+            if (damagePerSwing == null || damagePerSwing.Length == 0) return 0f;
+            return damagePerSwing[Mathf.Clamp(step - 1, 0, damagePerSwing.Length - 1)];
+        }
 
         /// <summary>Timing for swing 1..3 (clamped) of the ground or air set. Falls back to a safe default if an array is empty.</summary>
         public Step Get(int step, bool air)

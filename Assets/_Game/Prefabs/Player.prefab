@@ -196,6 +196,23 @@ MonoBehaviour:
   fallingSpeed: -0.5
   wallProbeDistance: 0.845
   wallAngleTolerance: 35
+  wallFanColumns: 3
+  wallFanRows: 3
+  wallFanLateral: 0.45
+  wallFanVertical: 0.3
+  wallMinHitFraction: 0.55
+  wallMinNormalY: -0.25
+  wallMaxNormalY: 0.55
+  wallMinCoherence: 0.6
+  lipSpanHalf: 0.4
+  lipMinNormalY: 0.64
+  lipHeightSpread: 0.3
+  lipMinValidFraction: 0.5
+  lipMaxLeanShift: 1
+  hangClearanceMax: 0.3
+  hangClearanceStep: 0.1
+  landingBumpAllowance: 0.2
+  overhangHangEnabled: 1
   headroom: 2.47
   standingRoomRadius: 0.468
   probeLayers:
@@ -236,6 +253,10 @@ MonoBehaviour:
   cornerInset: 0.52
   edgeCatchEnabled: 1
   edgeCatchMinDrop: 2.6
+  edgeCatchDropMargin: 0.4
+  lowLipGroundMargin: 0.3
+  sameLedgeRegrabLock: 1.5
+  sameLedgeRadius: 1.2
   edgeCatchMaxSpeed: 7.8
   edgeCatchWindow: 0.25
   edgeCatchMinAirTime: 0.02
@@ -276,7 +297,7 @@ MonoBehaviour:
   minHeight: 0.78
   maxHeight: 1.43
   minDepth: 0.195
-  maxDepth: 1.04
+  maxDepth: 1.9
   maxApproachAngle: 35
   landingRadius: 0.468
   landingHeight: 2.34
@@ -284,6 +305,13 @@ MonoBehaviour:
   probeLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  faceFanHalfWidth: 0.25
+  faceMaxNormalY: 0.45
+  faceMinNormalY: -0.3
+  topRoundTolerance: 0.3
+  topMinNormalY: 0.7
+  faceSlopeAllowance: 0.35
+  vaultScanStep: 0.06
   clipRootMotionZ: 3.1681
   handContactRootZ: 0.585
   handReach: 0.65
@@ -356,6 +384,16 @@ MonoBehaviour:
   wallLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  fanSpan: 1.2
+  fanReachExtra: 0.6
+  fanMinHitFraction: 0.55
+  runMaxNormalY: 0.5
+  minCoherence: 0.75
+  turnMinDot: 0.8
+  smoothTime: 0.12
+  lossGrace: 0.12
+  maxProtrusionOffset: 0.3
+  obstacleFacingDot: -0.75
 --- !u!114 &7502232602830858044
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -458,6 +496,9 @@ MonoBehaviour:
   maxHealth: 100
   invulnerableAfterHit: 0.4
   heavyThreshold: 30
+  regenEnabled: 1
+  regenDelay: 5
+  regenPerSecond: 8
   lightStunSeconds: 0.27
   heavyLockSeconds: 0.9
   standingSpeedMax: 0.5
@@ -613,6 +654,10 @@ MonoBehaviour:
   ropeGrabTrigger: RopeGrab
   ropeReleaseTrigger: RopeRelease
   ropeCatchTrigger: RopeCatch
+  ropeClimbingParameter: RopeClimbing
+  ropeClimbSpeedParameter: RopeClimbSpeed
+  ropeTopOutTrigger: RopeTopOut
+  ropeTopOutClipName: RopeClimbTopOut
   wallRunningParameter: WallRunning
   wallSideParameter: WallSide
   wallRunStartTrigger: WallRunStart
@@ -732,5 +777,6 @@ MonoBehaviour:
   leftWrist: {x: -0.0387, y: -0.1205, z: -0.0915}
   rightWrist: {x: 0.0387, y: 0.0225, z: -0.0915}
   armReachScale: 1
+  climbWeight: 0.4
   blendInTime: 0.08
   blendOutTime: 0.08

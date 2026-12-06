@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43931d929f9784b85b9d341df2a2fdca, type: 3}
+  m_Name: EnemyConfig_Monkey
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.EnemyConfig
+  disguised: 0
+  wakeRadius: 8
+  formSeconds: 4.3
+  curlSeconds: 2.15
+  dormantRadius: 0
+  dormantHeight: 0
+  maxHealth: 100
+  hitInvulnerableSeconds: 0.12
+  noticeRadius: 14
+  noticeHalfAngle: 100
+  hearRadius: 5
+  eyeHeight: 1.3
+  alertSeconds: 0.6
+  chaseSpeed: 4.2
+  returnSpeed: 3.6
+  acceleration: 14
+  turnSpeed: 420
+  attackTurnSpeed: 150
+  gravity: 25
+  slopeLimit: 50
+  stepOffset: 0.35
+  probeDistance: 2.2
+  maxDropAhead: 2.5
+  separationRadius: 1.6
+  separationStrength: 3
+  stuckSeconds: 4
+  leashRadius: 30
+  loseRadius: 24
+  loseSeconds: 3
+  returnTimeoutSeconds: 25
+  postArriveDistance: 0.6
+  damage: 15
+  attackStartRange: 2.5
+  attackReach: 3
+  attackHalfAngle: 75
+  attackHeightTolerance: 1.6
+  attackImpactTime: 0.62
+  attackDuration: 0.95
+  lockFacingBeforeImpact: 0.2
+  recoverSeconds: 0.6
+  attackCooldown: 1.4
+  attackArmorAfter: 999
+  attackKnockback: 0
+  hitStaggerSeconds: 0.35
+  hitKnockSpeed: 3.5
+  flashSeconds: 0.12
+  hitLeanDegrees: 18
+  deathTipDegrees: -90
+  flashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  deathFallSeconds: 0.6
+  deathLift: 0.51
+  deathLingerSeconds: 4
+  deathSinkSeconds: 2.5
+  deathSinkDepth: 1.4
+  disableAfterSink: 1
+  playImpactSound: 0
+  barWidth: 1.4
+  barHeight: 0.22
+  barOffsetY: 2.3
+  barScaleDistance: 12
+  barDeathHoldSeconds: 1.5

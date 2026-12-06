@@ -26,3 +26,6 @@ Right-click the PlayerHealth header on the Player in the Hierarchy: Debug: Take 
 
 ## Animator (CanopyScout.controller)
 Parameters Hit, HitUpper, HitHeavy (triggers), HitDir (int 0 Front, 1 Back, 2 Left, 3 Right), Dead, DeathBackward (bools). Base layer states HitFront/Back/Left/Right, HitHeavy, DeathForward/Backward (Any State entries, require Dead == false except the deaths; deaths leave only on Dead == false). UpperBody layer states HitUpperFront/Back/Left/Right. Rebuild: GameJam > Player > Build CanopyScout Animator Controller.
+
+## Passive regeneration (JAM-089)
+`PlayerHealth` regenerates: after `regenDelay` 5 s without an accepted hit, health rises at `regenPerSecond` 8 (100 in about 12.5 s) up to max. Any accepted hit (`TakeDamage`) restarts the delay; invulnerable-ignored hits do not. Nothing while dead (including the respawn wait), at full health or with `regenEnabled` off. `Heal`, respawn and checkpoint restore are unchanged. Regen is applied in 0.1 s steps and `HealthChanged` is raised once per step (10 per second, not per frame), which the HUD bar and label already follow; the bar's hide-at-full timer restarts when it reaches max. The three fields are code defaults (`regenEnabled` true, `regenDelay` 5, `regenPerSecond` 8) and can be tuned on the Player's PlayerHealth component. Test: `Tests/EditMode/PlayerHealthRegenTests.cs`.

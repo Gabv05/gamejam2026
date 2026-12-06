@@ -1,0 +1,20 @@
+{
+ "shrine": {
+  "pass": true,
+  "errors": [],
+  "warnings": []
+ },
+ "circle": {
+  "pass": true,
+  "errors": [],
+  "warnings": []
+ },
+ "collider": {
+  "pass": true,
+  "errors": [],
+  "warnings": [
+   "Dais_Col: no UV map (fine for flat colors; textures and lightmaps need one)",
+   "Dais_Col: no material or an empty material slot"
+  ]
+ }
+}

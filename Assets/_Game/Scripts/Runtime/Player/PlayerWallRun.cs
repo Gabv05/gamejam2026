@@ -295,6 +295,7 @@ namespace GameJam
 
         void TryEnter()
         {
+            if (!AbilityState.Has(Ability.WallRun)) { LastReject = "locked"; return; } // JAM-080: ability not unlocked yet
             Vector3 hv = controller.HorizontalVelocity;
             float speed = hv.magnitude;
             if (speed < entryMinSpeed) { LastReject = "speed"; return; }

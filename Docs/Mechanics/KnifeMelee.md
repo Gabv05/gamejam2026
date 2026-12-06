@@ -57,10 +57,18 @@ Clips (modeller, in place, `Assets/_Game/Art/Animations/CanopyScout/CanopyScout_
 ## Assumptions
 1. "All states" = standing, walking, running/sprinting and airborne; excluded states listed above (v1).
 2. One input action (left click); no hold or charge.
-3. Damage is out of scope: events and an empty hook only.
+3. Damage: see "JAM-080: damage and unlock" below (was out of scope in v1).
 4. No camera or time effects (hit stop) in v1.
 
 ## JAM-068: single-swing recovery
 
 Cause: the combat stance (PlayerController.Stance) lingered `combatStanceLinger` = 3 s after every swing: strafe pose, body locked to the camera, speed capped to the strafe run speed, sprint ignored, no turn-in-place. The swing itself was fine (KnifeSlash1 0.467 s, hit 0.167 to 0.267 s, 0.2 s tail, 0.12 s exit blend, upper body only, legs free).
 Fix: linger now 0.35 s (code default and Player.prefab), and a Sprint press while moving ends the linger at once. Combo chain unchanged (comboOpen 0.267, comboClose 0.4, buffer 0.25). Swing end to full locomotion: before about 0.2 + 0.12 + 3.0 = 3.3 s of restricted movement, after about 0.35 s.
+
+## JAM-080: damage and unlock
+
+Locked knife: until `Ability.Knife` is unlocked (Docs/Mechanics/Abilities.md) `PlayerMelee.ModeAllows` is false, so Attack is ignored, no swing starts (a swing in progress at lock time is cancelled), the knife is hidden by `KnifeHolder` (grip pose follows) and the combat-stance linger after a swing never starts. Holding Aim still gives the stance.
+
+Damage: while the hit window is open `PlayerMelee.DoHitCheck` runs each frame: `Physics.OverlapSphereNonAlloc` at chest height (`originHeight` 1.2 m above the feet) with radius `reach`, trigger colliders included, player colliders skipped. Each collider's `GetComponentInParent<IDamageable>()` that is alive, not already hit by this swing id, whose nearest surface point is within `reach` and inside the forward cone (`arcDegrees` total, flat) gets `TakeDamage(damage, player position, knockback)`. A target that returns false (invulnerable) is retried later in the same window; one that returns true is never hit again by that swing. The first accepted hit of a swing plays the flesh impact (`PlayerAudio.PlayImpact(true)`); the stone ray in PlayerAudio is unchanged.
+
+KnifeConfig (asset `Assets/_Game/Prefabs/Knife/KnifeConfig.asset`): `damagePerSwing` 34 / 34 / 40 (a 100 health target dies in 3 hits), `reach` 1.8 m, `arcDegrees` 120, `originHeight` 1.2, `hitMask` Everything, `knockbackOnLastSwing` true (swing 3 asks for the heavy reaction). No per-frame allocation (fixed buffers of 64 colliders and 16 targets per swing). Tests: `Assets/_Game/Tests/EditMode/AbilityAndMeleeTests.cs`.

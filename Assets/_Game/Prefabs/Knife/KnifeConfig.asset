@@ -44,6 +44,17 @@ MonoBehaviour:
     hitEnd: 0.33333334
     comboOpen: 0
     comboClose: 0
+  damagePerSwing:
+  - 34
+  - 34
+  - 40
+  reach: 1.8
+  arcDegrees: 120
+  originHeight: 1.2
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  knockbackOnLastSwing: 1
   inputBuffer: 0.25
   groundMoveMultiplier: 0.85
   airVariantDelay: 0.08

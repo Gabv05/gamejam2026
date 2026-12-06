@@ -6,7 +6,7 @@ Last updated 2026-12-06 by the coordinator session. Read this first, then Docs/D
 
 Lewis gives a list of changes. For each item the coordinator:
 1. Finds the matching section in DESIGN.md and the owning files below, and checks the Board for related tickets.
-2. Opens a new JAM ticket row (next free id: **JAM-080**; the temple-interiors session also adds ids, so check the board's highest id first).
+2. Opens a new JAM ticket row (next free id: **JAM-090**; the temple-interiors session also adds ids, so check the board's highest id first).
 3. Dispatches one owner per file (see "Who owns what"), with the skill paths, owned files, acceptance check and "no Play mode, no commit".
 4. On the report: updates the Board row, commits locally, and tells Lewis what to test. Push only when Lewis says "push".
 5. Asks instead of guessing when wording could mean two different mechanics (see "Lessons").
@@ -53,6 +53,12 @@ Lewis gives a list of changes. For each item the coordinator:
 | JAM-077 natural tutorial look | Level designer | Pass 3 committed: invisible TR_ gameplay colliders, BK boulder dressing, ~5 m rounded terrain walls, darker moss copies, trees. Walls still read tan; wall rock clusters look planted | Lewis's call on further polish |
 | JAM-078 boulder soft-lock | Scripter | Guards committed, cause unproven | Lewis retests; if stuck, note PlayerController Mode + PlayerLedgeClimb reasons and the spot |
 | JAM-079 rope fallen log | Modeller + level designer | Done, committed | Optional: carve bank notches to show the log ends |
+| JAM-080 ability unlocks + knife damage | Scripter A | Running | Feed prefab paths to JAM-083 stage 2 |
+| JAM-081 monkey enemies | Scripter B | Running | Same |
+| JAM-082 golem bridge + ending | Scripter C | Running | Same; apply any GameUI guard JAM-080 asks for |
+| JAM-083 map flow layout | Level designer (owns the concept scene) | Stage 1 running | Send stage 2 (place shrines, encounters, bridge set, ending) once 080-082 report; then tell `gamejam2026-52` the scene is free |
+
+Map flow decisions (Lewis, 2026-12-06): only knife and golem are locked; route and temple mapping are in the Board NOTE above JAM-080.
 
 If those agents are gone after a context clear, re-dispatch from the Board rows JAM-073/074. They hold the full spec.
 

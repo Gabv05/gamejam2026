@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43931d929f9784b85b9d341df2a2fdca, type: 3}
+  m_Name: EnemyConfig_RockGolem
+  m_EditorClassIdentifier: GameJam.Runtime::GameJam.EnemyConfig
+  disguised: 1
+  wakeRadius: 8
+  formSeconds: 4.3
+  curlSeconds: 2.15
+  dormantRadius: 0
+  dormantHeight: 0
+  maxHealth: 170
+  hitInvulnerableSeconds: 0.12
+  noticeRadius: 14
+  noticeHalfAngle: 100
+  hearRadius: 5
+  eyeHeight: 1.3
+  alertSeconds: 0
+  chaseSpeed: 3.4
+  returnSpeed: 3
+  acceleration: 8
+  turnSpeed: 180
+  attackTurnSpeed: 60
+  gravity: 25
+  slopeLimit: 50
+  stepOffset: 1.2
+  probeDistance: 3
+  maxDropAhead: 2.5
+  separationRadius: 3
+  separationStrength: 3
+  stuckSeconds: 4
+  leashRadius: 30
+  loseRadius: 26
+  loseSeconds: 3
+  returnTimeoutSeconds: 25
+  postArriveDistance: 0.6
+  damage: 20
+  attackStartRange: 2.8
+  attackReach: 3.3
+  attackHalfAngle: 70
+  attackHeightTolerance: 1.6
+  attackImpactTime: 1.13
+  attackDuration: 2.2
+  lockFacingBeforeImpact: 0.4
+  recoverSeconds: 0.9
+  attackCooldown: 2.6
+  attackArmorAfter: 0.7
+  attackKnockback: 1
+  hitStaggerSeconds: 0.4
+  hitKnockSpeed: 1.2
+  flashSeconds: 0.12
+  hitLeanDegrees: 5
+  deathTipDegrees: -90
+  flashColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+  deathFallSeconds: 1.2
+  deathLift: 2.17
+  deathLingerSeconds: 4
+  deathSinkSeconds: 3
+  deathSinkDepth: 3.2
+  disableAfterSink: 1
+  playImpactSound: 0
+  barWidth: 2.2
+  barHeight: 0.3
+  barOffsetY: 3.7
+  barScaleDistance: 12
+  barDeathHoldSeconds: 1.5

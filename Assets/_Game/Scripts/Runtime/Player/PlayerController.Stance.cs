@@ -49,7 +49,7 @@ namespace GameJam
         void TickStance(float dt)
         {
             if (!meleeResolved) { meleeRef = GetComponent<PlayerMelee>(); meleeResolved = true; }
-            if (meleeRef != null && meleeRef.IsSwinging) stanceTimer = combatStanceLinger;
+            if (meleeRef != null && meleeRef.IsSwinging && AbilityState.Has(Ability.Knife)) stanceTimer = combatStanceLinger; // JAM-080: the knife-driven linger needs the knife
             else if (stanceTimer > 0f) stanceTimer -= dt;
             bool aimHeld = aimAction != null && aimAction.action != null && aimAction.action.IsPressed();
             // JAM-068: sprinting off cancels the lingering stance (not an aim hold, not mid-swing).

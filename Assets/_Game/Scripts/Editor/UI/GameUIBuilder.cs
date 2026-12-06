@@ -77,6 +77,56 @@ namespace GameJam.Editor
             Text tutBody = Label("Body", tutInner.transform, "Message", 30, FontStyle.Normal, Ink, TextAnchor.MiddleCenter);
             var bodyLe = tutBody.gameObject.AddComponent<LayoutElement>(); bodyLe.minHeight = 60; bodyLe.flexibleHeight = 1;
 
+            // ---- Minimap and objective arrow (JAM-086) ----
+            MinimapConfig mapConfig = EnsureMinimapConfig();
+            Sprite sprDisc = MinimapSprite("UI_MapDisc", 256, (u, v) => (u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f) <= 0.25f);
+            Sprite sprRing = MinimapSprite("UI_MapRing", 256, (u, v) => { float r2 = (u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f); return r2 <= 0.25f && r2 >= 0.2209f; });
+            Sprite sprArrow = MinimapSprite("UI_Arrow", 64, (u, v) => { float a = Mathf.Abs(u - 0.5f); return v <= 0.95f && a <= 0.4f * (0.95f - v) / 0.85f + 0.0001f && v >= 0.1f + 0.2f * (1f - a / 0.4f); });
+            Sprite sprDiamond = MinimapSprite("UI_Diamond", 64, (u, v) => Mathf.Abs(u - 0.5f) + Mathf.Abs(v - 0.5f) <= 0.45f);
+            Color amber = new Color(0.98f, 0.74f, 0.2f, 1f);
+            const float mapSize = 194f; // about 18 % of the 1080 reference height
+
+            GameObject objLayer = new GameObject("ObjectiveLayer", typeof(RectTransform), typeof(CanvasGroup));
+            objLayer.transform.SetParent(hud.transform, false);
+            var olrt = (RectTransform)objLayer.transform; olrt.anchorMin = Vector2.zero; olrt.anchorMax = Vector2.one; olrt.offsetMin = olrt.offsetMax = Vector2.zero;
+            objLayer.transform.SetSiblingIndex(0);
+            var objGroup = objLayer.GetComponent<CanvasGroup>(); objGroup.blocksRaycasts = false; objGroup.interactable = false;
+            RectTransform tMarker = Icon("TargetMarker", objLayer.transform, sprDiamond, amber, 34f);
+            Text tDist = Label("Distance", tMarker, "0 m", 26, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            Place(tDist.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -34f), new Vector2(140, 34)); Outline(tDist);
+            RectTransform eArrow = Icon("EdgeArrow", objLayer.transform, sprArrow, amber, 56f);
+            Text eDist = Label("Distance", eArrow, "0 m", 26, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            Place(eDist.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -46f), new Vector2(140, 34)); Outline(eDist);
+            tMarker.gameObject.SetActive(false); eArrow.gameObject.SetActive(false);
+
+            GameObject mm = new GameObject("Minimap", typeof(RectTransform), typeof(CanvasGroup));
+            mm.transform.SetParent(hud.transform, false);
+            var mmrt = (RectTransform)mm.transform; mmrt.anchorMin = mmrt.anchorMax = mmrt.pivot = new Vector2(1, 1); mmrt.anchoredPosition = new Vector2(-40, -40); mmrt.sizeDelta = new Vector2(mapSize, mapSize + 44f);
+            var mmGroup = mm.GetComponent<CanvasGroup>(); mmGroup.blocksRaycasts = false; mmGroup.interactable = false;
+            var frame0 = new GameObject("Frame", typeof(RectTransform), typeof(Image), typeof(Mask));
+            frame0.transform.SetParent(mm.transform, false);
+            var frt = (RectTransform)frame0.transform; frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(1, 1); frt.anchoredPosition = Vector2.zero; frt.sizeDelta = new Vector2(mapSize, mapSize);
+            var fimg = frame0.GetComponent<Image>(); fimg.sprite = sprDisc; fimg.color = new Color(0.10f, 0.09f, 0.06f, 0.88f); fimg.raycastTarget = false;
+            frame0.GetComponent<Mask>().showMaskGraphic = true;
+            var mapGo = new GameObject("Map", typeof(RectTransform), typeof(RawImage));
+            mapGo.transform.SetParent(frame0.transform, false);
+            var mapRaw = mapGo.GetComponent<RawImage>(); mapRaw.raycastTarget = false; mapRaw.enabled = false;
+            Place((RectTransform)mapGo.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(mapSize * 1.42f, mapSize * 1.42f));
+            GameObject plate = new GameObject("Plate", typeof(RectTransform)); plate.transform.SetParent(frame0.transform, false);
+            Stretch0((RectTransform)plate.transform);
+            Text plateText = Label("Text", plate.transform, "Inside temple", 26, FontStyle.Bold, new Color(0.85f, 0.78f, 0.6f, 1f), TextAnchor.MiddleCenter);
+            Stretch(plateText.rectTransform); plate.SetActive(false);
+            Text north = Label("North", frame0.transform, "N", 26, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
+            Place(north.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34)); Outline(north);
+            RectTransform mapMarker = Icon("ObjectiveMarker", frame0.transform, sprDiamond, amber, 22f); mapMarker.gameObject.SetActive(false);
+            Icon("PlayerArrow", frame0.transform, sprArrow, Color.white, 30f);
+            var ringGo = new GameObject("Ring", typeof(RectTransform), typeof(Image)); ringGo.transform.SetParent(mm.transform, false);
+            var rrt = (RectTransform)ringGo.transform; rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(1, 1); rrt.anchoredPosition = Vector2.zero; rrt.sizeDelta = new Vector2(mapSize, mapSize);
+            var ring = ringGo.GetComponent<Image>(); ring.sprite = sprRing; ring.color = WoodLight; ring.raycastTarget = false;
+            Text objLabel = Label("ObjectiveLabel", mm.transform, "", 24, FontStyle.Bold, new Color(0.96f, 0.9f, 0.72f, 1f), TextAnchor.UpperCenter);
+            var lrt = objLabel.rectTransform; lrt.anchorMin = lrt.anchorMax = new Vector2(1, 1); lrt.pivot = new Vector2(0.5f, 1f);
+            lrt.anchoredPosition = new Vector2(-mapSize * 0.5f, -mapSize - 8f); lrt.sizeDelta = new Vector2(340, 34); Outline(objLabel);
+
             // ---- Pause canvas (order 10) ----
             GameObject pause = NewCanvas("PauseMenu", root.transform, 10, true);
             var pauseGroup = pause.AddComponent<CanvasGroup>();
@@ -93,6 +143,25 @@ namespace GameJam.Editor
             Button restart = MenuButton("Restart", inner.transform, "Restart from checkpoint");
             Button quit = MenuButton("Quit", inner.transform, "Quit");
 
+            // ---- Ending canvas (order 20, JAM-082): same look as the pause menu, Play again + Quit ----
+            GameObject ending = NewCanvas("EndingMenu", root.transform, 20, true);
+            var endingGroup = ending.AddComponent<CanvasGroup>(); endingGroup.alpha = 0f; endingGroup.interactable = false; endingGroup.blocksRaycasts = false;
+            GameObject endDim = Panel("Dim", ending.transform, new Color(0.04f, 0.03f, 0.02f, 0.94f), Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            endDim.GetComponent<Image>().raycastTarget = true;
+            GameObject endFrame = Panel("Frame", ending.transform, Wood, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 560));
+            GameObject endInner = Panel("Inner", endFrame.transform, Parchment, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Vector2(10, 10), new Vector2(-10, -10));
+            var ev = endInner.AddComponent<VerticalLayoutGroup>();
+            ev.padding = new RectOffset(60, 60, 44, 44); ev.spacing = 22; ev.childAlignment = TextAnchor.UpperCenter;
+            ev.childControlWidth = true; ev.childControlHeight = true; ev.childForceExpandWidth = true; ev.childForceExpandHeight = false;
+            Text endTitle = Label("Title", endInner.transform, "You escaped the valley", 52, FontStyle.Bold, Ink, TextAnchor.MiddleCenter);
+            endTitle.gameObject.AddComponent<LayoutElement>().minHeight = 130;
+            Text endTime = Label("RunTime", endInner.transform, "Run time  0:00", 34, FontStyle.Normal, Ink, TextAnchor.MiddleCenter);
+            endTime.gameObject.AddComponent<LayoutElement>().minHeight = 60;
+            Button playAgain = MenuButton("PlayAgain", endInner.transform, "Play again");
+            Button endQuit = MenuButton("Quit", endInner.transform, "Quit");
+            playAgain.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = endQuit, selectOnDown = endQuit };
+            endQuit.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = playAgain, selectOnDown = playAgain };
+
             // ---- wire the component ----
             var so = new SerializedObject(root.GetComponent<GameUI>());
             so.FindProperty("healthGroup").objectReferenceValue = healthGroup;
@@ -108,6 +177,27 @@ namespace GameJam.Editor
             so.FindProperty("resumeButton").objectReferenceValue = resume;
             so.FindProperty("restartButton").objectReferenceValue = restart;
             so.FindProperty("quitButton").objectReferenceValue = quit;
+            so.FindProperty("minimapConfig").objectReferenceValue = mapConfig;
+            so.FindProperty("minimapGroup").objectReferenceValue = mmGroup;
+            so.FindProperty("mapFrame").objectReferenceValue = frt;
+            so.FindProperty("mapImage").objectReferenceValue = mapRaw;
+            so.FindProperty("northMark").objectReferenceValue = north.rectTransform;
+            so.FindProperty("mapObjectiveMarker").objectReferenceValue = mapMarker;
+            so.FindProperty("mapPlate").objectReferenceValue = plate;
+            so.FindProperty("mapPlateText").objectReferenceValue = plateText;
+            so.FindProperty("objectiveLabel").objectReferenceValue = objLabel;
+            so.FindProperty("objectiveLayerGroup").objectReferenceValue = objGroup;
+            so.FindProperty("objectiveLayer").objectReferenceValue = olrt;
+            so.FindProperty("targetMarker").objectReferenceValue = tMarker;
+            so.FindProperty("targetMarkerDistance").objectReferenceValue = tDist;
+            so.FindProperty("edgeArrow").objectReferenceValue = eArrow;
+            so.FindProperty("edgeArrowDistance").objectReferenceValue = eDist;
+            so.FindProperty("endingCanvas").objectReferenceValue = ending.GetComponent<Canvas>();
+            so.FindProperty("endingGroup").objectReferenceValue = endingGroup;
+            so.FindProperty("endingTitle").objectReferenceValue = endTitle;
+            so.FindProperty("endingTimeText").objectReferenceValue = endTime;
+            so.FindProperty("playAgainButton").objectReferenceValue = playAgain;
+            so.FindProperty("endingQuitButton").objectReferenceValue = endQuit;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             System.IO.Directory.CreateDirectory("Assets/_Game/Prefabs/UI");
@@ -115,6 +205,76 @@ namespace GameJam.Editor
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
             return PrefabPath;
+        }
+
+        // ---- JAM-086 helpers ----
+
+        public const string MinimapDir = "Assets/_Game/Art/UI/Minimap";
+
+        public static MinimapConfig EnsureMinimapConfig()
+        {
+            string path = MinimapDir + "/MinimapConfig.asset";
+            var cfg = AssetDatabase.LoadAssetAtPath<MinimapConfig>(path);
+            if (cfg != null) return cfg;
+            System.IO.Directory.CreateDirectory(MinimapDir);
+            cfg = ScriptableObject.CreateInstance<MinimapConfig>();
+            Terrain t = Terrain.activeTerrain;
+            if (t != null)
+            {
+                Vector3 p = t.transform.position, sz = t.terrainData.size;
+                cfg.worldMin = new Vector2(p.x, p.z); cfg.worldMax = new Vector2(p.x + sz.x, p.z + sz.z);
+            }
+            AssetDatabase.CreateAsset(cfg, path);
+            return cfg;
+        }
+
+        /// <summary>Generates (once) a white anti-aliased mask sprite as a PNG so the prefab references a real asset.</summary>
+        static Sprite MinimapSprite(string name, int size, System.Func<float, float, bool> inside)
+        {
+            string path = MinimapDir + "/" + name + ".png";
+            if (AssetDatabase.LoadAssetAtPath<Sprite>(path) == null)
+            {
+                System.IO.Directory.CreateDirectory(MinimapDir);
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                const int n = 3;
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        int hit = 0;
+                        for (int sy = 0; sy < n; sy++) for (int sx = 0; sx < n; sx++)
+                            if (inside((x + (sx + 0.5f) / n) / size, (y + (sy + 0.5f) / n) / size)) hit++;
+                        tex.SetPixel(x, y, new Color(1f, 1f, 1f, hit / (float)(n * n)));
+                    }
+                System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+                imp.textureType = TextureImporterType.Sprite; imp.spriteImportMode = SpriteImportMode.Single;
+                imp.mipmapEnabled = false; imp.alphaIsTransparency = true; imp.filterMode = FilterMode.Bilinear; imp.wrapMode = TextureWrapMode.Clamp;
+                imp.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        static RectTransform Icon(string name, Transform parent, Sprite sprite, Color colour, float size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>(); img.sprite = sprite; img.color = colour; img.raycastTarget = false;
+            var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f); rt.anchoredPosition = Vector2.zero; rt.sizeDelta = new Vector2(size, size);
+            return rt;
+        }
+
+        static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            rt.anchorMin = rt.anchorMax = rt.pivot = anchor; rt.anchoredPosition = pos; rt.sizeDelta = size;
+        }
+
+        static void Stretch0(RectTransform rt) { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; }
+
+        static void Outline(Text t)
+        {
+            var o = t.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0f, 0f, 0f, 0.85f); o.effectDistance = new Vector2(1.5f, -1.5f);
         }
 
         static GameObject NewCanvas(string name, Transform parent, int order, bool raycaster)

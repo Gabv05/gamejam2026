@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace GameJam
@@ -50,7 +51,50 @@ namespace GameJam
         [SerializeField] Button restartButton;
         [SerializeField] Button quitButton;
 
+        [Header("Ending screen (JAM-082)")]
+        [SerializeField] Canvas endingCanvas;
+        [SerializeField] CanvasGroup endingGroup;
+        [SerializeField] Text endingTitle;
+        [SerializeField] Text endingTimeText;
+        [SerializeField] Button playAgainButton;
+        [SerializeField] Button endingQuitButton;
+        [Tooltip("Seconds (real time) for the ending panel to fade in.")]
+        [SerializeField, Min(0.05f)] float endingFadeTime = 1.5f;
+
+        [Header("Minimap and objective arrow (JAM-086)")]
+        [SerializeField] MinimapConfig minimapConfig;
+        [SerializeField] CanvasGroup minimapGroup;
+        [Tooltip("Circular frame (the mask). Its size sets the minimap size.")]
+        [SerializeField] RectTransform mapFrame;
+        [Tooltip("The baked map. Bigger than the frame so it can rotate without showing corners.")]
+        [SerializeField] RawImage mapImage;
+        [SerializeField] RectTransform northMark;
+        [SerializeField] RectTransform mapObjectiveMarker;
+        [SerializeField] GameObject mapPlate;
+        [SerializeField] Text mapPlateText;
+        [SerializeField] Text objectiveLabel;
+        [SerializeField] CanvasGroup objectiveLayerGroup;
+        [SerializeField] RectTransform objectiveLayer;
+        [SerializeField] RectTransform targetMarker;
+        [SerializeField] Text targetMarkerDistance;
+        [SerializeField] RectTransform edgeArrow;
+        [SerializeField] Text edgeArrowDistance;
+        [Tooltip("Screen-edge margin (canvas units) kept clear by the edge arrow.")]
+        [SerializeField, Min(0f)] float edgeMargin = 90f;
+        [Tooltip("Marker and arrow fade out between these distances (metres).")]
+        [SerializeField] Vector2 objectiveFadeDistance = new Vector2(3f, 9f);
+
         public bool IsPaused { get; private set; }
+        /// <summary>True once the ending panel has been shown (until the scene reloads).</summary>
+        public bool IsEnding { get; private set; }
+        /// <summary>The live GameUI (null when none is enabled). Set in OnEnable, cleared in OnDisable.</summary>
+        public static GameUI Current { get; private set; }
+
+        Object hintOwner;
+        string externalHint = "";
+        float endingSavedTimeScale = 1f;
+        bool endingSavedAudioPause, endingSavedCursorVisible, endingTimeFrozen;
+        CursorLockMode endingSavedCursorLock;
 
         float healthTimer;
         float savedTimeScale = 1f;
@@ -73,10 +117,16 @@ namespace GameJam
             SetGroup(healthGroup, 0f); SetGroup(hintGroup, 0f); SetGroup(tutorialGroup, 0f);
             SetGroup(pauseGroup, 0f);
             SetPauseVisible(false);
+            SetGroup(endingGroup, 0f);
+            SetGroup(minimapGroup, 0f); SetGroup(objectiveLayerGroup, 0f);
+            if (endingCanvas != null) endingCanvas.enabled = false;
         }
 
         void OnEnable()
         {
+            Current = this;
+            if (playAgainButton != null) playAgainButton.onClick.AddListener(PlayAgain);
+            if (endingQuitButton != null) endingQuitButton.onClick.AddListener(Quit);
             if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
             if (restartButton != null) restartButton.onClick.AddListener(RestartFromCheckpoint);
             if (quitButton != null) quitButton.onClick.AddListener(Quit);
@@ -87,6 +137,10 @@ namespace GameJam
 
         void OnDisable()
         {
+            if (Current == this) Current = null;
+            if (playAgainButton != null) playAgainButton.onClick.RemoveListener(PlayAgain);
+            if (endingQuitButton != null) endingQuitButton.onClick.RemoveListener(Quit);
+            RestoreEndingState();
             if (resumeButton != null) resumeButton.onClick.RemoveListener(Resume);
             if (restartButton != null) restartButton.onClick.RemoveListener(RestartFromCheckpoint);
             if (quitButton != null) quitButton.onClick.RemoveListener(Quit);
@@ -142,12 +196,14 @@ namespace GameJam
         {
             float dt = Time.unscaledDeltaTime;
             TryBind(dt);
-            if (PausePressed()) { if (IsPaused) Resume(); else Pause(); }
+            if (!IsEnding && PausePressed()) { if (IsPaused) Resume(); else Pause(); }
 
             UpdateHealth(dt);
             UpdateHint(dt);
             UpdateTutorial(dt);
+            UpdateObjectives(dt);
             if (pauseGroup != null) Fade(pauseGroup, IsPaused ? 1f : 0f, dt);
+            if (IsEnding && endingGroup != null) Fade(endingGroup, 1f, dt, endingFadeTime);
             if (!IsPaused && pauseCanvas != null && pauseCanvas.enabled && pauseGroup != null && pauseGroup.alpha <= 0.001f) pauseCanvas.enabled = false;
         }
 
@@ -176,6 +232,7 @@ namespace GameJam
                 else if (rope.AssistRope != null) wanted = "{Jump} Grab";
             }
             if (wanted.Length == 0 && ledge != null && !IsPaused && ledge.IsHangingOnLedge && ledge.CanClimbNow) wanted = "{Jump} Climb"; // JAM-075: only where there is room on top
+            if (wanted.Length == 0 && externalHint.Length > 0 && !IsPaused && !IsEnding) wanted = externalHint; // JAM-082: world prompts such as the golem summon point
             bool gp = InputHints.UsingGamepad;
             if (wanted.Length > 0 && (wanted != hintSource || gp != hintWantsGamepad))
             {
@@ -184,6 +241,142 @@ namespace GameJam
             }
             else if (wanted.Length == 0) hintSource = "";
             Fade(hintGroup, wanted.Length > 0 ? 1f : 0f, dt);
+        }
+
+        /// <summary>Shows a world context hint (tokens like {Interact} resolve to the live binding) while no rope or ledge hint is active. One owner at a time; the latest caller wins.</summary>
+        public void SetContextHint(Object owner, string text)
+        {
+            if (string.IsNullOrEmpty(text)) { ClearContextHint(owner); return; }
+            hintOwner = owner;
+            externalHint = text;
+        }
+
+        /// <summary>Removes the hint set by this owner. Ignored when another owner has since replaced it.</summary>
+        public void ClearContextHint(Object owner)
+        {
+            if (hintOwner != owner) return;
+            hintOwner = null;
+            externalHint = "";
+        }
+
+        // ---- Minimap and objective arrow (JAM-086) ------------------------------------------------
+
+        Camera viewCam;
+        int shownDistance = -1;
+        string shownLabel;
+
+        /// <summary>Camera yaw in degrees (player yaw as fallback): the direction that is "up" on the minimap.</summary>
+        float ViewYaw()
+        {
+            if (viewCam == null || !viewCam.isActiveAndEnabled) viewCam = Camera.main;
+            if (viewCam != null) return viewCam.transform.eulerAngles.y;
+            return player != null ? player.transform.eulerAngles.y : 0f;
+        }
+
+        void UpdateObjectives(float dt)
+        {
+            ObjectiveRoute route = ObjectiveRoute.Current;
+            if (route != null && minimapConfig != null) route.MapConfig = minimapConfig;
+            bool visible = player != null && !IsPaused && !IsEnding;
+            bool hasMap = visible && minimapConfig != null && minimapGroup != null;
+            if (minimapGroup != null) Fade(minimapGroup, hasMap ? 1f : 0f, dt);
+
+            Vector3 pp = player != null ? player.transform.position : Vector3.zero;
+            bool interior = minimapConfig != null && minimapConfig.IsInterior(pp);
+            float yaw = visible ? ViewYaw() : 0f;
+            Vector3 target = default;
+            bool haveTarget = visible && route != null && route.TryGetTarget(pp, out target);
+
+            if (hasMap) UpdateMinimap(pp, yaw, interior, haveTarget, target, route);
+
+            // objective label (under the minimap)
+            if (objectiveLabel != null)
+            {
+                string want = visible && route != null && route.CurrentPoint != null ? route.CurrentPoint.Label : "";
+                if (want != shownLabel) { shownLabel = want; objectiveLabel.text = want; }
+            }
+
+            // screen marker / edge arrow
+            if (objectiveLayerGroup == null) return;
+            float dist = haveTarget ? Vector3.Distance(pp, target) : 0f;
+            float fade = haveTarget ? Mathf.Clamp01((dist - objectiveFadeDistance.x) / Mathf.Max(0.1f, objectiveFadeDistance.y - objectiveFadeDistance.x)) : 0f;
+            Fade(objectiveLayerGroup, fade, dt);
+            if (!haveTarget) return;
+            if (viewCam == null || !viewCam.isActiveAndEnabled) viewCam = Camera.main;
+            if (viewCam == null || objectiveLayer == null) return;
+
+            Vector3 sp = viewCam.WorldToScreenPoint(target + Vector3.up * 1.5f);
+            bool behind = sp.z < 0f;
+            Vector2 size = objectiveLayer.rect.size;
+            Vector2 local = new Vector2((sp.x / Screen.width - 0.5f) * size.x, (sp.y / Screen.height - 0.5f) * size.y);
+            if (behind) local = -local;
+            float hx = size.x * 0.5f - edgeMargin, hy = size.y * 0.5f - edgeMargin;
+            bool onScreen = !behind && Mathf.Abs(local.x) <= hx && Mathf.Abs(local.y) <= hy;
+            int metres = Mathf.RoundToInt(dist);
+            if (metres != shownDistance)
+            {
+                shownDistance = metres;
+                if (targetMarkerDistance != null) targetMarkerDistance.text = metres + " m";
+                if (edgeArrowDistance != null) edgeArrowDistance.text = metres + " m";
+            }
+            if (onScreen)
+            {
+                if (!targetMarker.gameObject.activeSelf) targetMarker.gameObject.SetActive(true);
+                if (edgeArrow.gameObject.activeSelf) edgeArrow.gameObject.SetActive(false);
+                targetMarker.anchoredPosition = local;
+            }
+            else
+            {
+                if (targetMarker.gameObject.activeSelf) targetMarker.gameObject.SetActive(false);
+                if (!edgeArrow.gameObject.activeSelf) edgeArrow.gameObject.SetActive(true);
+                Vector2 dir = local.sqrMagnitude < 1f ? Vector2.up : local.normalized;
+                float k = Mathf.Min(hx / Mathf.Max(0.001f, Mathf.Abs(dir.x)), hy / Mathf.Max(0.001f, Mathf.Abs(dir.y)));
+                edgeArrow.anchoredPosition = dir * k;
+                edgeArrow.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
+                if (edgeArrowDistance != null)
+                {
+                    edgeArrowDistance.rectTransform.localRotation = Quaternion.Inverse(edgeArrow.localRotation); // text stays upright
+                }
+            }
+        }
+
+        void UpdateMinimap(Vector3 pp, float yaw, bool interior, bool haveTarget, Vector3 target, ObjectiveRoute route)
+        {
+            MinimapConfig cfg = minimapConfig;
+            bool drawMap = !interior && cfg.texture != null && mapImage != null && mapFrame != null;
+            if (mapImage != null) mapImage.enabled = drawMap;
+            if (mapPlate != null)
+            {
+                bool plate = interior || cfg.texture == null;
+                if (mapPlate.activeSelf != plate) mapPlate.SetActive(plate);
+                if (mapPlateText != null && plate) mapPlateText.text = interior ? "Inside temple" : "No map";
+            }
+            float radius = mapFrame != null ? mapFrame.rect.width * 0.5f : 90f;
+            float sinY = Mathf.Sin(yaw * Mathf.Deg2Rad), cosY = Mathf.Cos(yaw * Mathf.Deg2Rad);
+            if (drawMap)
+            {
+                float scale = mapImage.rectTransform.rect.width / Mathf.Max(1f, mapFrame.rect.width);
+                float w = cfg.viewRadius * 2f * scale; // metres across the (larger, rotating) image
+                Vector2 c = cfg.WorldToUV(pp), s = cfg.Size;
+                Vector2 uvSize = new Vector2(w / Mathf.Max(0.01f, s.x), w / Mathf.Max(0.01f, s.y));
+                mapImage.texture = cfg.texture;
+                mapImage.uvRect = new Rect(c - uvSize * 0.5f, uvSize);
+                mapImage.rectTransform.localRotation = Quaternion.Euler(0f, 0f, yaw);
+            }
+            if (northMark != null) { northMark.gameObject.SetActive(!interior); northMark.anchoredPosition = new Vector2(-sinY, cosY) * radius * 0.86f; }
+            if (mapObjectiveMarker != null)
+            {
+                bool show = haveTarget && !interior;
+                if (mapObjectiveMarker.gameObject.activeSelf != show) mapObjectiveMarker.gameObject.SetActive(show);
+                if (show)
+                {
+                    Vector3 d = target - pp;
+                    Vector2 m = new Vector2(d.x * cosY - d.z * sinY, d.x * sinY + d.z * cosY) / cfg.viewRadius * radius;
+                    float max = radius * 0.9f;
+                    if (m.magnitude > max) m = m.normalized * max;
+                    mapObjectiveMarker.anchoredPosition = m;
+                }
+            }
         }
 
         // ---- Tutorial prompt -------------------------------------------------------------------------
@@ -261,6 +454,56 @@ namespace GameJam
 #endif
         }
 
+        // ---- Ending (JAM-082) ------------------------------------------------------------------------
+
+        /// <summary>
+        /// Final screen: locks the player the way the pause menu does (timeScale 0, audio paused, cursor freed through the camera rig), fades in the
+        /// "You escaped the valley" panel with the run time (scaled seconds since the scene loaded, so paused time is excluded). Safe to call twice.
+        /// </summary>
+        public void ShowEnding()
+        {
+            if (IsEnding) return;
+            if (IsPaused) Resume();
+            IsEnding = true;
+            externalHint = ""; hintOwner = null;
+            float run = Time.timeSinceLevelLoad;
+            int total = Mathf.Max(0, Mathf.FloorToInt(run));
+            if (endingTimeText != null) endingTimeText.text = "Run time  " + (total / 60) + ":" + (total % 60).ToString("00");
+            endingSavedTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            endingSavedAudioPause = AudioListener.pause;
+            endingSavedCursorLock = Cursor.lockState;
+            endingSavedCursorVisible = Cursor.visible;
+            endingTimeFrozen = true;
+            Time.timeScale = 0f;
+            AudioListener.pause = true;
+            if (cameraRig != null) cameraRig.SetMenuOpen(true);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            if (endingCanvas != null) endingCanvas.enabled = true;
+            if (endingGroup != null) { endingGroup.alpha = 0f; endingGroup.interactable = true; endingGroup.blocksRaycasts = true; }
+            if (EventSystem.current != null && playAgainButton != null) EventSystem.current.SetSelectedGameObject(playAgainButton.gameObject);
+        }
+
+        /// <summary>Reloads the scene this UI lives in. timeScale and audio are restored first; per-run state (golem bridge, checkpoints, abilities set by the scene) starts fresh.</summary>
+        public void PlayAgain()
+        {
+            RestoreEndingState();
+            Scene scene = gameObject.scene;
+            if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex, LoadSceneMode.Single);
+            else SceneManager.LoadScene(scene.path, LoadSceneMode.Single);
+        }
+
+        void RestoreEndingState()
+        {
+            if (!endingTimeFrozen) return;
+            endingTimeFrozen = false;
+            Time.timeScale = endingSavedTimeScale;
+            AudioListener.pause = endingSavedAudioPause;
+            if (cameraRig != null) cameraRig.SetMenuOpen(false);
+            Cursor.lockState = endingSavedCursorLock;
+            Cursor.visible = endingSavedCursorVisible;
+        }
+
         void SetPauseVisible(bool visible)
         {
             if (pauseCanvas != null) pauseCanvas.enabled = visible || (pauseGroup != null && pauseGroup.alpha > 0.001f);
@@ -271,6 +514,7 @@ namespace GameJam
         // ---- Helpers ---------------------------------------------------------------------------------
 
         void Fade(CanvasGroup g, float target, float dt) => g.alpha = Mathf.MoveTowards(g.alpha, target, dt / fadeTime);
+        static void Fade(CanvasGroup g, float target, float dt, float time) => g.alpha = Mathf.MoveTowards(g.alpha, target, dt / time);
 
         static void SetGroup(CanvasGroup g, float alpha) { if (g != null) g.alpha = alpha; }
     }
