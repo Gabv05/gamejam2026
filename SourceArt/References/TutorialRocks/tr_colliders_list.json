@@ -1,0 +1,421 @@
+{
+ "items": [
+  {
+   "prefab": "TR_CliffLedge_Straight_A",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_LipFront",
+     "center": [
+      0.0,
+      -2.75,
+      0.31
+     ],
+     "size": [
+      4,
+      5.5,
+      0.62
+     ]
+    },
+    {
+     "name": "Col_Rock",
+     "center": [
+      0.0,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      4,
+      9.0,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_CliffLedge_Straight_B",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_LipFront",
+     "center": [
+      0.0,
+      -2.75,
+      0.31
+     ],
+     "size": [
+      4,
+      5.5,
+      0.62
+     ]
+    },
+    {
+     "name": "Col_Rock",
+     "center": [
+      0.0,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      4,
+      9.0,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_CliffLedge_OutsideCorner",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_LipFront_A",
+     "center": [
+      -1.0,
+      -2.75,
+      0.31
+     ],
+     "size": [
+      2,
+      5.5,
+      0.62
+     ]
+    },
+    {
+     "name": "Col_LipFront_B",
+     "center": [
+      -0.31,
+      -2.75,
+      1.0
+     ],
+     "size": [
+      0.62,
+      5.5,
+      2
+     ]
+    },
+    {
+     "name": "Col_Rock_A",
+     "center": [
+      -1.25,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      1.5,
+      9.0,
+      1.3
+     ]
+    },
+    {
+     "name": "Col_Rock_B",
+     "center": [
+      -1.15,
+      -1.0,
+      1.25
+     ],
+     "size": [
+      1.3,
+      9.0,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_CliffLedge_InsideCorner",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_LipFront_A",
+     "center": [
+      -0.69,
+      -2.75,
+      0.31
+     ],
+     "size": [
+      2.62,
+      5.5,
+      0.62
+     ]
+    },
+    {
+     "name": "Col_LipFront_B",
+     "center": [
+      0.31,
+      -2.75,
+      -0.69
+     ],
+     "size": [
+      0.62,
+      5.5,
+      2.62
+     ]
+    },
+    {
+     "name": "Col_Rock_A",
+     "center": [
+      -0.1,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      3.8,
+      9.0,
+      1.3
+     ]
+    },
+    {
+     "name": "Col_Rock_B",
+     "center": [
+      1.15,
+      -1.0,
+      -0.1
+     ],
+     "size": [
+      1.3,
+      9.0,
+      3.8
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_CliffLedge_ClimbOut",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_Floor",
+     "center": [
+      0.0,
+      -2.75,
+      0.9
+     ],
+     "size": [
+      4,
+      5.5,
+      1.8
+     ]
+    },
+    {
+     "name": "Col_Rock_L",
+     "center": [
+      -1.625,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      0.75,
+      9.0,
+      1.3
+     ]
+    },
+    {
+     "name": "Col_Rock_R",
+     "center": [
+      1.625,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      0.75,
+      9.0,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_CliffLedge_EndCap_R",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_LipFront",
+     "center": [
+      -1.175,
+      -2.75,
+      0.31
+     ],
+     "size": [
+      1.65,
+      5.5,
+      0.62
+     ]
+    },
+    {
+     "name": "Col_Rock",
+     "center": [
+      -1.175,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      1.65,
+      9.0,
+      1.3
+     ]
+    },
+    {
+     "name": "Col_Buttress",
+     "center": [
+      -0.05,
+      -1.0,
+      0.9
+     ],
+     "size": [
+      0.6,
+      9.0,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_CliffLedge_EndCap_L",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_LipFront",
+     "center": [
+      1.175,
+      -2.75,
+      0.31
+     ],
+     "size": [
+      1.65,
+      5.5,
+      0.62
+     ]
+    },
+    {
+     "name": "Col_Rock",
+     "center": [
+      1.175,
+      -1.0,
+      1.15
+     ],
+     "size": [
+      1.65,
+      9.0,
+      1.3
+     ]
+    },
+    {
+     "name": "Col_Buttress",
+     "center": [
+      0.05,
+      -1.0,
+      0.9
+     ],
+     "size": [
+      0.6,
+      9.0,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_VaultPile_Mid4",
+   "material": "JungleBoulder_3",
+   "boxes": [
+    {
+     "name": "Col_Pile",
+     "center": [
+      0.0,
+      0.55,
+      0.4
+     ],
+     "size": [
+      4,
+      1.1,
+      0.88
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_VaultPile_Mid2",
+   "material": "JungleBoulder_3",
+   "boxes": [
+    {
+     "name": "Col_Pile",
+     "center": [
+      0.0,
+      0.55,
+      0.4
+     ],
+     "size": [
+      2,
+      1.1,
+      0.88
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_VaultPile_End",
+   "material": "JungleBoulder_3",
+   "boxes": [
+    {
+     "name": "Col_Pile",
+     "center": [
+      -0.4,
+      0.55,
+      0.4
+     ],
+     "size": [
+      1.2,
+      1.1,
+      0.88
+     ]
+    },
+    {
+     "name": "Col_PileLow",
+     "center": [
+      0.55,
+      0.275,
+      0.415
+     ],
+     "size": [
+      0.7,
+      0.55,
+      0.73
+     ]
+    }
+   ]
+  },
+  {
+   "prefab": "TR_LedgeBlock",
+   "material": "JungleCliff",
+   "boxes": [
+    {
+     "name": "Col_Block",
+     "center": [
+      0.0,
+      1.35,
+      0.93
+     ],
+     "size": [
+      4,
+      2.7,
+      1.86
+     ]
+    },
+    {
+     "name": "Col_Step",
+     "center": [
+      0.0,
+      0.71,
+      2.455
+     ],
+     "size": [
+      4,
+      1.42,
+      1.19
+     ]
+    }
+   ]
+  }
+ ]
+}
